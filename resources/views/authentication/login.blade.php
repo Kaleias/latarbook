@@ -4,7 +4,7 @@
 <div class="login">
     <h2>LOGIN</h2>
 
-    <form action="/login" method="POST" class="checkbox">
+    <form action="/home" method="POST" class="checkbox">
         @csrf
         <div class="creds">
             <h2>Email</h2>
@@ -24,7 +24,7 @@
             @enderror
         
             <div class="fpass">
-                <a href="/forgotpassword" id="sides">Forgot Password?</a>
+                <a href="forgot_pass" id="sides">Forgot Password?</a>
             </div>
 
             <div class="remember-wrapper">

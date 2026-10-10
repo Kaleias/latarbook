@@ -11,9 +11,6 @@
     <link href="https://cdn.boxicons.com/3.0.8/fonts/filled/boxicons-filled.min.css" rel="stylesheet">
     <link href="https://cdn.boxicons.com/3.0.8/fonts/brands/boxicons-brands.min.css" rel="stylesheet">
     
-    @vite(['resources/css/style.css'])
-    @vite(['resources/js/scripts.js'])
-    
     <title>System</title>
 </head>
 <body>
@@ -86,7 +83,7 @@
     <main class="main-content">
         <h1 class="page-title">Meeting Rooms</h1>
         <div class="room-grid">
-            @foreach($rooms as $room)
+            {{-- @foreach($rooms as $room)
                 @if(auth()->user()->role === 'admin')
                     <div class="room-card" onclick="window.location.href='/admin/book/{{ $room->id }}'">
                         <h3>{{ $room->name }}</h3>
@@ -100,7 +97,7 @@
                         <p>Capacity: {{ $room->capacity }}</p>
                     </div>
                 @endif
-            @endforeach
+            @endforeach --}}
         </div>
     </main>
 
@@ -142,9 +139,6 @@
             </form>
         </div>
     </div>
-
-    {{--  ALL JAVASCRIPT IS NOW IN script.js --}}
-    {{-- DO NOT ADD ANY <script> TAGS HERE --}}
 
 </body>
 </html>
