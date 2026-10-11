@@ -1,6 +1,4 @@
-@extends('layouts.auth')
-
-@section('content')
+<x-auth>
 <div class="login">
 
     <h2>RESET PASSWORD</h2>
@@ -28,4 +26,4 @@
     </form>
 
 </div>
-@endsection
+</x-auth>

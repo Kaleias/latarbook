@@ -217,8 +217,7 @@
 <body class="background">
     
     <p class="logo">LATARSMART<span>PA</span></p>
-
-    @yield('content')
+    {{ $slot }}
 
 </body>
 </html>

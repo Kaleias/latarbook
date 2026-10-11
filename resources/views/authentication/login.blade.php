@@ -1,10 +1,8 @@
-@extends('layouts.auth')
-
-@section('content')
+<x-auth>
 <div class="login">
     <h2>LOGIN</h2>
 
-    <form action="/home" method="POST" class="checkbox">
+    <form action="/home" method="POST">
         @csrf
         <div class="creds">
             <h2>Email</h2>
@@ -37,4 +35,4 @@
     </form>
     
 </div>
-@endsection
+</x-auth>
