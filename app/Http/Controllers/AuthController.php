@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use Auth;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
@@ -18,7 +20,31 @@ class AuthController extends Controller
     {
         return view('authentication.forgotpass');
     }
-    public function login() {}
+
+    public function logout(Request $request)
+    {
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+    }
+    public function login(Request $request)
+    {
+        $validated = $request->validate([
+            'email' => 'required|email',
+            'password' => 'required|string'
+        ]);
+
+        if (Auth::attempt($validated)) {
+            $request->session()->regenerateToken();
+
+            return redirect()->route('home');
+        }
+
+        throw ValidationException::withMessages([
+            'credentials' => 'The provided credentials do not match our records.',
+        ]);
+    }
     public function reset() {}
     public function forgot() {}
 }
