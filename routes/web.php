@@ -19,7 +19,9 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'admin'])->group(function() {
     
     Route::get('/admin/home', function () {
-        return view('admin.dashboard');
+        return view('admin.dashboard', [
+            'rooms' => \App\Models\Room::all(),
+        ]);
         // return 'You are an admin';
     })->name('adminHome');   
 

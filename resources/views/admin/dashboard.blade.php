@@ -6,10 +6,9 @@
     </x-sidebar>
 
     <main class="cards-grid-content">
-        <x-meetingcards />
-        <x-meetingcards />
-        <x-meetingcards />
-        <x-meetingcards />
+        @foreach ($rooms as $room)
+            <x-meetingcards :room="$room" />
+        @endforeach
     </main>
 </div>
 
