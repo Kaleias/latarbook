@@ -7,8 +7,11 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
-*{
+* {
     margin: 0;
+}
+
+body {
     background: var(--bg-color);
 }
 :root {
@@ -26,6 +29,8 @@
     --status-green: #22C55E;
     --profile-bg: #D8B4FE;
     --profile-icon: #4C1D95;
+
+    --header-height: 63px;
 }
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
@@ -161,7 +166,8 @@
     display: flex;            /* makes the inner body stack vertically */
     flex-direction: column;
     max-width: 400px;
-
+    text-decoration: none;
+    color: inherit;
 }
 
 /* Inner padding area */
@@ -197,7 +203,7 @@
 
 .card-info span {
     color: var(--text-color); 
-    border: yellow solid;
+    border: yellow solid 2px;
     border-radius: 25px;
     padding: 0 1rem;
     margin: 0;
@@ -231,11 +237,7 @@
 }
 
 .sidebar{
-    position:sticky;
     background: var(--sec-bg-color);
-    top: 0;
-    left: 0;
-    height:91vh;
     width: 16rem;
     z-index:2;
     overflow-y: auto;

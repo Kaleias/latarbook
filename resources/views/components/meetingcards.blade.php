@@ -1,4 +1,4 @@
-<div class="card">
+<a href="{{ route('rooms.show', 2) }}" class="card">
     <div class="card-body">
         <div class="card-info">
             <h2>Meeting Room 1</h2><span class="badge badge--partial">Partial</span>
@@ -27,4 +27,4 @@
             <span class="meta-item"><p>3 bookings today</p></span>
         </div>
     </div>    
-</div>
+</a>

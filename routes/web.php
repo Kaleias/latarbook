@@ -3,6 +3,7 @@
 // use Illuminate\Auth\Events\Login;
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\RoomController;
 use Illuminate\Support\Facades\Route;
 
 // Testing middleware thingy :D (works)
@@ -16,10 +17,13 @@ use Illuminate\Support\Facades\Route;
 
 //Admin
 Route::middleware(['auth', 'admin'])->group(function() {
+    
     Route::get('/admin/home', function () {
         return view('admin.dashboard');
         // return 'You are an admin';
     })->name('adminHome');   
+
+    Route::get('/rooms/{id}', [RoomController::class, 'show'])->where('id', '[0-9]+')->name('rooms.show'); //Wildcards stay bottom.
 });
 
 //Staff
@@ -33,7 +37,7 @@ Route::middleware(['auth', 'staff'])->group(function() {
 Route::get('/', [AuthController::class, 'showLogin'])->name('showlogin');
 Route::post('/login', [AuthController::class, 'login'])->name('login');
 
-Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout'); //Onlt allows logged in users
 
 Route::get('/reset', [AuthController::class, 'showReset'])->name('showReset_pass');
 Route::post('/reset', [AuthController::class, 'reset'])->name('reset_pass');
