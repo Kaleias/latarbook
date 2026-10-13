@@ -23,7 +23,11 @@ Route::middleware(['auth', 'admin'])->group(function() {
             'rooms' => \App\Models\Room::all(),
         ]);
         // return 'You are an admin';
-    })->name('adminHome');   
+    })->name('adminHome');  
+
+    Route::post('/rooms/{id}/book', function ($id) {
+        dd(request()->all(), $id);
+    })->name('bookings.store'); 
 
     Route::get('/rooms/{id}', [RoomController::class, 'show'])->where('id', '[0-9]+')->name('rooms.show'); //Wildcards stay bottom.
 });

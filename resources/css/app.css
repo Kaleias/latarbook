@@ -7,6 +7,25 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+*::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+    background: var(--bg-color);
+}
+
+*::-webkit-scrollbar-thumb {
+    background: var(--lined-color);
+    border-radius: 4px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background: var(--muted-color);
+}
+
 * {
     margin: 0;
 }
@@ -202,11 +221,25 @@ body {
 }
 
 .card-info span {
-    color: var(--text-color); 
-    border: yellow solid 2px;
     border-radius: 25px;
     padding: 0 1rem;
-    margin: 0;
+    border: 1px solid;
+    font-size: 0.85rem;
+}
+
+.card-info .badge--available {
+    color: #4ade80;
+    border-color: #4ade80;
+}
+
+.card-info .badge--partial {
+    color: #facc15;
+    border-color: #facc15;
+}
+
+.card-info .badge--fully-booked {
+    color: #f87171;
+    border-color: #f87171;
 }
 
 /* The meta row (icons + text) */
@@ -259,5 +292,169 @@ body {
     grid-template-columns: repeat(2, 1fr);
     gap: 16px;
     max-width: 850px;
-    margin: auto auto;
+    margin: 0 auto;
+}
+
+.booking-page {
+    max-width: 480px;
+    margin: 0 auto;
+
+}
+
+.booking-header {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.booking-header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-color);
+    margin: 0;
+}
+
+.booking-meta {
+    display: flex;
+    justify-content: center;
+    gap: 1.25rem;
+    margin-top: 8px;
+    font-size: 0.9rem;
+    color: var(--muted-color);
+}
+
+.booking-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.booking-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.form-group label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-color);
+}
+
+.form-group input[type="text"],
+.form-group input[type="datetime-local"],
+.form-group input[type="number"] {
+    background: var(--sec-bg-color);
+    border: 1px solid var(--lined-color);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 0.95rem;
+    color: var(--text-color);
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.form-group input:focus {
+    border-color: var(--main-color);
+}
+
+/* Range slider */
+.form-group input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: var(--lined-color);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+}
+
+.form-group input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ffffff;
+    cursor: pointer;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.4);
+}
+
+.form-group input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ffffff;
+    cursor: pointer;
+    border: none;
+}
+
+.range-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.range-row input[type="range"] {
+    flex: 1;
+}
+
+.range-value {
+    min-width: 2rem;
+    text-align: center;
+    font-weight: 600;
+    color: var(--text-color);
+    font-size: 0.95rem;
+}
+
+.booking-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.btn {
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    font-family: inherit;
+}
+
+.btn:hover {
+    opacity: 0.85;
+}
+
+.btn-cancel {
+    background: transparent;
+    color: var(--text-color);
+    border: 1px solid var(--main-color);
+}
+
+.btn-confirm {
+    background: var(--main-color);
+    color: #fff;
+    border: 1px solid var(--main-color);
 }
