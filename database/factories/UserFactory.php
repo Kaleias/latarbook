@@ -29,8 +29,18 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
+            'role' =>  fake()->randomElement(['admin', 'staff']),
             'remember_token' => Str::random(10),
         ];
+    }
+    public function admin(): static
+    {
+        return $this->state(fn() => ['role' => 'admin']);
+    }
+
+    public function staff(): static
+    {
+        return $this->state(fn() => ['role' => 'staff']);
     }
 
     /**
@@ -38,7 +48,7 @@ class UserFactory extends Factory
      */
     public function unverified(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn(array $attributes) => [
             'email_verified_at' => null,
         ]);
     }

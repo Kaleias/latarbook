@@ -38,7 +38,11 @@ class AuthController extends Controller
         if (Auth::attempt($validated)) {
             $request->session()->regenerateToken();
 
-            return redirect()->route('home');
+            if (auth()->user()->role === 'admin') {
+                return redirect()->route('adminHome');
+            }
+
+            return redirect()->route('staffHome');
         }
 
         throw ValidationException::withMessages([

@@ -15,6 +15,11 @@ class StaffVerifier
      */
     public function handle(Request $request, Closure $next): Response
     {
-        return $next($request);
+        if (auth()->user()->role !== 'staff') {
+        abort(403);
+    }
+
+    return $next($request);
+
     }
 }
