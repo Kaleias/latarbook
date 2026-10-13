@@ -9,7 +9,7 @@
         @csrf
         <div class="creds">
             <h2>Email</h2>
-            <input name="email" type="email" placeholder="someone@gmail.com" value = "{{ old('email') }}">
+            <input name="email" type="email"  value = "{{ old('email') }}">
             
             @error('email')
                 <p class="email">{{ $message }}</p>
@@ -18,7 +18,7 @@
             <br>
 
             <h2>Password</h2>
-            <input name="password" type="password" placeholder="****">
+            <input name="password" type="password">
 
             <div class="fpass">
                 <a href="forgot_pass" id="sides">Forgot Password?</a>
