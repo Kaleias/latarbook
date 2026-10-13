@@ -15,32 +15,32 @@
     <link href="https://cdn.boxicons.com/3.0.8/fonts/brands/boxicons-brands.min.css" rel="stylesheet">
     <title>{{ config('app.name') }}</title>
 
-    {{-- @vite(['resources/css/style.css']) --}}
+    @vite(['resources/css/app.css'])
 
 </head>
 <header>
-    <div class="navbar">
+    <div class="header-navbar">
         <h1>LATARSMART<span>PA</span></h1>
 
-        <div class="nav-links">
+        <div class="header-nav-links">
             <a href="#">Rooms</a>
             <a href="#">My Bookings</a>
             <a href="#">My Schedule</a>
             <a href="#">Report</a>
         </div>
 
-        <div class="nav-actions">
+        <div class="header-nav-actions">
             
             <!-- 1. Temporary Status Badge -->
-            <div class="status-badge">
+            <div class="header-status-badge">
                 <div class="dot"></div>
                 <span>1 Available</span>
             </div>
 
             <!-- 2. Nav Icons (Language & Bell) -->
-            <div class="nav-icons">
+            <div class="header-nav-icons">
                 <!-- Language Icon (Placeholder SVG) -->
-                <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-languages preview-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-languages preview-icon">
                     <path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>
                 </svg>
                 
@@ -51,7 +51,7 @@
             </div>
 
             <!-- 3. Profile Avatar -->
-            <div class="profile-avatar">
+            <div class="header-profile-avatar">
                 <!-- Your User Icon SVG (Notice: NO width/height attributes here) -->
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M17.925 20.056a6 6 0 0 0-11.851.001"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="12" r="10"/>

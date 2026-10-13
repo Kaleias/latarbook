@@ -31,7 +31,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
 
 /* --- Header Container --- */
-.navbar {
+.header-navbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -45,7 +45,7 @@
 }
 
 /* --- Logo Section --- */
-.navbar h1 {
+.header-navbar h1 {
     background: var(--bg-color);
     font-size: 1.5rem;
     font-weight: 700;
@@ -57,14 +57,14 @@
     white-space: nowrap;
 }
 
-.navbar h1 span {
+.header-navbar h1 span {
     color: var(--logo-yellow);
     background: var(--bg-color);
 }
 
 /* --- Navigation Links (Centered) --- */
 /* Assuming these divs/links are wrapped in a parent container */
-.nav-links {
+.header-nav-links {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -73,8 +73,8 @@
     flex-grow: 1; 
 }
 
-.nav-links a, 
-.nav-links div {
+.header-nav-links a, 
+.header-nav-links div {
     color: var(--muted-color);
     text-decoration: none;
     font-size: 0.95rem;
@@ -84,13 +84,13 @@
     transition: color 0.2s ease;
 }
 
-.nav-links a:hover, 
-.nav-links div:hover {
+.header-nav-links a:hover, 
+.header-nav-links div:hover {
     color: var(--text-color); 
 }
 
 /* --- Right Side Container --- */
-.nav-actions {
+.header-nav-actions {
     display: flex;
     align-items: center;
     gap: 1.25rem;
@@ -99,7 +99,7 @@
 
 /* --- "1 Available" Status Badge --- */
 /* TEMPORARY STATUS BADGE: Feel free to replace this with actual dynamic data later */
-.status-badge {
+.header-status-badge {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -112,7 +112,7 @@
     
 }
 
-.status-badge .dot {
+.header-status-badge .dot {
     width: 8px;
     height: 8px;
     background-color: var(--status-green); 
@@ -121,14 +121,14 @@
 }
 
 /* --- Icons (Language, Notifications) --- */
-.nav-icons {
+.header-nav-icons {
     display: flex;
     align-items: center;
     gap: 1rem;
     color: var(--muted-color); 
 }
 
-.nav-icons svg {
+.header-nav-icons svg {
     width: 22px;
     height: 22px;
     cursor: pointer;
@@ -136,12 +136,12 @@
     transition: opacity 0.2s;
 }
 
-.nav-icons svg:hover {
+.header-nav-icons svg:hover {
     opacity: 0.8;
 }
 
 /* --- Profile Avatar --- */
-.profile-avatar {
+.header-profile-avatar {
     width: 36px;
     height: 36px;
     border-radius: 50%;
@@ -151,4 +151,111 @@
     justify-content: center;
     cursor: pointer;
     color: var(--profile-icon); 
+}
+    /* Outer card box */
+.card {
+    background: var(--sec-bg-color);
+    border: 1px solid var(--lined-color);
+    border-radius: 8px;
+    overflow: hidden;         /* clips the image corners to the rounded border */
+    display: flex;            /* makes the inner body stack vertically */
+    flex-direction: column;
+    max-width: 400px;
+
+}
+
+/* Inner padding area */
+.card-body {
+    display: flex;
+    flex-direction: column;
+    /* no padding here — we want the image flush to the edges */
+}
+
+/* Image */
+.card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;        /* crops instead of squishing */
+    display: block;           /* kills the inline-image baseline gap */
+}
+
+/* Title */
+.card-body h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-color);
+    margin: 0;            /* parent now handles spacing */
+}
+
+.card-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+}
+
+.card-info span {
+    color: var(--text-color); 
+    border: yellow solid;
+    border-radius: 25px;
+    padding: 0 1rem;
+    margin: 0;
+}
+
+/* The meta row (icons + text) */
+.card-body div {
+    display: flex;
+    flex-wrap: wrap;          /* allows wrapping on narrow cards */
+    gap: 12px;
+    padding: 0 16px 12px 16px;
+}
+
+/* Each meta item — icon + text side by side */
+.meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.85rem;
+    color: var(--muted-color);
+}
+
+.meta-item p {
+    margin: 0;                /* kill default <p> margin */
+    font-size: inherit;
+}
+
+/* SVG icons inside meta items */
+.meta-item svg {
+    flex-shrink: 0;           /* icon never squishes */
+}
+
+.sidebar{
+    position:sticky;
+    background: var(--sec-bg-color);
+    top: 0;
+    left: 0;
+    height:91vh;
+    width: 16rem;
+    z-index:2;
+    overflow-y: auto;
+    border-right: 1px solid var(--lined-color);
+}
+
+.sidebar-content{
+    /* margin-right: 16rem; */
+    color: var(--text-color);
+    background: var(--sec-bg-color);
+}
+
+.layout {
+    display: flex;
+}
+
+.cards-grid-content{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    max-width: 850px;
+    margin: auto auto;
 }
