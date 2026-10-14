@@ -6,5 +6,22 @@ use Illuminate\Database\Eloquent\Model;
 
 class Booking extends Model
 {
-    //
+    protected $fillable = [
+        'room_id', 'user_id', 'title', 'start_time', 'end_time',
+        'attendees', 'chairperson', 'booked_by', 'department',
+    ];
+
+    protected $casts = [
+        'start_time' => 'datetime',
+        'end_time'   => 'datetime',
+    ];
+    public function room()
+    {
+        return $this->belongsTo(\App\Models\Room::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(\App\Models\User::class);
+    }
 }

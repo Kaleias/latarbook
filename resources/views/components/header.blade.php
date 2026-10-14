@@ -23,7 +23,7 @@
         <h1>LATARSMART<span>PA</span></h1>
 
         <div class="header-nav-links">
-            <a href="#">Rooms</a>
+            <a href="{{ route('adminHome') }}">Rooms</a>
             <a href="#">My Bookings</a>
             <a href="#">My Schedule</a>
             <a href="#">Report</a>

@@ -3,7 +3,10 @@
 // use Illuminate\Auth\Events\Login;
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\RoomController;
+use App\Models\Booking;
+use App\Models\Room;
 use Illuminate\Support\Facades\Route;
 
 // Testing middleware thingy :D (works)
@@ -18,25 +21,24 @@ use Illuminate\Support\Facades\Route;
 //Admin
 Route::middleware(['auth', 'admin'])->group(function() {
     
-    Route::get('/admin/home', function () {
-        return view('admin.dashboard', [
-            'rooms' => \App\Models\Room::all(),
-        ]);
-        // return 'You are an admin';
-    })->name('adminHome');  
+    Route::get('/admin/home', [DashboardController::class, 'adminHome'])
+    ->middleware(['auth', 'admin'])
+    ->name('adminHome');
 
-    Route::post('/rooms/{id}/book', function ($id) {
-        dd(request()->all(), $id);
-    })->name('bookings.store'); 
+    Route::get('/admin/logout', function () {
+        return view('staff.dashboard');
+    });
 
+    
+    Route::post('/rooms/{id}/book', [RoomController::class, 'book'])->name('bookings.store'); 
     Route::get('/rooms/{id}', [RoomController::class, 'show'])->where('id', '[0-9]+')->name('rooms.show'); //Wildcards stay bottom.
 });
 
 //Staff
 Route::middleware(['auth', 'staff'])->group(function() {
-    Route::get('/staff/home', function () {
-        return view('staff.dashboard');
-    })->name('staffHome');   
+    Route::get('/staff/home', [DashboardController::class, 'staffHome'])
+    ->middleware(['auth', 'staff'])
+    ->name('staffHome');
 });
 
 //Authenticacions

@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => AdminVerifier::class,
             'staff' => StaffVerifier::class,
         ]);
+        $middleware->redirectGuestsTo(fn () => route('showlogin'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
