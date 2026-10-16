@@ -20,6 +20,16 @@ class BookingController extends Controller
                 ->get();
         }
 
+        $filter = request('filter', 'upcoming');
+        $now = now();
+
+        if ($filter === 'past') {
+            $bookings = $bookings->filter(fn($b) => $b->end_time < $now);000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+        } elseif ($filter === 'upcoming') {
+            $bookings = $bookings->filter(fn($b) => $b->end_time >= $now);
+        }
+        // 'cancelled' filter: no-op for now since you don't track cancelled status yet
+
         $now = now();
 
         $upcoming  = $bookings->filter(fn($b) => $b->start_time > $now)->count();

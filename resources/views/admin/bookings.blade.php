@@ -38,9 +38,15 @@
     </div>
 
     <div class="bookings-filters">
-        <button class="filter-btn active">Upcoming</button>
-        <button class="filter-btn">Past</button>
-        <button class="filter-btn">Cancelled</button>
+        <a href="{{ route('bookings.index', ['filter' => 'upcoming']) }}"
+        class="filter-btn {{ request('filter', 'upcoming') === 'upcoming' ? 'active' : '' }}">Upcoming</a>
+
+        <a href="{{ route('bookings.index', ['filter' => 'past']) }}"
+        class="filter-btn {{ request('filter') === 'past' ? 'active' : '' }}">Past</a>
+
+        <a href="{{ route('bookings.index', ['filter' => 'cancelled']) }}"
+        class="filter-btn {{ request('filter') === 'cancelled' ? 'active' : '' }}">Cancelled</a>
+
         <input type="text" class="filter-search" placeholder="search booking">
     </div>
 

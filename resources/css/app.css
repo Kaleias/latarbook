@@ -1032,3 +1032,18 @@ body {
 .form-group select:focus {
     border-color: var(--main-color);
 }
+.filter-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 16px;
+    background: transparent;
+    border: 1px solid var(--lined-color);
+    border-radius: 6px;
+    color: var(--muted-color);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: inherit;
+    text-decoration: none;   /* ← add this for anchors */
+}
