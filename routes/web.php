@@ -5,9 +5,8 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RoomController;
-// use App\Models\Booking;
-// use App\Models\Room;
 use Illuminate\Support\Facades\Route;
 
 // Testing middleware thingy :D (works)
@@ -20,35 +19,30 @@ use Illuminate\Support\Facades\Route;
 // })->middleware(['auth', 'staff']);
 
 //Admin
-Route::middleware(['auth', 'admin'])->group(function() {
+Route::middleware(['auth', 'admin'])->prefix('admin')->group(function() {
     
-    Route::get('/admin/home', [DashboardController::class, 'adminHome'])
-    ->middleware(['auth', 'admin'])
-    ->name('adminHome');
-
-    Route::get('/admin/logout', function () {
+    Route::get('/logout', function () {
         return view('staff.dashboard');
     });
 
-    Route::get('/admin/schedules', [DashboardController::class, 'adminSchedules'])->name('admin.schedules');
-
-    Route::get('/admin/bookings', [BookingController::class, 'index'])->name('bookings.index');
-
-    
+    Route::get('/home', [DashboardController::class, 'adminHome'])->name('adminHome');
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::post('/reports', [ReportController::class, 'store'])->name('reports.store');
+    Route::get('/schedules', [DashboardController::class, 'adminSchedules'])->name('admin.schedules');
+    Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
+    //Wildcards stay bottom.
     Route::delete('/bookings/{id}', [BookingController::class, 'destroy'])->name('bookings.destroy');   
     Route::post('/rooms/{id}/book', [RoomController::class, 'book'])->name('bookings.store'); 
-    Route::get('/rooms/{id}', [RoomController::class, 'show'])->where('id', '[0-9]+')->name('rooms.show'); //Wildcards stay bottom.
-});
+    Route::get('/rooms/{id}', [RoomController::class, 'show'])->where('id', '[0-9]+')->name('rooms.show'); 
+    });
 
 //Staff
-Route::middleware(['auth', 'staff'])->group(function() {
-    Route::get('/staff/home', [DashboardController::class, 'staffHome'])
-    ->middleware(['auth', 'staff'])
-    ->name('staffHome');
-
-    Route::get('/staff/bookings', [BookingController::class, 'index'])->name('bookings.index');
-    Route::get('/staff/schedules', [DashboardController::class, 'staffSchedules'])->name('staff.schedules');
-    
+Route::middleware(['auth', 'staff'])->prefix('staff')->group(function() {
+    Route::get('/reports', [ReportController::class, 'index'])->name('staff.reports.index');
+    Route::get('/home', [DashboardController::class, 'staffHome'])->name('staffHome');
+    Route::get('/reports', [ReportController::class, 'index'])->name('staff.reports.index');
+    Route::get('/bookings', [BookingController::class, 'index'])->name('bookings.index');
+    Route::get('/schedules', [DashboardController::class, 'staffSchedules'])->name('staff.schedules');
 });
 
 //Authenticacions

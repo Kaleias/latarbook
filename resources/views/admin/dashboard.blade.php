@@ -101,7 +101,12 @@
             <button type="submit">Apply Filters</button>
         </form>
     </x-sidebar>
+    
     <main class="cards-grid-content">
+
+        @if (session('success'))
+            <div class="form-success">{{ session('success') }}</div>
+        @endif
 
         <div class="view-toggle">
             {{-- Add More Here --}}
@@ -125,19 +130,37 @@
     </main>
 </div>
 
-<form method="POST" action="{{ route('logout') }}">
-    @csrf
-    <button type="submit">Logout</button>
-</form>
+<x-booking-modal />
 
 <script>
-    document.querySelectorAll('[data-view-toggle]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const container = document.getElementById('view-container');
-            container.className = btn.dataset.viewToggle;
+    function openBookingModal(el) {
+        document.getElementById('modal-room-name').textContent     = el.dataset.name;
+        document.getElementById('modal-room-floor').textContent    = 'Floor ' + el.dataset.floor;
+        document.getElementById('modal-room-capacity').textContent = 'Up to ' + el.dataset.capacity + ' person';
 
-            document.querySelectorAll('.view-toggle button').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-        });
+        const slider = document.getElementById('attendees');
+        slider.max = el.dataset.capacity;
+        slider.value = 1;
+        document.getElementById('attendees-value').textContent = '1';
+
+        document.getElementById('booking-form').action = '/rooms/' + el.dataset.id + '/book';
+
+        document.getElementById('booking-modal').style.display = 'flex';
+    }
+
+    function closeBookingModal() {
+        document.getElementById('booking-modal').style.display = 'none';
+    }
+
+    document.getElementById('booking-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeBookingModal();
     });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeBookingModal();
+    });
+
+    @if ($errors->any())
+        document.getElementById('booking-modal').style.display = 'flex';
+    @endif
 </script>

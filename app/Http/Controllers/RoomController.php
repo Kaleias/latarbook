@@ -66,8 +66,7 @@ class RoomController extends Controller
             'department'  => $validated['department'],
         ]);
 
-        return redirect()->route('rooms.show', $room->id)
-            ->with('success', 'Booking confirmed!');
+        return redirect()->back()->with('success', 'Booking confirmed!');
     }
     public function show($id)
     {

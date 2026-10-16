@@ -4,7 +4,14 @@
     $currentStatus = $status ?? $room->status;
 @endphp
 
-<a href="{{ route('rooms.show', $room->id) }}" class="card">
+<div class="card"
+     style="cursor: pointer;"
+     onclick="openBookingModal(this)"
+     data-id="{{ $room->id }}"
+     data-name="{{ $room->name }}"
+     data-floor="{{ $room->floor }}"
+     data-capacity="{{ $room->capacity }}">
+
     <div class="card-body">
         <div class="card-info">
             <h2>{{ $room->name }}</h2>
@@ -62,4 +69,4 @@
             </div>
         @endif
     </div>    
-</a>
+</div>

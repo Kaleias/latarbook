@@ -22,6 +22,11 @@ class Booking extends Model
     {
         return $this->belongsTo(Room::class);
     }
+
+    public function reports()
+    {
+        return $this->hasMany(Report::class);
+    }
     
 
     public function user()
