@@ -11,6 +11,7 @@ class Booking extends Model
     protected $fillable = [
         'room_id', 'user_id', 'title', 'start_time', 'end_time',
         'attendees', 'chairperson', 'booked_by', 'department',
+        'status',
     ];
 
     protected $casts = [

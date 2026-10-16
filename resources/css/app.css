@@ -1045,5 +1045,17 @@ body {
     text-transform: uppercase;
     cursor: pointer;
     font-family: inherit;
-    text-decoration: none;   /* ← add this for anchors */
+    text-decoration: none;
+}
+.booking-date-header {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted-color);
+    padding: 16px 0 8px 0;
+    border-bottom: 1px solid var(--lined-color);
+    margin-bottom: 8px;
+}
+.booking-status-badge.badge--cancelled {
+    color: #f87171;
+    border-color: #f87171;
 }

@@ -27,7 +27,7 @@
         </div>
         <div class="stat-card">
             <span class="stat-label">Cancelled</span>
-            <span class="stat-value">0</span>
+            <span class="stat-value">{{ $cancelled }}</span>
             <span class="stat-sub">All Time</span>
         </div>
         <div class="stat-card">
@@ -51,59 +51,69 @@
     </div>
 
     <div class="bookings-list">
-        @forelse ($bookings as $booking)
-            <div class="booking-item">
-
-                <div class="booking-image">
-                    <img src="{{ asset('images/' . $booking->room->image) }}" alt="">
+        <div class="bookings-list">
+            @forelse ($grouped as $date => $dayBookings)
+                <div class="booking-date-header">
+                    {{ \Carbon\Carbon::parse($date)->format('D, d F Y') }}
                 </div>
 
-                <div class="booking-info">
-                    @php
-                    $status = 'Upcoming';
-                    $badgeClass = 'badge--upcoming';
+                @foreach ($dayBookings as $booking)
+                    <div class="booking-item">
+                        {{-- your existing booking item markup, unchanged --}}
+                        <div class="booking-image">
+                            <img src="{{ asset('images/' . $booking->room->image) }}" alt="">
+                        </div>
 
-                    if ($booking->end_time < now()) {
-                        $status = 'Completed';
-                        $badgeClass = 'badge--completed';
-                    } elseif ($booking->start_time < now() && $booking->end_time > now()) {
-                        $status = 'Ongoing';
-                        $badgeClass = 'badge--ongoing';
-                    }
-                @endphp
+                        <div class="booking-info">
+                            @php
+                                if ($booking->status === 'cancelled') {
+                                    $status = 'Cancelled';
+                                    $badgeClass = 'badge--cancelled';
+                                } elseif ($booking->end_time < now()) {
+                                    $status = 'Completed';
+                                    $badgeClass = 'badge--completed';
+                                } elseif ($booking->start_time < now() && $booking->end_time > now()) {
+                                    $status = 'Ongoing';
+                                    $badgeClass = 'badge--ongoing';
+                                } else {
+                                    $status = 'Upcoming';
+                                    $badgeClass = 'badge--upcoming';
+                                }
+                            @endphp
 
-                <span class="booking-status-badge {{ $badgeClass }}">{{ $status }}</span>
-                    <h3>{{ strtoupper($booking->title) }}</h3>
+                            <span class="booking-status-badge {{ $badgeClass }}">{{ $status }}</span>
+                            <h3>{{ strtoupper($booking->title) }}</h3>
 
-                    <div class="booking-meta">
-                        <span>📍 {{ $booking->room->name }} - Floor {{ $booking->room->floor }}</span>
-                        <span>👤 {{ $booking->attendees }} Attendees</span>
-                        <span>🕐 {{ $booking->start_time->format('g:i A') }} - {{ $booking->end_time->format('g:i A') }}</span>
-                        <span>{{ round($booking->start_time->diffInMinutes($booking->end_time) / 60) }}h</span>
+                            <div class="booking-meta">
+                                <span>📍 {{ $booking->room->name }} - Floor {{ $booking->room->floor }}</span>
+                                <span>👤 {{ $booking->attendees }} Attendees</span>
+                                <span>🕐 {{ $booking->start_time->format('g:i A') }} - {{ $booking->end_time->format('g:i A') }}</span>
+                                <span>{{ round($booking->start_time->diffInMinutes($booking->end_time) / 60) }}h</span>
+                            </div>
+
+                            <div class="booking-amenities">
+                                @foreach ($booking->room->amenities ?? [] as $amenity)
+                                    <span class="amenity-tag">{{ ucfirst($amenity) }}</span>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        @if (auth()->user()->role === 'admin' && $booking->status === 'active')
+                            <div class="booking-actions-col">
+                                <button class="btn-edit">✏ Edit</button>
+                                <form method="POST" action="{{ route('bookings.destroy', $booking->id) }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn-cancel-booking">🗑 Cancel</button>
+                                </form>
+                            </div>
+                        @endif
                     </div>
-
-                    <div class="booking-amenities">
-                        @foreach ($booking->room->amenities ?? [] as $amenity)
-                            <span class="amenity-tag">{{ ucfirst($amenity) }}</span>
-                        @endforeach
-                    </div>
-                </div>
-
-                @if (auth()->user()->role === 'admin')
-                    <div class="booking-actions-col">
-                        <button class="btn-edit">✏ Edit</button>
-                        <form method="POST" action="{{ route('bookings.destroy', $booking->id) }}">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn-cancel-booking">🗑 Cancel</button>
-                        </form>
-                    </div>
-                @endif
-
-            </div>
-        @empty
-            <p class="no-bookings">No bookings yet.</p>
-        @endforelse
+                @endforeach
+                @empty
+                <p class="no-bookings">No bookings yet.</p>
+            @endforelse
+        </div>
     </div>
 
 </main>
