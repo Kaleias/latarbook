@@ -1,0 +1,100 @@
+<x-header />
+
+<main class="schedule-page">
+
+    <div class="page-title-block">
+        <h1>MY SCHEDULE</h1>
+        <p>View your daily and weekly meeting schedule. Click on a meeting to see more details.</p>
+    </div>
+
+    <div class="bookings-stats">
+        <div class="stat-card">
+            <span class="stat-label">Upcoming</span>
+            <span class="stat-value">{{ $upcoming }}</span>
+            <span class="stat-sub">This Week</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Completed</span>
+            <span class="stat-value">{{ $completed }}</span>
+            <span class="stat-sub">All Time</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Cancelled</span>
+            <span class="stat-value">{{ $cancelled }}</span>
+            <span class="stat-sub">All Time</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Hours Booked</span>
+            <span class="stat-value">{{ $totalHours }}h</span>
+            <span class="stat-sub">Total Reserved</span>
+        </div>
+    </div>
+
+    <div class="schedule-layout">
+
+        <div class="schedule-main">
+            <h2 class="schedule-heading">My Schedule</h2>
+            <p class="schedule-subheading">Weekly Schedule - 8AM - 5PM</p>
+            <x-week-schedule :weekStart="$weekStart" :grid="$grid" />
+        </div>
+
+        <aside class="schedule-legend">
+            <h3>Schedule Color</h3>
+            <ul>
+                <li><span class="legend-dot legend-dot--hr"></span> HR</li>
+                <li><span class="legend-dot legend-dot--finance"></span> Finance</li>
+                <li><span class="legend-dot legend-dot--it"></span> IT</li>
+                <li><span class="legend-dot legend-dot--marketing"></span> Marketing</li>
+            </ul>
+        </aside>
+
+    </div>
+
+</main>
+
+<div id="booking-modal" class="modal-overlay" style="display:none;">
+    <div class="modal-card">
+        <span class="modal-close" onclick="closeBookingModal()">&times;</span>
+
+        <h2 id="modal-title">Meeting Title</h2>
+
+        <div class="modal-grid">
+            <p><strong>Room:</strong> <span id="modal-room"></span></p>
+            <p><strong>Date:</strong> <span id="modal-date"></span></p>
+            <p><strong>Time:</strong> <span id="modal-time"></span></p>
+            <p><strong>Department:</strong> <span id="modal-dept"></span></p>
+            <p><strong>Chairperson:</strong> <span id="modal-chair"></span></p>
+            <p><strong>Attendees:</strong> <span id="modal-attendees"></span></p>
+            <p><strong>Booked By:</strong> <span id="modal-booked-by"></span></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showBookingModal(el) {
+        document.getElementById('modal-title').textContent       = el.dataset.title;
+        document.getElementById('modal-room').textContent        = el.dataset.room + ' (Floor ' + el.dataset.floor + ')';
+        document.getElementById('modal-date').textContent        = el.dataset.date;
+        document.getElementById('modal-time').textContent        = el.dataset.start + ' - ' + el.dataset.end;
+        document.getElementById('modal-dept').textContent        = el.dataset.department;
+        document.getElementById('modal-chair').textContent       = el.dataset.chairperson;
+        document.getElementById('modal-attendees').textContent   = el.dataset.attendees;
+        document.getElementById('modal-booked-by').textContent   = el.dataset.bookedBy;
+
+        document.getElementById('booking-modal').style.display = 'flex';
+    }
+
+    function closeBookingModal() {
+        document.getElementById('booking-modal').style.display = 'none';
+    }
+
+    // Close on overlay click (but not on card click)
+    document.getElementById('booking-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeBookingModal();
+    });
+
+    // Close on Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeBookingModal();
+    });
+</script>

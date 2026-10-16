@@ -86,4 +86,53 @@ class DashboardController extends Controller
         // whatever staff needs
         return view('staff.dashboard');
     }
+
+    public function adminSchedules()
+    {
+        return $this->renderSchedules('admin.schedules', false);
+    }
+
+    public function staffSchedules()
+    {
+        return $this->renderSchedules('staff.schedules', true);
+    }
+
+    private function renderSchedules($view, $scopeToDepartment)
+    {
+        $weekStart = now()->startOfWeek();
+        $weekEnd   = now()->endOfWeek();
+
+        $query = Booking::with('room')
+            ->whereBetween('start_time', [$weekStart, $weekEnd])
+            ->where('status', 'active');
+
+        if ($scopeToDepartment) {
+            $query->where('department', auth()->user()->department);
+        }
+
+        $bookings = $query->get();
+
+        // Stats
+        $upcoming   = $bookings->filter(fn($b) => $b->end_time >= now())->count();
+        $completed  = $bookings->filter(fn($b) => $b->end_time < now())->count();
+        $cancelled  = Booking::where('status', 'cancelled')->count();
+        $totalHours = $bookings->sum(fn($b) => $b->start_time->diffInMinutes($b->end_time) / 60);
+
+        // Grid — [dayIndex][hour] = booking
+        $grid = [];
+        foreach ($bookings as $booking) {
+            $dayIndex = $booking->start_time->dayOfWeekIso - 1;  // 0 = Mon ... 6 = Sun
+            $hour     = (int) $booking->start_time->format('H');
+            $grid[$dayIndex][$hour] = $booking;
+        }
+
+        return view($view, [
+            'weekStart'  => $weekStart,
+            'grid'       => $grid,
+            'upcoming'   => $upcoming,
+            'completed'  => $completed,
+            'cancelled'  => $cancelled,
+            'totalHours' => round($totalHours),
+        ]);
+    }
 }

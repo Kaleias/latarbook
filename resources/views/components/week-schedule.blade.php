@@ -20,7 +20,18 @@
                 <div class="week-cell">
                     @if (!empty($grid[$d][$hour]))
                         @php $b = $grid[$d][$hour]; @endphp
-                        <div class="week-booking" title="{{ $b->title }} - {{ $b->room->name ?? '' }}">
+                        <div class="week-booking dept-{{ ucfirst($b->department) }}"
+                            data-title="{{ $b->title }}"
+                            data-room="{{ $b->room->name ?? 'N/A' }}"
+                            data-floor="{{ $b->room->floor ?? '' }}"
+                            data-start="{{ $b->start_time->format('g:i A') }}"
+                            data-end="{{ $b->end_time->format('g:i A') }}"
+                            data-date="{{ $b->start_time->format('D, d M Y') }}"
+                            data-department="{{ ucfirst($b->department) }}"
+                            data-chairperson="{{ $b->chairperson }}"
+                            data-attendees="{{ $b->attendees }}"
+                            data-booked-by="{{ $b->booked_by }}"
+                            onclick="showBookingModal(this)">
                             {{ $b->title }}
                         </div>
                     @endif

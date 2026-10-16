@@ -27,7 +27,7 @@
 
                 @if (auth()->user()->role === 'admin')
                     <a href="{{ route('bookings.index') }}">My Bookings</a>
-                    <a href="#">My Schedule</a>
+                    <a href="{{ route('admin.schedules') }}">My Schedule</a>
                     <a href="#">Report</a>
                 @endif
 

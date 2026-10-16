@@ -6,8 +6,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\RoomController;
-use App\Models\Booking;
-use App\Models\Room;
+// use App\Models\Booking;
+// use App\Models\Room;
 use Illuminate\Support\Facades\Route;
 
 // Testing middleware thingy :D (works)
@@ -30,6 +30,8 @@ Route::middleware(['auth', 'admin'])->group(function() {
         return view('staff.dashboard');
     });
 
+    Route::get('/admin/schedules', [DashboardController::class, 'adminSchedules'])->name('admin.schedules');
+
     Route::get('/admin/bookings', [BookingController::class, 'index'])->name('bookings.index');
 
     
@@ -45,6 +47,7 @@ Route::middleware(['auth', 'staff'])->group(function() {
     ->name('staffHome');
 
     Route::get('/staff/bookings', [BookingController::class, 'index'])->name('bookings.index');
+    Route::get('/staff/schedules', [DashboardController::class, 'staffSchedules'])->name('staff.schedules');
     
 });
 

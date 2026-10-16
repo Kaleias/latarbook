@@ -1059,3 +1059,297 @@ body {
     color: #f87171;
     border-color: #f87171;
 }
+/* Schedule pages (shared) */
+.schedule-page {
+    padding: 24px 32px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.page-title-block {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.page-title-block h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-color);
+    margin: 0;
+}
+
+.page-title-block p {
+    font-size: 0.8rem;
+    color: var(--muted-color);
+    margin: 4px 0 0 0;
+}
+
+.schedule-layout {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.schedule-main {
+    flex: 1;
+    background: var(--sec-bg-color);
+    border: 1px solid var(--lined-color);
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.schedule-heading {
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-color);
+    margin: 0 0 4px 0;
+}
+
+.schedule-subheading {
+    font-size: 0.75rem;
+    color: var(--muted-color);
+    margin: 0 0 12px 0;
+}
+
+/* Week grid */
+.week-schedule {
+    width: 100%;
+}
+
+.week-header-row,
+.week-row {
+    display: grid;
+    grid-template-columns: 60px repeat(7, 1fr);
+    gap: 4px;
+}
+
+.week-header-row {
+    margin-bottom: 6px;
+}
+
+.week-row {
+    margin-bottom: 4px;
+}
+
+.week-time-col {
+    font-size: 0.7rem;
+    color: var(--muted-color);
+    display: flex;
+    align-items: center;
+}
+
+.week-day-header {
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--text-color);
+    padding: 6px 0;
+    background: var(--bg-color);
+    border-radius: 4px;
+}
+
+.week-day-header .day-name {
+    display: block;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.week-day-header .day-num {
+    display: block;
+    color: var(--muted-color);
+    font-size: 0.65rem;
+}
+
+.week-cell {
+    min-height: 36px;
+    background: var(--bg-color);
+    border: 1px solid var(--lined-color);
+    border-radius: 4px;
+    padding: 2px;
+}
+
+.week-booking {
+    background: #38bdf8;
+    color: #fff;
+    font-size: 0.7rem;
+    padding: 4px 6px;
+    border-radius: 3px;
+    height: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Legend */
+.schedule-legend {
+    width: 180px;
+    background: var(--sec-bg-color);
+    border: 1px solid var(--lined-color);
+    border-radius: 8px;
+    padding: 16px;
+    flex-shrink: 0;
+}
+
+.schedule-legend h3 {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-color);
+    margin: 0 0 12px 0;
+}
+
+.schedule-legend ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.schedule-legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    color: var(--muted-color);
+    padding: 4px 0;
+}
+
+.legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+/* Staff greeting banner */
+.greeting-banner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: var(--sec-bg-color);
+    border: 1px solid var(--lined-color);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+}
+
+.greeting-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--profile-bg);
+    color: var(--profile-icon);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.greeting-banner h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-color);
+    margin: 0 0 4px 0;
+}
+
+.greeting-banner p {
+    font-size: 0.8rem;
+    color: var(--muted-color);
+    margin: 0;
+}
+
+.greeting-date {
+    margin-top: 6px !important;
+}
+
+/* Modal overlay */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-card {
+    background: var(--sec-bg-color);
+    border: 1px solid var(--lined-color);
+    border-radius: 10px;
+    padding: 24px;
+    max-width: 480px;
+    width: 100%;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.modal-card h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-color);
+    margin: 0 0 16px 0;
+    padding-right: 30px;
+}
+
+.modal-close {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    font-size: 1.5rem;
+    color: var(--muted-color);
+    cursor: pointer;
+    line-height: 1;
+    transition: color 0.15s ease;
+}
+
+.modal-close:hover {
+    color: var(--text-color);
+}
+
+.modal-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.modal-grid p {
+    font-size: 0.85rem;
+    color: var(--muted-color);
+    margin: 0;
+}
+
+.modal-grid strong {
+    color: var(--text-color);
+    font-weight: 600;
+    margin-right: 4px;
+}
+
+.modal-grid span {
+    color: var(--text-color);
+}
+
+.week-booking {
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.week-booking:hover {
+    opacity: 0.85;
+}
+
+.week-booking.dept-hr         { background: #f472b6; }
+.week-booking.dept-finance    { background: #38bdf8; }
+.week-booking.dept-it         { background: #a78bfa; }
+.week-booking.dept-marketing  { background: #fb923c; }
+.week-booking.dept-unknown    { background: #64748b; } 
+
+.legend-dot--hr        { background: #f472b6; }
+.legend-dot--finance   { background: #38bdf8; }
+.legend-dot--it        { background: #a78bfa; }
+.legend-dot--marketing { background: #fb923c; }
