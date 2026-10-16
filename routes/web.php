@@ -3,6 +3,7 @@
 // use Illuminate\Auth\Events\Login;
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BookingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\RoomController;
 use App\Models\Booking;
@@ -29,7 +30,10 @@ Route::middleware(['auth', 'admin'])->group(function() {
         return view('staff.dashboard');
     });
 
+    Route::get('/admin/bookings', [BookingController::class, 'index'])->name('bookings.index');
+
     
+    Route::delete('/bookings/{id}', [BookingController::class, 'destroy'])->name('bookings.destroy');   
     Route::post('/rooms/{id}/book', [RoomController::class, 'book'])->name('bookings.store'); 
     Route::get('/rooms/{id}', [RoomController::class, 'show'])->where('id', '[0-9]+')->name('rooms.show'); //Wildcards stay bottom.
 });
@@ -39,13 +43,16 @@ Route::middleware(['auth', 'staff'])->group(function() {
     Route::get('/staff/home', [DashboardController::class, 'staffHome'])
     ->middleware(['auth', 'staff'])
     ->name('staffHome');
+
+    Route::get('/staff/bookings', [BookingController::class, 'index'])->name('bookings.index');
+    
 });
 
 //Authenticacions
 Route::get('/', [AuthController::class, 'showLogin'])->name('showlogin');
 Route::post('/login', [AuthController::class, 'login'])->name('login');
 
-Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout'); //Onlt allows logged in users
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout'); //Onl allows logged in users
 
 Route::get('/reset', [AuthController::class, 'showReset'])->name('showReset_pass');
 Route::post('/reset', [AuthController::class, 'reset'])->name('reset_pass');

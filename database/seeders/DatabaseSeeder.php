@@ -27,8 +27,11 @@ class DatabaseSeeder extends Seeder
             'email' => 'admin@test.com',
         ]);
 
-        User::factory()->staff()->create([
+        User::factory()->create([
             'email' => 'staff@test.com',
+            'name' => 'Staff User',
+            'role' => 'staff',
+            'department' => 'hr',
         ]);
 
         User::factory()->count(20)->create();

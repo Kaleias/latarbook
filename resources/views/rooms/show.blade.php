@@ -61,7 +61,13 @@
 
         <div class="form-group">
             <label for="department">Department</label>
-            <input type="text" id="department" name="department" value="{{ old('department') }}">
+            <select id="department" name="department">
+                <option value="">-- Select --</option>
+                <option value="hr" {{ old('department') === 'hr' ? 'selected' : '' }}>HR</option>
+                <option value="finance" {{ old('department') === 'finance' ? 'selected' : '' }}>Finance</option>
+                <option value="it" {{ old('department') === 'it' ? 'selected' : '' }}>IT</option>
+                <option value="marketing" {{ old('department') === 'marketing' ? 'selected' : '' }}>Marketing</option>
+            </select>
         </div>
 
         <div class="booking-actions">

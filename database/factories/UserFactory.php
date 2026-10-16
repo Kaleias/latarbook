@@ -30,6 +30,7 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'role' =>  fake()->randomElement(['admin', 'staff']),
+            'department' => fake()->randomElement(['hr', 'finance', 'it', 'marketing']),
             'remember_token' => Str::random(10),
         ];
     }

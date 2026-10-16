@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\Room;
+use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -21,7 +22,7 @@ class RoomController extends Controller
             'attendees'   => 'required|integer|min:1',
             'chairperson' => 'required|string|max:255',
             'booked_by'   => 'required|string|max:255',
-            'department'  => 'required|string|max:255',
+            'department'  => ['required', Rule::in(['hr', 'finance', 'it', 'marketing'])],
         ]);
 
         $start = \Carbon\Carbon::parse($validated['start_time']);

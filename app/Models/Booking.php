@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Room;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
 class Booking extends Model
@@ -17,11 +19,12 @@ class Booking extends Model
     ];
     public function room()
     {
-        return $this->belongsTo(\App\Models\Room::class);
+        return $this->belongsTo(Room::class);
     }
+    
 
     public function user()
     {
-        return $this->belongsTo(\App\Models\User::class);
+        return $this->belongsTo(User::class);
     }
 }

@@ -22,12 +22,19 @@
     <div class="header-navbar">
         <h1>LATARSMART<span>PA</span></h1>
 
-        <div class="header-nav-links">
-            <a href="{{ route('adminHome') }}">Rooms</a>
-            <a href="#">My Bookings</a>
-            <a href="#">My Schedule</a>
-            <a href="#">Report</a>
-        </div>
+        <nav class="header-nav-links">
+                <a href="{{ route('adminHome') }}">Rooms</a>
+
+                @if (auth()->user()->role === 'admin')
+                    <a href="{{ route('bookings.index') }}">My Bookings</a>
+                    <a href="#">My Schedule</a>
+                    <a href="#">Report</a>
+                @endif
+
+                @if (auth()->user()->role === 'staff')
+                    <a href="{{ route('staffHome') }}">My Schedule</a>
+                @endif
+            </nav>
 
         <div class="header-nav-actions">
             
@@ -51,12 +58,14 @@
             </div>
 
             <!-- 3. Profile Avatar -->
-            <div class="header-profile-avatar">
-                <!-- Your User Icon SVG (Notice: NO width/height attributes here) -->
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M17.925 20.056a6 6 0 0 0-11.851.001"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="12" r="10"/>
-                </svg>
-            </div>
+            <form method="POST" action="{{ route('logout') }}" style="display: inline;">
+                @csrf
+                <button type="submit" class="header-profile-avatar" style="border: none; background: transparent; cursor: pointer; padding: 0;">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17.925 20.056a6 6 0 0 0-11.851.001"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="12" r="10"/>
+                    </svg>
+                </button>
+            </form>
 
         </div>
     </div>
