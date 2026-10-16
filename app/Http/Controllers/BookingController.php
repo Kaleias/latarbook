@@ -10,7 +10,9 @@ class BookingController extends Controller
     public function index()
     {
         if (auth()->user()->role === 'admin') {
-            $bookings = Booking::with('room')->orderBy('start_time', 'desc')->get();
+            $bookings = Booking::with('room')
+                ->orderBy('start_time', 'desc')
+                ->get();
         } else {
             $bookings = Booking::with('room')
                 ->where('department', auth()->user()->department)

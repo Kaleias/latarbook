@@ -69,7 +69,7 @@
                 <option value="marketing" {{ old('department') === 'marketing' ? 'selected' : '' }}>Marketing</option>
             </select>
         </div>
-
+        
         <div class="booking-actions">
             <a href="{{ route('adminHome') }}" class="btn btn-cancel">Cancel</a>
             <button type="submit" class="btn btn-confirm">Confirm Booking</button>
