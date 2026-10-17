@@ -11,7 +11,7 @@ class StaffVerifier
     public function handle(Request $request, Closure $next): Response
     {
         // Ensure the user is logged in AND is staff
-        if (!auth()->check() || auth()->user()->role !== 'staff') {
+        if (! auth()->check() || auth()->user()->role !== 'staff') {
             abort(403, 'Unauthorized action.');
         }
 

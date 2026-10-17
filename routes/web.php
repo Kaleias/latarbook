@@ -29,11 +29,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function() {
     Route::post('/reports', [ReportController::class, 'store'])->name('reports.store');
     
     Route::post('/rooms/{id}/book', [RoomController::class, 'book'])->name('bookings.store'); 
+    Route::put('/admin/bookings/{id}', [BookingController::class, 'update'])->name('admin.bookings.update');
 });
 
 // Staff Routes
 Route::middleware(['auth', 'staff'])->prefix('staff')->group(function() {
-    Route::get('/home', [DashboardController::class, 'staffHome'])->name('staffHome');
     Route::get('/schedules', [DashboardController::class, 'staffSchedules'])->name('staff.schedules');
     
     Route::get('/bookings', [BookingController::class, 'index'])->name('staff.bookings.index'); 
@@ -48,6 +48,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/account/password', [ProfileController::class, 'updatePassword'])->name('account.password');
     Route::post('/account/settings', [ProfileController::class, 'updateSettings'])->name('account.settings');
     Route::post('/account/profile', [ProfileController::class, 'updateProfile'])->name('account.profile');
+    Route::put('/account/{id}', [ProfileController::class, 'updateUser'])->name('account.update');
+    Route::delete('/account/{id}', [ProfileController::class, 'destroy'])->name('account.destroy');
 });
 
 // Auth Routes

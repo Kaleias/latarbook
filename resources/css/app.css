@@ -1814,3 +1814,61 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     color: var(--text-color);
     max-width: 400px;
 }
+/* --- Custom Checkboxes & Radios for Toggles --- */
+.toggle-row input[type="checkbox"],
+.toggle-row input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    background: var(--bg-color);
+    border: 1px solid var(--lined-color); /* Dark side border when unselected */
+    border-radius: 4px; /* Slightly rounded square */
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+}
+
+/* Radio buttons are circles, not squares */
+.toggle-row input[type="radio"] {
+    border-radius: 50%;
+}
+
+/* Hover state */
+.toggle-row input[type="checkbox"]:hover,
+.toggle-row input[type="radio"]:hover {
+    border-color: var(--accent-color);
+}
+
+/* Checked State - Background and Border */
+.toggle-row input[type="checkbox"]:checked,
+.toggle-row input[type="radio"]:checked {
+    background: var(--main-color);
+    border-color: var(--main-color);
+}
+
+/* The SVG Checkmark */
+.toggle-row input[type="checkbox"]:checked::after {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 2px;
+    width: 5px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+/* The Dot inside Radio buttons */
+.toggle-row input[type="radio"]:checked::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 5px;
+    width: 8px;
+    height: 8px;
+    background: white;
+    border-radius: 50%;
+}

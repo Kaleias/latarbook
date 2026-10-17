@@ -40,7 +40,7 @@
             </span>
             
             <span class="meta-item">
-                <p>{{ $room->bookings_today }} Bookings Today</p>
+                <p>{{ $room->bookings()->whereDate('start_time', today())->where('status', 'active')->count() }} Bookings Today</p>
             </span>
         </div>
 

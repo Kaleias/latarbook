@@ -11,7 +11,7 @@ class AdminVerifier
     public function handle(Request $request, Closure $next): Response
     {
         // Ensure the user is logged in AND is an admin
-        if (!auth()->check() || auth()->user()->role !== 'admin') {
+        if (! auth()->check() || auth()->user()->role !== 'admin') {
             abort(403, 'Unauthorized action.');
         }
 

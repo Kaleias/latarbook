@@ -46,7 +46,7 @@ class RoomSeeder extends Seeder
             'capacity' => 10,
             'image' => 'room4.jpeg',
             'status' => 'partial',
-            'amenities' => ['display', 'whiteboard','wifi'],
+            'amenities' => ['display', 'whiteboard', 'wifi'],
             'bookings_today' => 2,
         ]);
     }

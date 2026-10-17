@@ -47,10 +47,10 @@
         <a href="{{ route('admin.bookings.index', ['filter' => 'cancelled']) }}"
         class="filter-btn {{ request('filter') === 'cancelled' ? 'active' : '' }}">Cancelled</a>
 
-        <input type="text" class="filter-search" placeholder="search booking">
+        <input type="text" id="booking-search" class="filter-search" placeholder="Search booking">
     </div>
 
-    <div class="bookings-list">
+    <div class="bookings-list" id="bookings-container">
         @forelse ($grouped as $date => $dayBookings)
             <div class="booking-date-header">
                 {{ \Carbon\Carbon::parse($date)->format('D, d F Y') }}
@@ -84,19 +84,19 @@
 
                         <div class="booking-meta">
                             <span>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin preview-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>
                                 </svg> 
                                 {{ $booking->room->name }} - Floor {{ $booking->room->floor }}
                             </span>
                             <span>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users preview-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>
                                 </svg> 
                                 {{ $booking->attendees }} Attendees
                             </span>
                             <span>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock preview-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                     <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
                                 </svg> 
                                 {{ $booking->start_time->format('g:i A') }} - {{ $booking->end_time->format('g:i A') }}
@@ -113,8 +113,19 @@
 
                     @if (auth()->user()->role === 'admin' && $booking->status === 'active')
                         <div class="booking-actions-col">
-                            <button class="btn-edit">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-pen preview-icon">
+                            <button class="btn-edit" 
+                                    onclick="openEditModal(this)"
+                                    data-id="{{ $booking->id }}"
+                                    data-room="{{ $booking->room->name }}"
+                                    data-floor="{{ $booking->room->floor }}"
+                                    data-title="{{ $booking->title }}"
+                                    data-start="{{ $booking->start_time->format('Y-m-d\TH:i') }}"
+                                    data-end="{{ $booking->end_time->format('Y-m-d\TH:i') }}"
+                                    data-attendees="{{ $booking->attendees }}"
+                                    data-chairperson="{{ $booking->chairperson }}"
+                                    data-booked_by="{{ $booking->booked_by }}"
+                                    data-department="{{ $booking->department }}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/>
                                 </svg>
                                 Edit
@@ -123,7 +134,7 @@
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn-cancel-booking">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash preview-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                                     </svg> 
                                     Cancel
@@ -134,8 +145,108 @@
                 </div>
             @endforeach
         @empty
-            <p class="no-bookings">No bookings yet.</p>
+            <p class="no-bookings">No bookings found.</p>
         @endforelse
     </div>
+    <!-- Edit Booking Modal -->
+    <div id="edit-booking-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-card booking-modal-card">
+            <span class="modal-close" onclick="closeEditModal()">&times;</span>
 
+            <div class="booking-header">
+                <h1 id="edit-modal-room-name">Meeting Room</h1>
+                <div class="booking-meta">
+                    <span id="edit-modal-room-floor">Floor --</span>
+                </div>
+            </div>
+
+            <form id="edit-booking-form" method="POST" action="">
+                @csrf
+                @method('PUT')
+
+                <div class="form-group">
+                    <label for="edit_title">Meeting Title</label>
+                    <input type="text" id="edit_title" name="title" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit_start_time">Start Time</label>
+                        <input type="datetime-local" id="edit_start_time" name="start_time" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_end_time">End Time</label>
+                        <input type="datetime-local" id="edit_end_time" name="end_time" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_attendees">Attendees</label>
+                    <div class="range-row">
+                        <input type="range" id="edit_attendees" name="attendees" min="1" max="50" required
+                            oninput="document.getElementById('edit_attendees-value').textContent = this.value">
+                        <span id="edit_attendees-value" class="range-value">1</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_chairperson">Chairperson</label>
+                    <input type="text" id="edit_chairperson" name="chairperson" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_booked_by">Booked By</label>
+                    <input type="text" id="edit_booked_by" name="booked_by" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit_department">Department</label>
+                    <select id="edit_department" name="department" required>
+                        <option value="hr">HR</option>
+                        <option value="finance">Finance</option>
+                        <option value="it">IT</option>
+                        <option value="marketing">Marketing</option>
+                    </select>
+                </div>
+
+                <div class="booking-actions">
+                    <button type="button" class="btn btn-cancel" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" class="btn btn-confirm">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </main>
+
+<script>
+    function openEditModal(el) {
+        // Set form text
+        document.getElementById('edit-modal-room-name').textContent = el.dataset.room;
+        document.getElementById('edit-modal-room-floor').textContent = 'Floor ' + el.dataset.floor;
+
+        // Pre-fill fields
+        document.getElementById('edit_title').value = el.dataset.title;
+        document.getElementById('edit_start_time').value = el.dataset.start;
+        document.getElementById('edit_end_time').value = el.dataset.end;
+        document.getElementById('edit_attendees').value = el.dataset.attendees;
+        document.getElementById('edit_attendees-value').textContent = el.dataset.attendees;
+        document.getElementById('edit_chairperson').value = el.dataset.chairperson;
+        document.getElementById('edit_booked_by').value = el.dataset.booked_by;
+        document.getElementById('edit_department').value = el.dataset.department;
+
+        // Set form action dynamically
+        let actionUrl = "{{ route('admin.bookings.update', '__ID__') }}";
+        document.getElementById('edit-booking-form').action = actionUrl.replace('__ID__', el.dataset.id);
+
+        // Show modal
+        document.getElementById('edit-booking-modal').style.display = 'flex';
+    }
+
+    function closeEditModal() {
+        document.getElementById('edit-booking-modal').style.display = 'none';
+    }
+
+    document.getElementById('edit-booking-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeEditModal();
+    });
+</script>

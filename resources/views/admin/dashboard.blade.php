@@ -129,6 +129,18 @@
 <x-booking-modal />
 
 <script>
+    // 1. The Grid/Timeline Toggle Logic
+    document.querySelectorAll('[data-view-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const container = document.getElementById('view-container');
+            container.className = btn.dataset.viewToggle;
+
+            document.querySelectorAll('.view-toggle button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        });
+    });
+
+    // 2. The Booking Modal Logic
     function openBookingModal(el) {
         document.getElementById('modal-room-name').textContent     = el.dataset.name;
         document.getElementById('modal-room-floor').textContent    = 'Floor ' + el.dataset.floor;
@@ -139,8 +151,9 @@
         slider.value = 1;
         document.getElementById('attendees-value').textContent = '1';
 
-        // Dynamic Route generation
-        document.getElementById('booking-form').action = '{{ url('/admin/rooms') }}/' + el.dataset.id + '/book';
+        // 👇 THIS is the bulletproof way to generate the URL
+        let actionUrl = "{{ route('bookings.store', ['id' => '__ID__']) }}";
+        document.getElementById('booking-form').action = actionUrl.replace('__ID__', el.dataset.id);
 
         document.getElementById('booking-modal').style.display = 'flex';
     }

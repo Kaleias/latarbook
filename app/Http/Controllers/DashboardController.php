@@ -35,14 +35,14 @@ class DashboardController extends Controller
         $schedule = [];
         foreach ($bookings as $booking) {
             $startHour = (int) $booking->start_time->format('H');
-            $endHour   = (int) $booking->end_time->format('H');
-            $span      = max(1, $endHour - $startHour);
+            $endHour = (int) $booking->end_time->format('H');
+            $span = max(1, $endHour - $startHour);
 
             $schedule[$booking->room_id][] = [
-                'id'    => $booking->id,
+                'id' => $booking->id,
                 'title' => $booking->title,
                 'start' => $startHour - 8,
-                'span'  => $span,
+                'span' => $span,
             ];
         }
 
@@ -67,23 +67,18 @@ class DashboardController extends Controller
         }
 
         // Sidebar counts
-        $availableCount = collect($statuses)->filter(fn($s) => $s === 'available')->count();
-        $partialCount   = collect($statuses)->filter(fn($s) => $s === 'partial')->count();
-        $bookedCount    = collect($statuses)->filter(fn($s) => $s === 'fully-booked')->count();
+        $availableCount = collect($statuses)->filter(fn ($s) => $s === 'available')->count();
+        $partialCount = collect($statuses)->filter(fn ($s) => $s === 'partial')->count();
+        $bookedCount = collect($statuses)->filter(fn ($s) => $s === 'fully-booked')->count();
 
         return view('admin.dashboard', [
-            'rooms'          => $rooms,
-            'schedule'       => $schedule,
-            'statuses'       => $statuses,
+            'rooms' => $rooms,
+            'schedule' => $schedule,
+            'statuses' => $statuses,
             'availableCount' => $availableCount,
-            'partialCount'   => $partialCount,
-            'bookedCount'    => $bookedCount,
+            'partialCount' => $partialCount,
+            'bookedCount' => $bookedCount,
         ]);
-    }
-
-    public function staffHome()
-    {
-        return view('staff.dashboard');
     }
 
     public function adminSchedules()
@@ -99,7 +94,7 @@ class DashboardController extends Controller
     private function renderSchedules($view, $scopeToDepartment)
     {
         $weekStart = now()->startOfWeek();
-        $weekEnd   = now()->endOfWeek();
+        $weekEnd = now()->endOfWeek();
 
         $query = Booking::with('room')
             ->whereBetween('start_time', [$weekStart, $weekEnd])
@@ -112,9 +107,9 @@ class DashboardController extends Controller
         $bookings = $query->get();
 
         // Stats
-        $upcoming   = $bookings->filter(fn($b) => $b->end_time >= now())->count();
-        $completed  = $bookings->filter(fn($b) => $b->end_time < now())->count();
-        $totalHours = $bookings->sum(fn($b) => $b->start_time->diffInMinutes($b->end_time) / 60);
+        $upcoming = $bookings->filter(fn ($b) => $b->end_time >= now())->count();
+        $completed = $bookings->filter(fn ($b) => $b->end_time < now())->count();
+        $totalHours = $bookings->sum(fn ($b) => $b->start_time->diffInMinutes($b->end_time) / 60);
 
         // Scope cancelled count to the user's department if they are staff
         $cancelledQuery = Booking::where('status', 'cancelled');
@@ -127,16 +122,16 @@ class DashboardController extends Controller
         $grid = [];
         foreach ($bookings as $booking) {
             $dayIndex = $booking->start_time->dayOfWeekIso - 1;  // 0 = Mon ... 6 = Sun
-            $hour     = (int) $booking->start_time->format('H');
+            $hour = (int) $booking->start_time->format('H');
             $grid[$dayIndex][$hour] = $booking;
         }
 
         return view($view, [
-            'weekStart'  => $weekStart,
-            'grid'       => $grid,
-            'upcoming'   => $upcoming,
-            'completed'  => $completed,
-            'cancelled'  => $cancelled,
+            'weekStart' => $weekStart,
+            'grid' => $grid,
+            'upcoming' => $upcoming,
+            'completed' => $completed,
+            'cancelled' => $cancelled,
             'totalHours' => round($totalHours),
         ]);
     }

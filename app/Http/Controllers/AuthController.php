@@ -17,7 +17,7 @@ class AuthController extends Controller
     {
         $validated = $request->validate([
             'email' => 'required|email',
-            'password' => 'required|string'
+            'password' => 'required|string',
         ]);
 
         if (Auth::attempt($validated)) {
@@ -27,7 +27,7 @@ class AuthController extends Controller
                 return redirect()->route('adminHome');
             }
 
-            return redirect()->route('staffHome'); // Sends staff to their dashboard
+            return redirect()->route('staff.schedules'); // Sends staff to their dashboard
         }
 
         // Changed key to 'email' so @error('email') shows the message in Blade
@@ -55,15 +55,15 @@ class AuthController extends Controller
         return view('authentication.forgotpass');
     }
 
-    public function reset() 
+    public function reset()
     {
         // TODO: Implement password reset logic
-        abort(404, 'Password reset not implemented yet.'); 
+        abort(404, 'Password reset not implemented yet.');
     }
 
-    public function forgot() 
+    public function forgot()
     {
         // TODO: Implement forgot password logic
-        abort(404, 'Forgot password not implemented yet.'); 
+        abort(404, 'Forgot password not implemented yet.');
     }
 }

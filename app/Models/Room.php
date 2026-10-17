@@ -10,16 +10,21 @@ class Room extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name', 
-        'floor', 
-        'capacity', 
-        'image', 
-        'status', 
-        'amenities', 
-        'bookings_today'
+        'name',
+        'floor',
+        'capacity',
+        'image',
+        'status',
+        'amenities',
+        'bookings_today',
     ];
 
     protected $casts = [
         'amenities' => 'array',
     ];
+
+    public function bookings()
+    {
+        return $this->hasMany(Booking::class);
+    }
 }

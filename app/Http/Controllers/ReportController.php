@@ -12,7 +12,7 @@ class ReportController extends Controller
     {
         $query = Booking::with(['room', 'reports.uploader'])
             ->where('status', '!=', 'cancelled')
-            ->orderBy('start_time', 'desc');
+            ->orderBy('start_time', 'asc');
 
         if (auth()->user()->role !== 'admin') {
             $query->where('department', auth()->user()->department);
@@ -28,7 +28,7 @@ class ReportController extends Controller
     {
         $validated = $request->validate([
             'booking_id' => 'required|exists:bookings,id',
-            'file'       => 'required|file|max:204800|mimes:pdf,doc,docx,txt,png,jpg,jpeg',
+            'file' => 'required|file|max:204800|mimes:pdf,doc,docx,txt,png,jpg,jpeg',
         ]);
 
         $file = $request->file('file');
@@ -37,9 +37,9 @@ class ReportController extends Controller
         $file->storeAs('reports', $storedName, 'public');
 
         Report::create([
-            'booking_id'    => $validated['booking_id'],
-            'uploaded_by'   => auth()->id(),
-            'filename'      => $storedName,
+            'booking_id' => $validated['booking_id'],
+            'uploaded_by' => auth()->id(),
+            'filename' => $storedName,
             'original_name' => $file->getClientOriginalName(),
         ]);
 

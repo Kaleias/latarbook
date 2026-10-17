@@ -17,17 +17,17 @@ class RoomController extends Controller
 
         // 1. Validate input
         $validated = $request->validate([
-            'title'       => 'required|string|max:255',
-            'start_time'  => 'required|date',
-            'end_time'    => 'required|date|after:start_time',
-            'attendees'   => 'required|integer|min:1',
+            'title' => 'required|string|max:255',
+            'start_time' => 'required|date',
+            'end_time' => 'required|date|after:start_time',
+            'attendees' => 'required|integer|min:1',
             'chairperson' => 'required|string|max:255',
-            'booked_by'   => 'required|string|max:255',
-            'department'  => ['required', Rule::in(['hr', 'finance', 'it', 'marketing'])],
+            'booked_by' => 'required|string|max:255',
+            'department' => ['required', Rule::in(['hr', 'finance', 'it', 'marketing'])],
         ]);
 
         $start = Carbon::parse($validated['start_time']);
-        $end   = Carbon::parse($validated['end_time']);
+        $end = Carbon::parse($validated['end_time']);
 
         // Ensure booking is within working hours
         if ($start->format('H:i') < '08:00' || $end->format('H:i') > '17:00') {
@@ -37,7 +37,7 @@ class RoomController extends Controller
         }
 
         // Ensure booking does not span multiple days
-        if (!$start->isSameDay($end)) {
+        if (! $start->isSameDay($end)) {
             throw ValidationException::withMessages([
                 'end_time' => ['Bookings must start and end on the same day.'],
             ]);
@@ -58,16 +58,16 @@ class RoomController extends Controller
 
         // 3. Save
         Booking::create([
-            'room_id'     => $room->id,
-            'user_id'     => auth()->id(),
-            'title'       => $validated['title'],
-            'start_time'  => $validated['start_time'],
-            'end_time'    => $validated['end_time'],
-            'attendees'   => $validated['attendees'],
+            'room_id' => $room->id,
+            'user_id' => auth()->id(),
+            'title' => $validated['title'],
+            'start_time' => $validated['start_time'],
+            'end_time' => $validated['end_time'],
+            'attendees' => $validated['attendees'],
             'chairperson' => $validated['chairperson'],
-            'booked_by'   => $validated['booked_by'],
-            'department'  => $validated['department'],
-            'status'      => 'active', // Explicitly set
+            'booked_by' => $validated['booked_by'],
+            'department' => $validated['department'],
+            'status' => 'active', // Explicitly set
         ]);
 
         return redirect()->back()->with('success', 'Booking confirmed!');

@@ -10,32 +10,36 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // 1. Seed Rooms
         $this->call(RoomSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
-
-        User::factory()->admin()->create([
+        // 2. Seed Users (Admin & Staff)
+        $admin = User::factory()->admin()->create([
             'email' => 'admin@test.com',
             'name' => 'Admin User',
-            'department' => 'hr', 
+            'department' => 'hr',
+        ]);
+        $admin->profile()->create([
+            'department' => 'hr',
+            'phone_number' => '012-1112222',
         ]);
 
-        User::factory()->create([
+        $staff = User::factory()->create([
             'email' => 'staff@test.com',
             'name' => 'Staff User',
             'role' => 'staff',
             'department' => 'hr',
         ]);
+        $staff->profile()->create([
+            'department' => 'hr',
+            'phone_number' => '012-3334444',
+        ]);
 
         User::factory()->count(20)->create();
+
+        // 3. Seed Bookings
+        $this->call(BookingSeeder::class);
     }
 }

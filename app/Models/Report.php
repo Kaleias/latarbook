@@ -10,10 +10,10 @@ class Report extends Model
     use HasFactory;
 
     protected $fillable = [
-        'booking_id', 
-        'uploaded_by', 
-        'filename', 
-        'original_name'
+        'booking_id',
+        'uploaded_by',
+        'filename',
+        'original_name',
     ];
 
     public function booking()
