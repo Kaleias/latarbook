@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
-use Illuminate\Support\Facades\Auth;
 
 class BookingController extends Controller
 {
@@ -11,11 +10,12 @@ class BookingController extends Controller
     {
         $now    = now();
         $filter = request('filter', 'upcoming');
+        $user   = auth()->user();
 
         // Base query — role-scoped
         $baseQuery = Booking::query();
-        if (auth()->user()->role !== 'admin') {
-            $baseQuery->where('department', auth()->user()->department);
+        if ($user->role !== 'admin') {
+            $baseQuery->where('department', $user->department);
         }
 
         // Stats — global for this user, ignores the current filter tab
@@ -46,7 +46,7 @@ class BookingController extends Controller
 
         $bookings = $listQuery->orderBy('start_time', 'desc')->get();
 
-        // Group by date
+        // Group by date (for the frontend date headers)
         $grouped = $bookings->groupBy(fn($b) => $b->start_time->format('Y-m-d'));
 
         return view('admin.bookings', [
@@ -63,7 +63,9 @@ class BookingController extends Controller
         $booking = Booking::findOrFail($id);
         $booking->update(['status' => 'cancelled']);
 
-        return redirect()->route('bookings.index')
-            ->with('success', 'Booking cancelled.');
+        // Redirect based on role
+        $route = auth()->user()->role === 'admin' ? 'admin.bookings.index' : 'staff.bookings.index';
+
+        return redirect()->route($route)->with('success', 'Booking cancelled.');
     }
 }

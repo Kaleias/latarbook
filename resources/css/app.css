@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -52,7 +53,7 @@ body {
     --header-height: 83.2px;
 }
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
 
 /* --- Header Container --- */
 .header-navbar {
@@ -385,7 +386,8 @@ body {
 
 .form-group input[type="text"],
 .form-group input[type="datetime-local"],
-.form-group input[type="number"] {
+.form-group input[type="number"],
+.form-group input[type="password"] { 
     background: var(--sec-bg-color);
     border: 1px solid var(--lined-color);
     border-radius: 8px;
@@ -994,6 +996,16 @@ body {
     text-transform: uppercase;
     white-space: nowrap;
     font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: opacity 0.15s ease;
+}
+
+.btn-edit:hover,
+.btn-cancel-booking:hover {
+    opacity: 0.85;
 }
 
 .btn-edit {
@@ -1005,6 +1017,14 @@ body {
     background: var(--error-color);
     color: #fff;
 }
+
+.btn-edit svg,
+.btn-cancel-booking svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
 
 .no-bookings {
     text-align: center;
@@ -1262,7 +1282,10 @@ body {
 }
 
 .greeting-date {
-    margin-top: 6px !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
 }
 
 /* Modal overlay */
@@ -1467,7 +1490,18 @@ body {
 .report-download {
     color: var(--accent-color);
     text-decoration: none;
-    font-size: 1rem;
+    display: inline-flex;
+    align-items: center;
+    transition: opacity 0.15s ease;
+}
+
+.report-download:hover {
+    opacity: 0.75;
+}
+
+.report-download svg {
+    width: 16px;
+    height: 16px;
 }
 
 .no-files {
@@ -1596,4 +1630,187 @@ body {
 input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     filter: invert(1);
     cursor: pointer;
+}
+
+.header-profile-avatar {
+    /* keep everything currently there, then add: */
+    border: none;
+    padding: 0;
+    cursor: pointer;
+}
+
+.header-profile-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: var(--profile-bg); 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--profile-icon);
+    border: none;
+    padding: 0;
+}
+
+/* --- Account Page --- */
+.account-nav {
+    display: flex;
+    flex-direction: column;
+}
+
+.account-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 24px;
+    color: var(--muted-color);
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: all 0.15s ease;
+}
+
+.account-nav-link:hover {
+    color: var(--text-color);
+    background: rgba(255,255,255,0.03);
+}
+
+.account-nav-link.active {
+    background: var(--main-color);
+    color: #fff;
+    border-left: 4px solid var(--accent-color);
+}
+
+/* Banner */
+.profile-banner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: var(--sec-bg-color);
+    border: 1px solid var(--lined-color);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 24px;
+    background-image: linear-gradient(45deg, rgba(0,0,0,0.5), rgba(0,0,0,0.2)), url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=1000');
+    background-size: cover;
+    background-position: center;
+}
+
+.profile-avatar-large {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--profile-bg);
+    color: var(--profile-icon);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 700;
+    border: 3px solid rgba(255,255,255,0.2);
+}
+
+.profile-banner-info h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 0 4px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.role-badge {
+    background: var(--main-color);
+    color: #fff;
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+.profile-banner-info p {
+    font-size: 0.8rem;
+    color: #ddd;
+    margin: 0 0 2px 0;
+}
+
+/* Cards & Tables */
+.account-card {
+    background: var(--sec-bg-color);
+    border: 1px solid var(--lined-color);
+    border-radius: 8px;
+    padding: 24px;
+}
+
+.account-card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-color);
+    margin: 0 0 20px 0;
+    border-bottom: 1px solid var(--lined-color);
+    padding-bottom: 12px;
+}
+
+.info-row {
+    display: flex;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.85rem;
+}
+
+.info-label {
+    width: 200px;
+    color: var(--muted-color);
+}
+
+.info-value {
+    color: var(--text-color);
+}
+
+/* Account Table */
+.account-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.account-table th {
+    text-align: left;
+    padding: 12px;
+    color: var(--muted-color);
+    border-bottom: 1px solid var(--lined-color);
+    font-weight: 600;
+}
+
+.account-table td {
+    padding: 12px;
+    color: var(--text-color);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.avatar-small {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--profile-bg);
+    color: var(--profile-icon);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+/* Toggles */
+.toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.85rem;
+    color: var(--text-color);
+    max-width: 400px;
 }

@@ -8,18 +8,13 @@ use Symfony\Component\HttpFoundation\Response;
 
 class StaffVerifier
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  Closure(Request): (Response)  $next
-     */
     public function handle(Request $request, Closure $next): Response
     {
-        if (auth()->user()->role !== 'staff') {
-        abort(403);
-    }
+        // Ensure the user is logged in AND is staff
+        if (!auth()->check() || auth()->user()->role !== 'staff') {
+            abort(403, 'Unauthorized action.');
+        }
 
-    return $next($request);
-
+        return $next($request);
     }
 }

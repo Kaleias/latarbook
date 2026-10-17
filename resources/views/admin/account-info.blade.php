@@ -1,3 +1,0 @@
-<x-header />
-
-<x-sidebar />

@@ -8,15 +8,11 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AdminVerifier
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  Closure(Request): (Response)  $next
-     */
     public function handle(Request $request, Closure $next): Response
     {
-        if (auth()->user()->role !== 'admin') {
-            abort(403);
+        // Ensure the user is logged in AND is an admin
+        if (!auth()->check() || auth()->user()->role !== 'admin') {
+            abort(403, 'Unauthorized action.');
         }
 
         return $next($request);

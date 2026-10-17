@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -12,24 +12,7 @@ class AuthController extends Controller
     {
         return view('authentication.login');
     }
-    public function showReset()
-    {
-        return view('authentication.resetpass');
-    }
-    public function showForgot()
-    {
-        return view('authentication.forgotpass');
-    }
 
-    public function logout(Request $request)
-    {
-        Auth::logout();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return redirect()->route('showlogin');
-    }
     public function login(Request $request)
     {
         $validated = $request->validate([
@@ -44,13 +27,43 @@ class AuthController extends Controller
                 return redirect()->route('adminHome');
             }
 
-            return redirect()->route('staffHome');
+            return redirect()->route('staffHome'); // Sends staff to their dashboard
         }
 
+        // Changed key to 'email' so @error('email') shows the message in Blade
         throw ValidationException::withMessages([
-            'credentials' => 'The provided credentials do not match our records.',
+            'email' => 'The provided credentials do not match our records.',
         ]);
     }
-    public function reset() {}
-    public function forgot() {}
+
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('showlogin');
+    }
+
+    public function showReset()
+    {
+        return view('authentication.resetpass');
+    }
+
+    public function showForgot()
+    {
+        return view('authentication.forgotpass');
+    }
+
+    public function reset() 
+    {
+        // TODO: Implement password reset logic
+        abort(404, 'Password reset not implemented yet.'); 
+    }
+
+    public function forgot() 
+    {
+        // TODO: Implement forgot password logic
+        abort(404, 'Forgot password not implemented yet.'); 
+    }
 }

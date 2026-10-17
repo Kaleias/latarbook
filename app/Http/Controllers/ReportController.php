@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Models\Report;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class ReportController extends Controller
 {
@@ -21,7 +20,8 @@ class ReportController extends Controller
 
         $bookings = $query->get();
 
-        return view('admin.reports', ['bookings' => $bookings]);
+        // UPDATED: Points to the shared folder
+        return view('shared.reports', ['bookings' => $bookings]);
     }
 
     public function store(Request $request)
@@ -38,12 +38,14 @@ class ReportController extends Controller
 
         Report::create([
             'booking_id'    => $validated['booking_id'],
-            'uploaded_by'   => Auth::id(),
+            'uploaded_by'   => auth()->id(),
             'filename'      => $storedName,
             'original_name' => $file->getClientOriginalName(),
         ]);
 
-        return redirect()->route('reports.index')
-            ->with('success', 'File uploaded.');
+        // Redirect based on role so staff don't hit a 403 on the admin route
+        $route = auth()->user()->role === 'admin' ? 'reports.index' : 'staff.reports.index';
+
+        return redirect()->route($route)->with('success', 'File uploaded.');
     }
 }

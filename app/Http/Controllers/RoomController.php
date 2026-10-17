@@ -4,8 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\Room;
-use Illuminate\Validation\Rule;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class RoomController extends Controller
@@ -25,24 +26,26 @@ class RoomController extends Controller
             'department'  => ['required', Rule::in(['hr', 'finance', 'it', 'marketing'])],
         ]);
 
-        $start = \Carbon\Carbon::parse($validated['start_time']);
-        $end   = \Carbon\Carbon::parse($validated['end_time']);
+        $start = Carbon::parse($validated['start_time']);
+        $end   = Carbon::parse($validated['end_time']);
 
+        // Ensure booking is within working hours
         if ($start->format('H:i') < '08:00' || $end->format('H:i') > '17:00') {
             throw ValidationException::withMessages([
                 'start_time' => ['Bookings must be between 8 AM and 5 PM.'],
             ]);
         }
 
+        // Ensure booking does not span multiple days
         if (!$start->isSameDay($end)) {
             throw ValidationException::withMessages([
                 'end_time' => ['Bookings must start and end on the same day.'],
             ]);
         }
 
-
-        // 2. Check overlap (before saving)
+        // 2. Check overlap (ignoring cancelled bookings)
         $conflict = Booking::where('room_id', $room->id)
+            ->where('status', '!=', 'cancelled')
             ->where('start_time', '<', $validated['end_time'])
             ->where('end_time', '>', $validated['start_time'])
             ->exists();
@@ -64,13 +67,9 @@ class RoomController extends Controller
             'chairperson' => $validated['chairperson'],
             'booked_by'   => $validated['booked_by'],
             'department'  => $validated['department'],
+            'status'      => 'active', // Explicitly set
         ]);
 
         return redirect()->back()->with('success', 'Booking confirmed!');
-    }
-    public function show($id)
-    {
-        $room = Room::findOrFail($id);
-        return view('rooms.show', ['room' => $room]);
     }
 }

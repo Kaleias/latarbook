@@ -31,8 +31,8 @@ class DashboardController extends Controller
             ->whereDate('start_time', today())
             ->get();
 
+        // Build schedule array for the timeline view
         $schedule = [];
-
         foreach ($bookings as $booking) {
             $startHour = (int) $booking->start_time->format('H');
             $endHour   = (int) $booking->end_time->format('H');
@@ -46,13 +46,12 @@ class DashboardController extends Controller
             ];
         }
 
-
+        // Calculate dynamic statuses for the cards
         $statuses = [];
-
         foreach ($rooms as $room) {
             $bookedHours = 0;
 
-           foreach ($bookings as $booking) {
+            foreach ($bookings as $booking) {
                 if ($booking->room_id == $room->id) {
                     $bookedHours += $booking->start_time->diffInMinutes($booking->end_time) / 60;
                 }
@@ -67,10 +66,10 @@ class DashboardController extends Controller
             }
         }
 
+        // Sidebar counts
         $availableCount = collect($statuses)->filter(fn($s) => $s === 'available')->count();
         $partialCount   = collect($statuses)->filter(fn($s) => $s === 'partial')->count();
         $bookedCount    = collect($statuses)->filter(fn($s) => $s === 'fully-booked')->count();
-
 
         return view('admin.dashboard', [
             'rooms'          => $rooms,
@@ -81,9 +80,9 @@ class DashboardController extends Controller
             'bookedCount'    => $bookedCount,
         ]);
     }
+
     public function staffHome()
     {
-        // whatever staff needs
         return view('staff.dashboard');
     }
 
@@ -115,8 +114,14 @@ class DashboardController extends Controller
         // Stats
         $upcoming   = $bookings->filter(fn($b) => $b->end_time >= now())->count();
         $completed  = $bookings->filter(fn($b) => $b->end_time < now())->count();
-        $cancelled  = Booking::where('status', 'cancelled')->count();
         $totalHours = $bookings->sum(fn($b) => $b->start_time->diffInMinutes($b->end_time) / 60);
+
+        // Scope cancelled count to the user's department if they are staff
+        $cancelledQuery = Booking::where('status', 'cancelled');
+        if ($scopeToDepartment) {
+            $cancelledQuery->where('department', auth()->user()->department);
+        }
+        $cancelled = $cancelledQuery->count();
 
         // Grid — [dayIndex][hour] = booking
         $grid = [];
