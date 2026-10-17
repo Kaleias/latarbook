@@ -11,7 +11,9 @@
     @foreach ($rooms as $room)
         @php
             $rowBookings = $schedule[$room->id] ?? [];
+            $rowCollection = collect($rowBookings);
             $occupied = [];
+            
             foreach ($rowBookings as $b) {
                 for ($i = $b['start']; $i < $b['start'] + $b['span']; $i++) {
                     $occupied[$i] = true;
@@ -24,7 +26,7 @@
 
             @for ($col = 0; $col < 10; $col++)
                 @php
-                    $booking = collect($rowBookings)->firstWhere('start', $col);
+                    $booking = $rowCollection->firstWhere('start', $col);
                 @endphp
 
                 @if ($booking)

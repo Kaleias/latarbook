@@ -14,13 +14,15 @@
 
     @for ($hour = 8; $hour <= 17; $hour++)
         <div class="week-row">
-            <div class="week-time-col">{{ $hour }}AM</div>
+            <div class="week-time-col">
+                {{ $hour > 12 ? $hour - 12 : $hour }}{{ $hour >= 12 ? 'PM' : 'AM' }}
+            </div>
 
             @for ($d = 0; $d < 7; $d++)
                 <div class="week-cell">
                     @if (!empty($grid[$d][$hour]))
                         @php $b = $grid[$d][$hour]; @endphp
-                        <div class="week-booking dept-{{ ucfirst($b->department) }}"
+                        <div class="week-booking dept-{{ strtolower($b->department) }}"
                             data-title="{{ $b->title }}"
                             data-room="{{ $b->room->name ?? 'N/A' }}"
                             data-floor="{{ $b->room->floor ?? '' }}"
@@ -31,7 +33,7 @@
                             data-chairperson="{{ $b->chairperson }}"
                             data-attendees="{{ $b->attendees }}"
                             data-booked-by="{{ $b->booked_by }}"
-                            onclick="showBookingModal(this)">
+                            onclick="showScheduleDetails(this)">
                             {{ $b->title }}
                         </div>
                     @endif

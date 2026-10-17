@@ -40,16 +40,20 @@
         document.getElementById('file-preview').textContent = '';
     }
 
-    // Show chosen filename
-    document.getElementById('upload-file').addEventListener('change', function () {
-        const name = this.files[0] ? this.files[0].name : '';
-        document.getElementById('file-preview').textContent = name;
-    });
+    // Safe event binding
+    const uploadInput = document.getElementById('upload-file');
+    if (uploadInput) {
+        uploadInput.addEventListener('change', function () {
+            const name = this.files[0] ? this.files[0].name : '';
+            document.getElementById('file-preview').textContent = name;
+        });
+    }
 
     // Overlay + Escape close
     document.getElementById('upload-modal').addEventListener('click', function (e) {
         if (e.target === this) closeUploadModal();
     });
+    
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') closeUploadModal();
     });

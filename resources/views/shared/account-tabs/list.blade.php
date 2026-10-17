@@ -5,8 +5,8 @@
             <span style="font-size: 0.8rem; color: var(--muted-color);">{{ $users->count() }} Account</span>
         </div>
         <div style="display: flex; gap: 10px;">
-            <input type="text" id="account-search" placeholder="search for an account" class="filter-search" style="width: 250px;">
-            <button class="btn-confirm" style="padding: 8px 16px;" onclick="openNewAccountModal()">+ NEW ACCOUNT</button>
+            <input type="text" id="account-search" placeholder="Search for an account" class="filter-search" style="width: 250px;">
+            <button class="btn btn-confirm" style="padding: 8px 16px;" onclick="openNewAccountModal()">+ NEW ACCOUNT</button>
         </div>
     </div>
 
@@ -15,11 +15,11 @@
             <thead>
                 <tr>
                     <th>Profile</th>
-                    <th>Full name</th>
+                    <th>Full Name</th>
                     <th>Username</th>
                     <th>Email Address</th>
                     <th>Department</th>
-                    <th>Phone number</th>
+                    <th>Phone Number</th>
                 </tr>
             </thead>
             <tbody>
@@ -31,8 +31,8 @@
                     <td>{{ $u->name }}</td>
                     <td>{{ Str::slug($u->name) }}</td>
                     <td>{{ $u->email }}</td>
-                    <td>{{ $u->profile->department ?? 'N/A' }}</td>
-                    <td>{{ $u->profile->phone_number ?? 'N/A' }}</td>
+                    <td>{{ $u->profile?->department ?? 'N/A' }}</td>
+                    <td>{{ $u->profile?->phone_number ?? 'N/A' }}</td>
                 </tr>
                 @endforeach
             </tbody>
@@ -56,4 +56,4 @@
     });
 </script>
 
-@include('admin.account-tabs.new-account-modal')
+@include('shared.account-tabs.new-account-modal')

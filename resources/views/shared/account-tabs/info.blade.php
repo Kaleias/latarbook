@@ -15,7 +15,7 @@
     </div>
     <div class="info-row">
         <span class="info-label">Department</span>
-        <span class="info-value">{{ auth()->user()->profile->department ?? 'N/A' }}</span>
+        <span class="info-value">{{ auth()->user()->profile?->department ?? 'N/A' }}</span>
     </div>
     <div class="info-row">
         <span class="info-label">Role</span>
@@ -23,6 +23,6 @@
     </div>
     <div class="info-row">
         <span class="info-label">Phone Number</span>
-        <span class="info-value">{{ auth()->user()->profile->phone_number ?? 'N/A' }}</span>
+        <span class="info-value">{{ auth()->user()->profile?->phone_number ?? 'N/A' }}</span>
     </div>
 </div>

@@ -2,8 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\Room;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
 class Booking extends Model
@@ -18,19 +16,19 @@ class Booking extends Model
         'start_time' => 'datetime',
         'end_time'   => 'datetime',
     ];
+
     public function room()
     {
         return $this->belongsTo(Room::class);
     }
 
-    public function reports()
-    {
-        return $this->hasMany(Report::class);
-    }
-    
-
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function reports()
+    {
+        return $this->hasMany(Report::class);
     }
 }

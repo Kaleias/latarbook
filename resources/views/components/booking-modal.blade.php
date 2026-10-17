@@ -28,16 +28,19 @@
             <div class="form-group">
                 <label for="title">Meeting Title</label>
                 <input type="text" id="title" name="title" value="{{ old('title') }}">
+                @error('title') <span style="color: var(--error-color); font-size: 0.8rem;">{{ $message }}</span> @enderror
             </div>
 
             <div class="form-row">
                 <div class="form-group">
                     <label for="start_time">Start Time</label>
                     <input type="datetime-local" id="start_time" name="start_time" value="{{ old('start_time') }}">
+                    @error('start_time') <span style="color: var(--error-color); font-size: 0.8rem;">{{ $message }}</span> @enderror
                 </div>
                 <div class="form-group">
                     <label for="end_time">End Time</label>
                     <input type="datetime-local" id="end_time" name="end_time" value="{{ old('end_time') }}">
+                    @error('end_time') <span style="color: var(--error-color); font-size: 0.8rem;">{{ $message }}</span> @enderror
                 </div>
             </div>
 
@@ -49,16 +52,19 @@
                            oninput="document.getElementById('attendees-value').textContent = this.value">
                     <span id="attendees-value" class="range-value">{{ old('attendees', 1) }}</span>
                 </div>
+                @error('attendees') <span style="color: var(--error-color); font-size: 0.8rem;">{{ $message }}</span> @enderror
             </div>
 
             <div class="form-group">
                 <label for="chairperson">Chairperson</label>
                 <input type="text" id="chairperson" name="chairperson" value="{{ old('chairperson') }}">
+                @error('chairperson') <span style="color: var(--error-color); font-size: 0.8rem;">{{ $message }}</span> @enderror
             </div>
 
             <div class="form-group">
                 <label for="booked_by">Booked By</label>
                 <input type="text" id="booked_by" name="booked_by" value="{{ old('booked_by') }}">
+                @error('booked_by') <span style="color: var(--error-color); font-size: 0.8rem;">{{ $message }}</span> @enderror
             </div>
 
             <div class="form-group">
@@ -70,6 +76,7 @@
                     <option value="it" {{ old('department') === 'it' ? 'selected' : '' }}>IT</option>
                     <option value="marketing" {{ old('department') === 'marketing' ? 'selected' : '' }}>Marketing</option>
                 </select>
+                @error('department') <span style="color: var(--error-color); font-size: 0.8rem;">{{ $message }}</span> @enderror
             </div>
 
             <div class="booking-actions">

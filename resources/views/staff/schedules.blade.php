@@ -11,7 +11,7 @@
             <h2>GOOD MORNING, {{ strtoupper(auth()->user()->name) }}!</h2>
             <p>Here's your schedule and meeting updates for today.</p>
             <p class="greeting-date">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar preview-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>
                 </svg>
                 {{ now()->format('l, d F Y') }}
@@ -66,10 +66,10 @@
 
 </main>
 
-{{-- Click-to-detail modal --}}
-<div id="booking-modal" class="modal-overlay" style="display:none;">
+{{-- Click-to-detail modal (Renamed ID to prevent collision) --}}
+<div id="schedule-details-modal" class="modal-overlay" style="display:none;">
     <div class="modal-card">
-        <span class="modal-close" onclick="closeBookingModal()">&times;</span>
+        <span class="modal-close" onclick="closeScheduleDetails()">&times;</span>
 
         <h2 id="modal-title">Meeting Title</h2>
 
@@ -86,7 +86,7 @@
 </div>
 
 <script>
-    function showBookingModal(el) {
+    function showScheduleDetails(el) {
         document.getElementById('modal-title').textContent       = el.dataset.title;
         document.getElementById('modal-room').textContent        = el.dataset.room + ' (Floor ' + el.dataset.floor + ')';
         document.getElementById('modal-date').textContent        = el.dataset.date;
@@ -96,18 +96,18 @@
         document.getElementById('modal-attendees').textContent   = el.dataset.attendees;
         document.getElementById('modal-booked-by').textContent   = el.dataset.bookedBy;
 
-        document.getElementById('booking-modal').style.display = 'flex';
+        document.getElementById('schedule-details-modal').style.display = 'flex';
     }
 
-    function closeBookingModal() {
-        document.getElementById('booking-modal').style.display = 'none';
+    function closeScheduleDetails() {
+        document.getElementById('schedule-details-modal').style.display = 'none';
     }
 
-    document.getElementById('booking-modal').addEventListener('click', function(e) {
-        if (e.target === this) closeBookingModal();
+    document.getElementById('schedule-details-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeScheduleDetails();
     });
 
     document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') closeBookingModal();
+        if (e.key === 'Escape') closeScheduleDetails();
     });
 </script>

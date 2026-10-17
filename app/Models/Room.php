@@ -2,11 +2,24 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Room extends Model
 {
-   protected $casts = [
+    use HasFactory;
+
+    protected $fillable = [
+        'name', 
+        'floor', 
+        'capacity', 
+        'image', 
+        'status', 
+        'amenities', 
+        'bookings_today'
+    ];
+
+    protected $casts = [
         'amenities' => 'array',
     ];
 }

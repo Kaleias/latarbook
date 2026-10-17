@@ -60,28 +60,40 @@
             </div>
             <div class="profile-banner-info">
                 <h1>{{ strtoupper(auth()->user()->name) }} <span class="role-badge">{{ ucfirst(auth()->user()->role) }}</span></h1>
-                <p>✉ {{ auth()->user()->email }}</p>
-                <p>🕒 Last login: {{ now()->format('d M Y, H:i') }}</p>
+                
+                <p style="display: flex; align-items: center; gap: 6px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                    {{ auth()->user()->email }}
+                </p>
+                
+                <p style="display: flex; align-items: center; gap: 6px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Last login: {{ now()->format('d M Y, H:i') }}
+                </p>
             </div>
-            <button class="btn-edit" style="margin-left: auto;" onclick="openEditProfileModal()">✏ Edit Profile</button>
             
+            <button class="btn-edit" style="margin-left: auto; display: flex; align-items: center; gap: 6px;" onclick="openEditProfileModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                Edit Profile
+            </button>
         </div>
 
         <!-- Tab Content -->
         @if($tab === 'info')
-            @include('admin.account-tabs.info')
+            @include('shared.account-tabs.info')
         @elseif($tab === 'list')
-            @include('admin.account-tabs.list')
+            @include('shared.account-tabs.list')
         @elseif($tab === 'password')
-            @include('admin.account-tabs.password')
+            @include('shared.account-tabs.password')
         @elseif($tab === 'notification')
-            @include('admin.account-tabs.notification')
+            @include('shared.account-tabs.notification')
         @elseif($tab === 'language')
-            @include('admin.account-tabs.language')
+            @include('shared.account-tabs.language')
         @endif
 
     </main>
 </div>
+
 <!-- Edit Profile Modal -->
 <div id="edit-profile-modal" class="modal-overlay" style="display:none;">
     <div class="modal-card" style="max-width: 500px;">
@@ -134,15 +146,14 @@
         document.getElementById('edit-profile-modal').style.display = 'none';
     }
     
-    // Close on overlay click or Escape
     document.getElementById('edit-profile-modal').addEventListener('click', function(e) {
         if (e.target === this) closeEditProfileModal();
     });
+    
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') closeEditProfileModal();
     });
     
-    // Auto-open modal if there are validation errors on the profile route
     @if (session('error_modal') === 'edit_profile')
         openEditProfileModal();
     @endif

@@ -5,8 +5,10 @@
         <h2 style="text-align: center; margin-bottom: 20px;">NEW ACCOUNT</h2>
         
         <div style="text-align: center; margin-bottom: 20px;">
-            <div class="avatar-small" style="width: 60px; height: 60px; margin: 0 auto; font-size: 1.5rem;">
-                ?
+            <div class="avatar-small" style="width: 60px; height: 60px; margin: 0 auto; display: flex; align-items: center; justify-content: center;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                </svg>
             </div>
         </div>
 
@@ -48,7 +50,7 @@
 
             <div class="booking-actions" style="margin-top: 24px;">
                 <button type="button" class="btn btn-cancel" onclick="closeNewAccountModal()">CANCEL</button>
-                <button type="submit" class="btn btn-confirm">SAVE CHANGE</button>
+                <button type="submit" class="btn btn-confirm">CREATE ACCOUNT</button>
             </div>
         </form>
     </div>
@@ -61,7 +63,12 @@
     function closeNewAccountModal() {
         document.getElementById('new-account-modal').style.display = 'none';
     }
+    
     document.getElementById('new-account-modal').addEventListener('click', function(e) {
         if (e.target === this) closeNewAccountModal();
+    });
+    
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeNewAccountModal();
     });
 </script>

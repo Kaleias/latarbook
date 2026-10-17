@@ -5,20 +5,20 @@
         @csrf
         
         <div class="form-group" style="margin-bottom: 16px;">
-            <label>Enter old password</label>
-            <input type="password" name="old_password" required>
+            <label for="old_password">Enter Old Password</label>
+            <input type="password" id="old_password" name="old_password" required>
         </div>
 
         <div class="form-group" style="margin-bottom: 16px;">
-            <label>New Password</label>
-            <input type="password" name="password" required>
+            <label for="password">New Password</label>
+            <input type="password" id="password" name="password" required>
         </div>
 
         <div class="form-group" style="margin-bottom: 24px;">
-            <label>Confirm New Password</label>
-            <input type="password" name="password_confirmation" required>
+            <label for="password_confirmation">Confirm New Password</label>
+            <input type="password" id="password_confirmation" name="password_confirmation" required>
         </div>
 
-        <button type="submit" class="btn-confirm" style="padding: 10px 24px;">CONFIRM</button>
+        <button type="submit" class="btn btn-confirm" style="padding: 10px 24px;">CONFIRM</button>
     </form>
 </div>

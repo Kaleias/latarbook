@@ -35,6 +35,7 @@
         <div class="schedule-main">
             <h2 class="schedule-heading">My Schedule</h2>
             <p class="schedule-subheading">Weekly Schedule - 8AM - 5PM</p>
+            {{-- Make sure your week-schedule component calls showScheduleDetails(this) --}}
             <x-week-schedule :weekStart="$weekStart" :grid="$grid" />
         </div>
 
@@ -52,9 +53,10 @@
 
 </main>
 
-<div id="booking-modal" class="modal-overlay" style="display:none;">
+<!-- Renamed from booking-modal to schedule-details-modal to avoid ID collisions -->
+<div id="schedule-details-modal" class="modal-overlay" style="display:none;">
     <div class="modal-card">
-        <span class="modal-close" onclick="closeBookingModal()">&times;</span>
+        <span class="modal-close" onclick="closeScheduleDetails()">&times;</span>
 
         <h2 id="modal-title">Meeting Title</h2>
 
@@ -71,7 +73,7 @@
 </div>
 
 <script>
-    function showBookingModal(el) {
+    function showScheduleDetails(el) {
         document.getElementById('modal-title').textContent       = el.dataset.title;
         document.getElementById('modal-room').textContent        = el.dataset.room + ' (Floor ' + el.dataset.floor + ')';
         document.getElementById('modal-date').textContent        = el.dataset.date;
@@ -81,20 +83,18 @@
         document.getElementById('modal-attendees').textContent   = el.dataset.attendees;
         document.getElementById('modal-booked-by').textContent   = el.dataset.bookedBy;
 
-        document.getElementById('booking-modal').style.display = 'flex';
+        document.getElementById('schedule-details-modal').style.display = 'flex';
     }
 
-    function closeBookingModal() {
-        document.getElementById('booking-modal').style.display = 'none';
+    function closeScheduleDetails() {
+        document.getElementById('schedule-details-modal').style.display = 'none';
     }
 
-    // Close on overlay click (but not on card click)
-    document.getElementById('booking-modal').addEventListener('click', function(e) {
-        if (e.target === this) closeBookingModal();
+    document.getElementById('schedule-details-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeScheduleDetails();
     });
 
-    // Close on Escape key
     document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') closeBookingModal();
+        if (e.key === 'Escape') closeScheduleDetails();
     });
 </script>

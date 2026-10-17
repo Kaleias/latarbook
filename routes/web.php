@@ -1,7 +1,5 @@
 <?php
 
-// use Illuminate\Auth\Events\Login;
-
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\DashboardController;
@@ -19,22 +17,21 @@ use Illuminate\Support\Facades\Route;
 //     return 'You are staff.';
 // })->middleware(['auth', 'staff']);
 
-//Admin
+// Admin Routes
 Route::middleware(['auth', 'admin'])->prefix('admin')->group(function() {
     Route::get('/home', [DashboardController::class, 'adminHome'])->name('adminHome');
     Route::get('/schedules', [DashboardController::class, 'adminSchedules'])->name('admin.schedules');
     
     Route::get('/bookings', [BookingController::class, 'index'])->name('admin.bookings.index');
-    Route::delete('/bookings/{id}', [BookingController::class, 'destroy'])->name('bookings.destroy');
+    Route::delete('/bookings/{id}', [BookingController::class, 'destroy'])->name('admin.bookings.destroy');
     
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::post('/reports', [ReportController::class, 'store'])->name('reports.store');
     
     Route::post('/rooms/{id}/book', [RoomController::class, 'book'])->name('bookings.store'); 
-    Route::get('/rooms/{id}', [RoomController::class, 'show'])->where('id', '[0-9]+')->name('rooms.show'); 
 });
 
-//Staff
+// Staff Routes
 Route::middleware(['auth', 'staff'])->prefix('staff')->group(function() {
     Route::get('/home', [DashboardController::class, 'staffHome'])->name('staffHome');
     Route::get('/schedules', [DashboardController::class, 'staffSchedules'])->name('staff.schedules');
@@ -52,7 +49,6 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/account/settings', [ProfileController::class, 'updateSettings'])->name('account.settings');
     Route::post('/account/profile', [ProfileController::class, 'updateProfile'])->name('account.profile');
 });
-
 
 // Auth Routes
 Route::get('/', [AuthController::class, 'showLogin'])->name('showlogin');

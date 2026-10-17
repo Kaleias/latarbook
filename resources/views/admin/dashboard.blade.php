@@ -1,8 +1,7 @@
 <x-header />
 
 <div class="layout">
-    <x-sidebar >
-    {{-- Create Actual Filters --}}
+    <x-sidebar>
         <form method="GET" action="{{ route('adminHome') }}" class="filter-form">
 
             <div class="sidebar-section">
@@ -83,7 +82,6 @@
                     </span>
                     <input type="checkbox" name="amenities[]" value="wifi"
                         {{ in_array('wifi', request('amenities', [])) ? 'checked' : '' }}>
-                    
                 </label>
                 <label>
                     <span class="filter-label">
@@ -94,7 +92,6 @@
                     </span>
                     <input type="checkbox" name="amenities[]" value="whiteboard"
                         {{ in_array('whiteboard', request('amenities', [])) ? 'checked' : '' }}>
-                    
                 </label>
             </div>
 
@@ -109,7 +106,6 @@
         @endif
 
         <div class="view-toggle">
-            {{-- Add More Here --}}
             <button data-view-toggle="view-grid" class="active">Grid</button>
             <button data-view-toggle="view-timeline">Timeline</button>
         </div>
@@ -143,7 +139,8 @@
         slider.value = 1;
         document.getElementById('attendees-value').textContent = '1';
 
-        document.getElementById('booking-form').action = '/rooms/' + el.dataset.id + '/book';
+        // Dynamic Route generation
+        document.getElementById('booking-form').action = '{{ url('/admin/rooms') }}/' + el.dataset.id + '/book';
 
         document.getElementById('booking-modal').style.display = 'flex';
     }

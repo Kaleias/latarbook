@@ -5,17 +5,17 @@
         @csrf
         <input type="hidden" name="settings_type" value="language">
         
-        @php $currentLang = auth()->user()->profile->language ?? 'en'; @endphp
+        @php $currentLang = auth()->user()->profile?->language ?? 'en'; @endphp
 
         <div class="toggle-row">
-            <label>English</label>
-            <input type="radio" name="language" value="en" {{ $currentLang === 'en' ? 'checked' : '' }}>
+            <label for="lang-en">English</label>
+            <input type="radio" id="lang-en" name="language" value="en" {{ $currentLang === 'en' ? 'checked' : '' }}>
         </div>
         <div class="toggle-row">
-            <label>Malaysia</label>
-            <input type="radio" name="language" value="my" {{ $currentLang === 'my' ? 'checked' : '' }}>
+            <label for="lang-my">Malaysia</label>
+            <input type="radio" id="lang-my" name="language" value="my" {{ $currentLang === 'my' ? 'checked' : '' }}>
         </div>
 
-        <button type="submit" class="btn-confirm" style="padding: 10px 24px; margin-top: 20px;">CONFIRM</button>
+        <button type="submit" class="btn btn-confirm" style="padding: 10px 24px; margin-top: 20px;">CONFIRM</button>
     </form>
 </div>

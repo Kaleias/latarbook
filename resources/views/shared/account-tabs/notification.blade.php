@@ -8,18 +8,18 @@
         @php $profile = auth()->user()->profile; @endphp
 
         <div class="toggle-row">
-            <label>Email notification</label>
-            <input type="checkbox" name="email_notification" {{ $profile && $profile->email_notification ? 'checked' : '' }}>
+            <label for="email_notification">Email notification</label>
+            <input type="checkbox" id="email_notification" name="email_notification" {{ $profile && $profile->email_notification ? 'checked' : '' }}>
         </div>
         <div class="toggle-row">
-            <label>Meeting alert</label>
-            <input type="checkbox" name="meeting_alert" {{ $profile && $profile->meeting_alert ? 'checked' : '' }}>
+            <label for="meeting_alert">Meeting alert</label>
+            <input type="checkbox" id="meeting_alert" name="meeting_alert" {{ $profile && $profile->meeting_alert ? 'checked' : '' }}>
         </div>
         <div class="toggle-row">
-            <label>Report alert</label>
-            <input type="checkbox" name="report_alert" {{ $profile && $profile->report_alert ? 'checked' : '' }}>
+            <label for="report_alert">Report alert</label>
+            <input type="checkbox" id="report_alert" name="report_alert" {{ $profile && $profile->report_alert ? 'checked' : '' }}>
         </div>
 
-        <button type="submit" class="btn-confirm" style="padding: 10px 24px; margin-top: 20px;">CONFIRM</button>
+        <button type="submit" class="btn btn-confirm" style="padding: 10px 24px; margin-top: 20px;">CONFIRM</button>
     </form>
 </div>
