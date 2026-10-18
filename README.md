@@ -1,126 +1,209 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+Here is a comprehensive `README.md` designed for your GitHub repository. I have expanded it significantly to include the project's purpose, features, architecture, and troubleshooting steps. 
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+This will act as a complete manual so that if anyone (or your lecturer) asks how it works, you can just point them here.
 
-## About Laravel
+Copy the code below and save it as `README.md` in the root of your project folder.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+***
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+```markdown
+# LATARSMART PA - Meeting Room Booking System
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+![Laravel](https://img.shields.io/badge/Laravel-11.x-FF2D20?style=for-the-badge&logo=laravel)
+![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-005C84?style=for-the-badge&logo=mysql&logoColor=white)
 
-## Learning Laravel
+A comprehensive, role-based room booking and scheduling system built for LATARSMART PA. This application streamlines the process of reserving meeting rooms, managing schedules, uploading meeting reports, and handling user accounts.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 📖 Table of Contents
+1. [Features](#-features)
+2. [Tech Stack](#-tech-stack)
+3. [Prerequisites (Environment Setup)](#-prerequisites-environment-setup)
+4. [Installation Guide (From Scratch)](#-installation-guide-from-scratch)
+5. [Test Accounts](#-test-accounts)
+6. [Architecture & Project Structure](#-architecture--project-structure)
+7. [Troubleshooting & FAQs](#-troubleshooting--faqs)
+8. [Production Build](#-production-build)
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+---
 
-## LATARSMART PA - PROJECT SETUP & RUN GUIDE
+## ✨ Features
 
---- PHASE 1: THE ENVIRONMENT SETUP ---
-You need PHP, Node.js, and a Database.
+### 🔐 Authentication & Authorization
+- Secure login and logout.
+- Role-based access control (Admin vs. Staff) using custom middleware (`AdminVerifier`, `StaffVerifier`).
+- Users are automatically redirected to their respective dashboards upon login.
 
-1. Install Herd
-   - Download and install Laravel Herd (https://herd.laravel.com/). 
-   - It installs PHP, Composer, and the web server automatically.
-   - Open Herd and ensure the service is running (green checkmark in system tray).
+### 🏢 Admin Capabilities
+- **Dashboard:** View all rooms in a Grid or Timeline view. Filter by floor, capacity, and amenities.
+- **Booking System:** Book rooms via a custom popup modal with built-in validation (overlap prevention, working hours 8AM-5PM, time validation).
+- **My Bookings:** View all bookings, filter by Upcoming, Past, or Cancelled. Edit or cancel existing bookings.
+- **Schedule Viewer:** Interactive weekly calendar showing color-coded blocks based on departments.
+- **Reports Management:** Upload meeting minutes, PDFs, and images to specific bookings.
+- **Account Management:** Full CRUD (Create, Read, Update, Delete) access to all system users.
 
-2. Install Node.js
-   - Download and install Node.js (LTS version) from https://nodejs.org/.
-   - Open a terminal and run `node -v` and `npm -v` to ensure it is installed.
+### 👥 Staff Capabilities
+- **Dashboard:** View a personalized greeting, stats, and upcoming schedules.
+- **My Schedule:** View the weekly calendar restricted only to their department's bookings.
+- **Reports:** Read-only access to view and download reports for their department.
+- **Profile:** Read-only access to their account info. Can only edit their Name and Phone Number (Cannot change their Department or Role).
 
-3. Install a Database GUI (Optional but recommended)
-   - Download TablePlus or DBeaver to easily view your database tables.
+---
 
+## 🛠 Tech Stack
+- **Backend:** Laravel 11/12 (PHP 8.3+)
+- **Frontend:** Blade Templating, Vanilla JavaScript, Custom CSS (Dark Mode Theme)
+- **Database:** MySQL
+- **Build Tool:** Vite
+- **Icons:** Lucide SVG Icons
+- **Development Environment:** Laravel Herd
 
---- PHASE 2: SETTING UP THE PROJECT ---
-1. Get the Project Files
-   - Place your project folder into Herd's directory. 
-     (Usually: C:\Users\YourName\Herd or ~/Herd).
-   - Open your terminal and navigate to the project: cd Herd/your-project-name
+---
 
-2. Install PHP Dependencies
-   - Run this command to install all the Laravel packages:
-     composer install
+## ⚙️ Prerequisites (Environment Setup)
+Before running this project, you must install the following tools on your computer:
 
-3. Install Node Dependencies
-   - Run this command to install your CSS and JS build tools:
-     npm install
+1. **Laravel Herd:** Download and install [Herd](https://herd.laravel.com/). It provides PHP, Composer, and a local web server.
+   - *Ensure Herd is running in your system tray.*
+2. **Node.js:** Download and install the LTS version from [Node.js](https://nodejs.org/).
+3. **Database GUI (Optional but recommended):** Download [TablePlus](https://tableplus.com/) or [DBeaver](https://dbeaver.io/) to view your database.
 
-4. Set up the Environment File
-   - Ensure you have a .env file in the root of your project.
-   - Open it and verify the database credentials match your local setup.
+---
 
-5. Generate the App Key
-   - Run this command to secure the app:
-     php artisan key:generate
+## 🚀 Installation Guide (From Scratch)
 
+### Step 1: Clone the Repository
+Place the project folder into your Herd directory (e.g., `C:\Users\YourName\Herd` or `~/Herd`).
+Open your terminal and navigate into the folder:
+```bash
+cd Herd/latarsmart-pa
+```
 
---- PHASE 3: DATABASE & SEEDING ---
-1. Create the Database
-   - Open TablePlus (or your GUI) and create a new empty database named 
-     "latarbook" (or whatever your .env file specifies).
+### Step 2: Install Dependencies
+Install the required PHP and Node packages:
+```bash
+composer install
+npm install
+```
 
-2. Run Migrations & Seeders
-   - This builds all tables (users, rooms, bookings) and populates test data:
-     php artisan migrate:fresh --seed
+### Step 3: Environment Setup
+1. Copy the `.env.example` file and rename it to `.env`.
+2. Generate the application key:
+   ```bash
+   php artisan key:generate
+   ```
+3. Open `.env` and configure your database connection (see Step 4).
 
-3. Link the Storage Folder
-   - Critical for Report uploads to work correctly:
-     php artisan storage:link
+### Step 4: Database Setup
+1. Open TablePlus (or your preferred GUI).
+2. Create a new empty MySQL database named `latarsmart` (or whatever you prefer).
+3. Update your `.env` file to match:
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=latarsmart
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
 
+### Step 5: Migrate & Seed
+This command will create all the tables and populate the database with 22 users, 4 rooms, and 50 dummy bookings.
+```bash
+php artisan migrate:fresh --seed
+```
 
---- PHASE 4: RUNNING THE APP ---
-1. Start the Vite Server
-   - Open a terminal in the project folder and run:
-     npm run dev
-   - Keep this terminal open while developing.
+### Step 6: Link Storage
+This is critical for the Report File Upload feature to work properly.
+```bash
+php artisan storage:link
+```
 
-2. Open the App
-   - Because you are using Herd, go to your browser and visit:
-     http://your-project-name.test
+### Step 7: Run the Application
+Open **two** terminal windows in the project folder.
 
+**Terminal 1 (Vite Compiler):**
+```bash
+npm run dev
+```
+*(Keep this running while developing)*
 
---- PHASE 5: LOGGING IN (TEST CREDENTIALS) ---
-- ADMIN Account: admin@test.com  | Password: password
-- STAFF Account: staff@test.com  | Password: password
+**Terminal 2:** 
+Because you are using Herd, you do **not** need `php artisan serve`. Simply open your browser and go to:
+```text
+http://latarsmart-pa.test
+```
 
+---
 
---- PHASE 6: BEFORE PRESENTING (PRODUCTION BUILD) ---
-To make the app run fast and clean for the presentation without the dev terminal:
+## 🔑 Test Accounts
+The database seeder generates two primary accounts for testing:
+
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Admin** | `admin@test.com` | `password` |
+| **Staff** | `staff@test.com` | `password` |
+
+*(Note: There are also 20 randomly generated staff users in the database for testing the "List Account" table).*
+
+---
+
+## 📂 Architecture & Project Structure
+
+Here is a quick overview of how the files are organized:
+
+- **Controllers (`app/Http/Controllers`)**
+  - `AuthController`: Handles login/logout logic.
+  - `BookingController`: Handles fetching and cancelling bookings for the "My Bookings" page.
+  - `DashboardController`: Handles the heavy lifting for the Admin/Staff dashboards and schedules.
+  - `ProfileController`: Handles Account settings, user creation, and profile editing.
+  - `ReportController`: Handles file uploads and report listings.
+  - `RoomController`: Handles the validation and creation of room bookings.
+- **Models (`app/Models`)**
+  - `User`: Core auth model, has a One-to-One relation with `Profile`.
+  - `Profile`: Stores user phone numbers, language preferences, and notification toggles.
+  - `Room`: Stores room details (name, floor, capacity, amenities JSON).
+  - `Booking`: The core booking model. Has relations to `Room`, `User`, and `Report`.
+  - `Report`: Stores uploaded file metadata.
+- **Views (`resources/views`)**
+  - `admin/`: Views strictly for Admin (Dashboard, Admin Schedules, Admin Bookings).
+  - `staff/`: Views strictly for Staff (Staff Schedule).
+  - `shared/`: Views used by both roles (Account Settings, Reports, Account Tabs).
+  - `components/`: Reusable Blade components (Header, Sidebar, Modals, Room Cards, Schedule Grids).
+
+---
+
+## 🛠 Troubleshooting & FAQs
+
+**Q: The CSS looks broken or missing.**
+A: Run `npm run build` (or ensure `npm run dev` is actively running in a terminal).
+
+**Q: I get a "500 Server Error" when uploading a report.**
+A: You likely forgot to run `php artisan storage:link`. This creates a shortcut so the browser can access files stored in the `storage/app/public` folder.
+
+**Q: I get a "419 Page Expired" error when submitting a form.**
+A: You are missing the `@csrf` token inside your `<form>` tag. Ensure all POST forms have `@csrf`.
+
+**Q: I cannot edit a booking on the "My Bookings" page.**
+A: The edit functionality is handled via a custom modal that re-uses the creation logic. Ensure your JavaScript is enabled and the modal is loading correctly.
+
+**Q: How do I change the colors or branding?**
+A: All global colors are stored as CSS variables in `resources/css/app.css` under the `:root` selector. The logo can be changed in `resources/views/components/header.blade.php`.
+
+---
+
+## 🚢 Production Build (Before Presenting)
+When you are done developing and need to present or deploy the app, you should compile the assets to remove the Vite dev server dependency.
 
 1. Stop the `npm run dev` terminal (Ctrl+C).
-2. Run this command to compile the final CSS/JS files:
+2. Run:
+   ```bash
    npm run build
-3. You can now present the app without any terminals open!
-
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+   ```
+3. In your `.env` file, change `APP_ENV=local` to `APP_ENV=production` and `APP_DEBUG=true` to `APP_DEBUG=false`.
+4. (Optional) Clear the Laravel cache:
+   ```bash
+   php artisan optimize:clear
+   ```
