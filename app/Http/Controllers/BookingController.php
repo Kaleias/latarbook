@@ -45,7 +45,10 @@ class BookingController extends Controller
             $listQuery->where('status', 'active')->where('end_time', '>=', $now);
         }
 
-        $bookings = $listQuery->orderBy('start_time', 'asc')->get();
+        // Sort dynamically: Past gets 'desc', Upcoming/Cancelled get 'asc'
+        $direction = ($filter === 'past') ? 'desc' : 'asc';
+        
+        $bookings = $listQuery->orderBy('start_time', $direction)->get();
 
         // Group by date (for the frontend date headers)
         $grouped = $bookings->groupBy(fn ($b) => $b->start_time->format('Y-m-d'));
