@@ -29,9 +29,7 @@ In addition, [Laracasts](https://laracasts.com) contains thousands of video tuto
 
 You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
 
-=========================================================
-LATARSMART PA - PROJECT SETUP & RUN GUIDE
-=========================================================
+## LATARSMART PA - PROJECT SETUP & RUN GUIDE
 
 --- PHASE 1: THE ENVIRONMENT SETUP ---
 You need PHP, Node.js, and a Database.
@@ -110,9 +108,6 @@ To make the app run fast and clean for the presentation without the dev terminal
    npm run build
 3. You can now present the app without any terminals open!
 
-=========================================================
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
 
 ## Contributing
 
