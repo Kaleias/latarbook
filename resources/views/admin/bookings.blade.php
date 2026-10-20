@@ -67,7 +67,7 @@
                             if ($booking->status === 'cancelled') {
                                 $status = 'Cancelled';
                                 $badgeClass = 'badge--cancelled';
-                            } elseif ($booking->end_time < now()) {
+                            } elseif ($booking->status === 'completed') {
                                 $status = 'Completed';
                                 $badgeClass = 'badge--completed';
                             } elseif ($booking->start_time < now() && $booking->end_time > now()) {

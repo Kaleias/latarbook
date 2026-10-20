@@ -37,10 +37,15 @@ class BookingController extends Controller
         $listQuery = (clone $baseQuery)->with('room');
 
         if ($filter === 'past') {
-            $listQuery->where('status', 'active')->where('end_time', '<', $now);
-        } elseif ($filter === 'cancelled') {
+            // Include both active and completed so they don't vanish from the UI
+            $listQuery->whereIn('status', ['active', 'completed'])->where('end_time', '<', $now);
+        } 
+
+        elseif ($filter === 'cancelled') {
             $listQuery->where('status', 'cancelled');
-        } else {
+        } 
+        
+        else {
             // upcoming (default)
             $listQuery->where('status', 'active')->where('end_time', '>=', $now);
         }
