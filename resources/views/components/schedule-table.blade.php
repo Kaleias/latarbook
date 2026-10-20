@@ -30,7 +30,7 @@
                 @endphp
 
                 @if ($booking)
-                    <div class="booking-block" style="grid-column: {{ $col + 2 }} / span {{ $booking['span'] }};">
+                    <div class="booking-block" style="grid-column: {{ $col + 2 }} / span {{ $booking['span'] }}; grid-row: 1; border: 1px solid var(--bg-color); margin: 1px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1);">
                         {{ $booking['title'] }}
                     </div>
                 @elseif (!isset($occupied[$col]))

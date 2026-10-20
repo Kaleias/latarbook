@@ -14,6 +14,14 @@ class RoomController extends Controller
     public function book(Request $request, $id)
     {
         $room = Room::findOrFail($id);
+        $request->merge(['room_id' => $room->id]);
+
+        $request->merge([
+            'room_id' => $room->id,
+            'room_name' => $room->name,
+            'room_floor' => $room->floor,
+            'room_capacity' => $room->capacity,
+        ]);
 
         // 1. Validate input
         $validated = $request->validate([

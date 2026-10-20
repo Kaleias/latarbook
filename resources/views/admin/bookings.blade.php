@@ -111,7 +111,7 @@
                         </div>
                     </div>
 
-                    @if (auth()->user()->role === 'admin' && $booking->status === 'active')
+                    @if (auth()->user()->role === 'admin' && $booking->status === 'active' && $booking->end_time > now())
                         <div class="booking-actions-col">
                             <button class="btn-edit" 
                                     onclick="openEditModal(this)"
@@ -219,34 +219,64 @@
 </main>
 
 <script>
-    function openEditModal(el) {
-        // Set form text
-        document.getElementById('edit-modal-room-name').textContent = el.dataset.room;
-        document.getElementById('edit-modal-room-floor').textContent = 'Floor ' + el.dataset.floor;
+    // 1. The Grid/Timeline Toggle Logic
+    document.querySelectorAll('[data-view-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const container = document.getElementById('view-container');
+            container.className = btn.dataset.viewToggle;
 
-        // Pre-fill fields
-        document.getElementById('edit_title').value = el.dataset.title;
-        document.getElementById('edit_start_time').value = el.dataset.start;
-        document.getElementById('edit_end_time').value = el.dataset.end;
-        document.getElementById('edit_attendees').value = el.dataset.attendees;
-        document.getElementById('edit_attendees-value').textContent = el.dataset.attendees;
-        document.getElementById('edit_chairperson').value = el.dataset.chairperson;
-        document.getElementById('edit_booked_by').value = el.dataset.booked_by;
-        document.getElementById('edit_department').value = el.dataset.department;
-
-        // Set form action dynamically
-        let actionUrl = "{{ route('admin.bookings.update', '__ID__') }}";
-        document.getElementById('edit-booking-form').action = actionUrl.replace('__ID__', el.dataset.id);
-
-        // Show modal
-        document.getElementById('edit-booking-modal').style.display = 'flex';
-    }
-
-    function closeEditModal() {
-        document.getElementById('edit-booking-modal').style.display = 'none';
-    }
-
-    document.getElementById('edit-booking-modal').addEventListener('click', function(e) {
-        if (e.target === this) closeEditModal();
+            document.querySelectorAll('.view-toggle button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        });
     });
+
+    // 2. The Booking Modal Logic
+    function openBookingModal(el) {
+        document.getElementById('modal-room-name').textContent     = el.dataset.name;
+        document.getElementById('modal-room-floor').textContent    = 'Floor ' + el.dataset.floor;
+        document.getElementById('modal-room-capacity').textContent = 'Up to ' + el.dataset.capacity + ' person';
+
+        // Set the hidden input
+        document.getElementById('modal-room-id').value = el.dataset.id;
+
+        const slider = document.getElementById('attendees');
+        slider.max = el.dataset.capacity;
+        slider.value = document.getElementById('attendees').value || 1; // Keep old value if exists
+        document.getElementById('attendees-value').textContent = slider.value;
+
+        // Set the form action
+        let actionUrl = "{{ route('bookings.store', ['id' => '__ID__']) }}";
+        document.getElementById('booking-form').action = actionUrl.replace('__ID__', el.dataset.id);
+
+        document.getElementById('booking-modal').style.display = 'flex';
+    }
+
+    function closeBookingModal() {
+        document.getElementById('booking-modal').style.display = 'none';
+    }
+
+    document.getElementById('booking-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeBookingModal();
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeBookingModal();
+    });
+
+    // 3. Auto-Open Modal on Validation Error
+    @if ($errors->any())
+        // Show the modal
+        document.getElementById('booking-modal').style.display = 'flex';
+        
+        // Re-build the form action using the old room_id
+        let oldRoomId = "{{ old('room_id') }}";
+        if (oldRoomId) {
+            let actionUrl = "{{ route('bookings.store', ['id' => '__ID__']) }}";
+            document.getElementById('booking-form').action = actionUrl.replace('__ID__', oldRoomId);
+            document.getElementById('modal-room-id').value = oldRoomId;
+            
+            // Optional: Re-fill the room header name if you want
+            document.getElementById('modal-room-name').textContent = 'Meeting Room ' + oldRoomId; 
+        }
+    @endif
 </script>

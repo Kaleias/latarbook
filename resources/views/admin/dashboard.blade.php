@@ -142,19 +142,25 @@
 
     // 2. The Booking Modal Logic
     function openBookingModal(el) {
+        // Set header info
         document.getElementById('modal-room-name').textContent     = el.dataset.name;
         document.getElementById('modal-room-floor').textContent    = 'Floor ' + el.dataset.floor;
         document.getElementById('modal-room-capacity').textContent = 'Up to ' + el.dataset.capacity + ' person';
 
+        // Set hidden room ID
+        document.getElementById('modal-room-id').value = el.dataset.id;
+
+        // Set attendees slider
         const slider = document.getElementById('attendees');
         slider.max = el.dataset.capacity;
         slider.value = 1;
         document.getElementById('attendees-value').textContent = '1';
 
-        // 👇 THIS is the bulletproof way to generate the URL
+        // Set form action dynamically
         let actionUrl = "{{ route('bookings.store', ['id' => '__ID__']) }}";
         document.getElementById('booking-form').action = actionUrl.replace('__ID__', el.dataset.id);
 
+        // Show the modal
         document.getElementById('booking-modal').style.display = 'flex';
     }
 
@@ -162,15 +168,39 @@
         document.getElementById('booking-modal').style.display = 'none';
     }
 
+    // Close on outside click & Escape
     document.getElementById('booking-modal').addEventListener('click', function(e) {
         if (e.target === this) closeBookingModal();
     });
-
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') closeBookingModal();
     });
 
+    // 3. Auto-Open Modal on Validation Error (The Bug Fix)
+        // 3. Auto-Open Modal on Validation Error (The Bug Fix)
     @if ($errors->any())
         document.getElementById('booking-modal').style.display = 'flex';
+        
+        // Rebuild Form Action
+        let failedRoomId = "{{ old('room_id') }}";
+        if (failedRoomId) {
+            let baseUrl = "{{ route('bookings.store', ['id' => '__ID__']) }}";
+            document.getElementById('booking-form').action = baseUrl.replace('__ID__', failedRoomId);
+            document.getElementById('modal-room-id').value = failedRoomId;
+        }
+
+        // Rebuild Header
+        let oldName = "{{ old('room_name') }}";
+        let oldFloor = "{{ old('room_floor') }}";
+        let oldCapacity = "{{ old('room_capacity') }}";
+
+        if (oldName) {
+            document.getElementById('modal-room-name').textContent = oldName;
+            document.getElementById('modal-room-floor').textContent = 'Floor ' + oldFloor;
+            document.getElementById('modal-room-capacity').textContent = 'Up to ' + oldCapacity + ' person';
+            
+            // Also set the slider max
+            document.getElementById('attendees').max = oldCapacity;
+        }
     @endif
 </script>

@@ -13,6 +13,7 @@
 
         <form id="booking-form" class="booking-form" method="POST" action="">
             @csrf
+            <input type="hidden" id="modal-room-id" name="room_id" value="">
 
             @if ($errors->any())
                 <div class="form-errors">

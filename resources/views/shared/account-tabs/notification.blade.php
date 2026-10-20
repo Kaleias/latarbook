@@ -22,4 +22,21 @@
 
         <button type="submit" class="btn btn-confirm" style="padding: 10px 24px; margin-top: 20px;">CONFIRM</button>
     </form>
+    {{-- testing --}}
+    {{-- <div class="account-card" style="margin-top: 20px;">
+        <h2 class="account-card-title">RECENT ALERTS</h2>
+        
+        @forelse(auth()->user()->notifications as $notification)
+            <div class="info-row">
+                <span class="info-value">
+                    {{ $notification->data['message'] }}
+                </span>
+                <span style="font-size: 0.7rem; color: var(--muted-color);">
+                    {{ $notification->created_at->diffForHumans() }}
+                </span>
+            </div>
+        @empty
+            <p style="color: var(--muted-color); padding: 10px 0;">No new alerts.</p>
+        @endforelse
+    </div> --}}
 </div>
