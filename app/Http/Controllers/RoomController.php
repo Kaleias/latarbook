@@ -37,10 +37,10 @@ class RoomController extends Controller
         $start = Carbon::parse($validated['start_time']);
         $end = Carbon::parse($validated['end_time']);
 
-        // Ensure booking is within working hours
-        if ($start->format('H:i') < '08:00' || $end->format('H:i') > '17:00') {
+        // Ensure booking is within working hours (8 AM to 12 AM)
+        if ($start->format('H:i') < '08:00' || $end->format('H:i') > '23:59') {
             throw ValidationException::withMessages([
-                'start_time' => ['Bookings must be between 8 AM and 5 PM.'],
+                'start_time' => ['Bookings must be between 8 AM and 12 AM.'],
             ]);
         }
 
@@ -51,12 +51,21 @@ class RoomController extends Controller
             ]);
         }
 
+        // Ensure booking is not in the past
+        if ($start->isPast()) {
+            throw ValidationException::withMessages([
+                'start_time' => ['You cannot book a room in the past.'],
+            ]);
+        }
+
         // 2. Check overlap (ignoring cancelled bookings)
         $conflict = Booking::where('room_id', $room->id)
             ->where('status', '!=', 'cancelled')
             ->where('start_time', '<', $validated['end_time'])
             ->where('end_time', '>', $validated['start_time'])
             ->exists();
+
+            
 
         if ($conflict) {
             throw ValidationException::withMessages([

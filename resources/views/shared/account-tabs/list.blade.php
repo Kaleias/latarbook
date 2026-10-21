@@ -108,7 +108,7 @@
 
             <div class="form-group">
                 <label>Phone Number</label>
-                <input type="text" id="edit_user_phone" name="phone_number">
+                <input type="tel" name="phone_number" placeholder="e.g. 0123456789" class="...">
             </div>
 
             <div class="booking-actions" style="margin-top: 24px;">

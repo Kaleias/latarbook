@@ -13,7 +13,7 @@ Artisan::command('inspire', function () {
 
 Schedule::call(function () {
     // --- 1. SEND 30-MINUTE ALERTS ---
-    $targetTime = now()->addMinutes(30);
+    $targetTime = now()->addMinutes(15);
     
     $startingSoon = Booking::where('status', 'active')
         ->whereBetween('start_time', [

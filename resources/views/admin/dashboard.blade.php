@@ -178,10 +178,10 @@
 
     // 3. Auto-Open Modal on Validation Error (The Bug Fix)
         // 3. Auto-Open Modal on Validation Error (The Bug Fix)
+        // 3. Auto-Open Modal on Validation Error
     @if ($errors->any())
         document.getElementById('booking-modal').style.display = 'flex';
         
-        // Rebuild Form Action
         let failedRoomId = "{{ old('room_id') }}";
         if (failedRoomId) {
             let baseUrl = "{{ route('bookings.store', ['id' => '__ID__']) }}";
@@ -189,7 +189,7 @@
             document.getElementById('modal-room-id').value = failedRoomId;
         }
 
-        // Rebuild Header
+        // Rebuild Header completely
         let oldName = "{{ old('room_name') }}";
         let oldFloor = "{{ old('room_floor') }}";
         let oldCapacity = "{{ old('room_capacity') }}";
@@ -198,8 +198,6 @@
             document.getElementById('modal-room-name').textContent = oldName;
             document.getElementById('modal-room-floor').textContent = 'Floor ' + oldFloor;
             document.getElementById('modal-room-capacity').textContent = 'Up to ' + oldCapacity + ' person';
-            
-            // Also set the slider max
             document.getElementById('attendees').max = oldCapacity;
         }
     @endif

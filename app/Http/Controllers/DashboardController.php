@@ -29,6 +29,7 @@ class DashboardController extends Controller
 
         $bookings = Booking::whereIn('room_id', $rooms->pluck('id'))
             ->whereDate('start_time', today())
+            ->whereIn('status', ['active', 'completed'])
             ->get();
 
         // Build schedule array for the timeline view
@@ -98,7 +99,7 @@ class DashboardController extends Controller
 
         $query = Booking::with('room')
             ->whereBetween('start_time', [$weekStart, $weekEnd])
-            ->where('status', 'active');
+            ->whereIn('status', ['active', 'completed']);
 
         if ($scopeToDepartment) {
             $query->where('department', auth()->user()->department);

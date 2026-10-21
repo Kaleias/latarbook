@@ -48,7 +48,7 @@
 
         <div class="schedule-main">
             <h2 class="schedule-heading">My Schedule</h2>
-            <p class="schedule-subheading">Weekly Schedule - 8AM - 5PM</p>
+            <p class="schedule-subheading">Weekly Schedule - 8AM - 12AM</p>
             <x-week-schedule :weekStart="$weekStart" :grid="$grid" />
         </div>
 

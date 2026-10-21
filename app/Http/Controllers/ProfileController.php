@@ -11,16 +11,13 @@ class ProfileController extends Controller
 {
     public function index()
     {
-        // Default to 'info' tab
         $tab = request('tab', 'info');
         $users = [];
 
-        // Security check: Only fetch all users if admin AND on the list tab
         if ($tab === 'list' && auth()->user()->role === 'admin') {
             $users = User::with('profile')->orderBy('name')->get();
         }
 
-        // UPDATED: Points to the new shared folder location
         return view('shared.account', compact('tab', 'users'));
     }
 
@@ -28,7 +25,7 @@ class ProfileController extends Controller
     {
         $request->validate([
             'old_password' => 'required',
-            'password' => 'required|min:8|confirmed', // 'confirmed' requires a password_confirmation field
+            'password' => 'required|min:8|confirmed',
         ]);
 
         if (! Hash::check($request->old_password, auth()->user()->password)) {
@@ -45,7 +42,7 @@ class ProfileController extends Controller
     public function updateSettings(Request $request)
     {
         $user = auth()->user();
-        $profile = $user->profile ?? $user->profile()->create(); // Ensure profile exists
+        $profile = $user->profile ?? $user->profile()->create();
 
         if ($request->has('settings_type') && $request->settings_type === 'notifications') {
             $profile->update([
@@ -73,13 +70,11 @@ class ProfileController extends Controller
         $user = auth()->user();
         $profile = $user->profile ?? $user->profile()->create();
 
-        // 1. Base validation for everyone
         $rules = [
             'name' => 'required|string|max:255',
             'phone_number' => 'nullable|string|max:20',
         ];
 
-        // 2. Add validation for admin-only fields
         if ($user->role === 'admin') {
             $rules['email'] = ['required', 'email', Rule::unique('users')->ignore($user->id)];
             $rules['department'] = ['nullable', Rule::in(['hr', 'finance', 'it', 'marketing'])];
@@ -87,22 +82,23 @@ class ProfileController extends Controller
 
         $validated = $request->validate($rules);
 
-        // 3. Update User Model (Only if they are allowed to)
+        // 👇 CLEAN PHONE NUMBER EARLY
+        if (isset($validated['phone_number'])) {
+            $validated['phone_number'] = preg_replace('/[^0-9]/', '', $validated['phone_number']);
+        }
+
+        // Update User
         $userData = ['name' => $validated['name']];
-        
         if ($user->role === 'admin' && isset($validated['email'])) {
             $userData['email'] = $validated['email'];
         }
-        
         $user->update($userData);
 
-        // 4. Update Profile Model
+        // Update Profile
         $profileData = ['phone_number' => $validated['phone_number']];
-        
         if ($user->role === 'admin' && isset($validated['department'])) {
             $profileData['department'] = $validated['department'];
         }
-
         $profile->update($profileData);
 
         return redirect()->route('account.index')->with('success', 'Profile updated successfully.');
@@ -115,21 +111,26 @@ class ProfileController extends Controller
             'email' => 'required|email|unique:users',
             'role' => 'required|in:admin,staff',
             'department' => 'nullable|string|max:255',
-            'phone_number' => 'nullable|string|max:20',
+            'phone_number' => 'nullable|string|min:10|max:20',
             'password' => 'required|min:8',
         ]);
+
+        // 👇 CLEAN PHONE NUMBER BEFORE CREATING
+        if (isset($validated['phone_number'])) {
+            $validated['phone_number'] = preg_replace('/[^0-9]/', '', $validated['phone_number']);
+        }
 
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'role' => $validated['role'],
-            'department' => $validated['department'], // Keep for backward compatibility
+            'department' => $validated['department'],
             'password' => Hash::make($validated['password']),
         ]);
 
         $user->profile()->create([
             'department' => $validated['department'],
-            'phone_number' => $validated['phone_number'],
+            'phone_number' => $validated['phone_number'], // Now clean!
             'email_notification' => true,
             'meeting_alert' => true,
             'report_alert' => true,
@@ -139,7 +140,7 @@ class ProfileController extends Controller
         return redirect()->route('account.index', ['tab' => 'list'])->with('success', 'Account created successfully.');
     }
 
-        public function updateUser(Request $request, $id)
+    public function updateUser(Request $request, $id)
     {
         $user = User::findOrFail($id);
         $profile = $user->profile ?? $user->profile()->create();
@@ -149,14 +150,19 @@ class ProfileController extends Controller
             'email' => ['required', 'email', Rule::unique('users')->ignore($user->id)],
             'role' => 'required|in:admin,staff',
             'department' => ['nullable', Rule::in(['hr', 'finance', 'it', 'marketing'])],
-            'phone_number' => 'nullable|string|max:20',
+            'phone_number' => 'nullable|string|min:10|max:20',
         ]);
+
+        // 👇 CLEAN PHONE NUMBER EARLY
+        if (isset($validated['phone_number'])) {
+            $validated['phone_number'] = preg_replace('/[^0-9]/', '', $validated['phone_number']);
+        }
 
         $user->update([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'role' => $validated['role'],
-            'department' => $validated['department'], // Legacy field
+            'department' => $validated['department'],
         ]);
 
         $profile->update([
@@ -169,7 +175,6 @@ class ProfileController extends Controller
 
     public function destroy($id)
     {
-        // Prevent deleting yourself
         if (auth()->id() == $id) {
             return back()->withErrors(['error' => 'You cannot delete your own account.']);
         }

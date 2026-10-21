@@ -219,64 +219,24 @@
 </main>
 
 <script>
-    // 1. The Grid/Timeline Toggle Logic
-    document.querySelectorAll('[data-view-toggle]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const container = document.getElementById('view-container');
-            container.className = btn.dataset.viewToggle;
-
-            document.querySelectorAll('.view-toggle button').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-        });
-    });
-
-    // 2. The Booking Modal Logic
-    function openBookingModal(el) {
-        document.getElementById('modal-room-name').textContent     = el.dataset.name;
-        document.getElementById('modal-room-floor').textContent    = 'Floor ' + el.dataset.floor;
-        document.getElementById('modal-room-capacity').textContent = 'Up to ' + el.dataset.capacity + ' person';
-
-        // Set the hidden input
-        document.getElementById('modal-room-id').value = el.dataset.id;
-
-        const slider = document.getElementById('attendees');
-        slider.max = el.dataset.capacity;
-        slider.value = document.getElementById('attendees').value || 1; // Keep old value if exists
-        document.getElementById('attendees-value').textContent = slider.value;
-
-        // Set the form action
-        let actionUrl = "{{ route('bookings.store', ['id' => '__ID__']) }}";
-        document.getElementById('booking-form').action = actionUrl.replace('__ID__', el.dataset.id);
-
-        document.getElementById('booking-modal').style.display = 'flex';
-    }
-
-    function closeBookingModal() {
-        document.getElementById('booking-modal').style.display = 'none';
-    }
-
-    document.getElementById('booking-modal').addEventListener('click', function(e) {
-        if (e.target === this) closeBookingModal();
-    });
-
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') closeBookingModal();
-    });
-
-    // 3. Auto-Open Modal on Validation Error
-    @if ($errors->any())
-        // Show the modal
-        document.getElementById('booking-modal').style.display = 'flex';
-        
-        // Re-build the form action using the old room_id
-        let oldRoomId = "{{ old('room_id') }}";
-        if (oldRoomId) {
-            let actionUrl = "{{ route('bookings.store', ['id' => '__ID__']) }}";
-            document.getElementById('booking-form').action = actionUrl.replace('__ID__', oldRoomId);
-            document.getElementById('modal-room-id').value = oldRoomId;
+    const searchInput = document.getElementById('booking-search');
+    
+    if (searchInput) {
+        searchInput.addEventListener('input', function(e) {
+            let searchTerm = e.target.value.toLowerCase();
+            let bookingItems = document.querySelectorAll('.booking-item');
             
-            // Optional: Re-fill the room header name if you want
-            document.getElementById('modal-room-name').textContent = 'Meeting Room ' + oldRoomId; 
-        }
-    @endif
+            bookingItems.forEach(item => {
+                // Get all the text inside the booking card
+                let text = item.textContent.toLowerCase();
+                
+                // If it matches, show it. If not, hide it.
+                if (text.includes(searchTerm)) {
+                    item.style.display = 'flex'; // use 'flex' because .booking-item is a flex container
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+    }
 </script>

@@ -12,7 +12,7 @@
         @endfor
     </div>
 
-    @for ($hour = 8; $hour <= 17; $hour++)
+    @for ($hour = 8; $hour <= 23; $hour++)
         <div class="week-row">
             <div class="week-time-col">
                 {{ $hour > 12 ? $hour - 12 : $hour }}{{ $hour >= 12 ? 'PM' : 'AM' }}

@@ -139,7 +139,8 @@
 
             <div class="form-group">
                 <label>Phone Number</label>
-                <input type="text" name="phone_number" value="{{ auth()->user()->profile?->phone_number ?? '' }}">
+                <input type="tel" id="edit_user_phone" name="phone_number">
+                @error('phone_number') <span style="color: var(--error-color); font-size: 0.8rem;">{{ $message }}</span> @enderror
             </div>
 
             <div class="booking-actions" style="margin-top: 24px;">
@@ -168,5 +169,19 @@
     
     @if (session('error_modal') === 'edit_profile')
         openEditProfileModal();
+    @endif
+
+        // Auto-open Edit Modal if validation failed
+    @if ($errors->any() && old('edit_user_id'))
+        openEditUserModal({
+            dataset: {
+                id: "{{ old('edit_user_id') }}",
+                name: "{{ old('name') }}",
+                email: "{{ old('email') }}",
+                role: "{{ old('role') }}",
+                department: "{{ old('department') }}",
+                phone: "{{ old('phone_number') }}"
+            }
+        });
     @endif
 </script>

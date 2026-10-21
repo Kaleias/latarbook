@@ -3,7 +3,7 @@
 <div class="schedule">
     <div class="schedule-header">
         <div class="room-label"></div>
-        @for ($h = 8; $h <= 17; $h++)
+        @for ($h = 8; $h <= 23; $h++)
             <div class="time-header">{{ $h }}:00</div>
         @endfor
     </div>
@@ -24,7 +24,7 @@
         <div class="schedule-row">
             <div class="room-label">{{ $room->name }}</div>
 
-            @for ($col = 0; $col < 10; $col++)
+            @for ($col = 0; $col < 16; $col++)
                 @php
                     $booking = $rowCollection->firstWhere('start', $col);
                 @endphp

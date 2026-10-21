@@ -13,15 +13,14 @@ class BookingFactory extends Factory
         // 1. Pick a random date between 1 week ago and 3 weeks from now
         $date = fake()->dateTimeBetween('-1 week', '+3 weeks');
 
-        // 2. Define the available starting hours (8 AM to 4 PM)
-        // This prevents a meeting from starting at 4:30 and ending at 5:30
-        $startHour = fake()->numberBetween(8, 16);
+        // 2. Define the available starting hours (8 AM to 10 PM)
+        $startHour = fake()->numberBetween(8, 22);
         
         // 3. Dynamic Duration (1 or 2 hours)
         $duration = fake()->numberBetween(1, 2);
         
-        // 4. Calculate End Hour and cap it at 5 PM (17:00)
-        $endHour = min(17, $startHour + $duration);
+        // Calculate End Hour and cap it at 12 AM (23:00)
+        $endHour = min(23, $startHour + $duration);
 
         // 5. Format the times for the database
         $start = $date->format('Y-m-d') . ' ' . str_pad($startHour, 2, '0', STR_PAD_LEFT) . ':00:00';

@@ -27,7 +27,7 @@ class MeetingAlert extends Notification
         return [
             'booking_id' => $this->booking->id,
             'title' => $this->booking->title,
-            'message' => 'Your meeting "' . $this->booking->title . '" starts in 30 minutes!',
+            'message' => 'Your meeting "' . $this->booking->title . '" starts in 15 minutes!',
         ];
     }
 }

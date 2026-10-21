@@ -385,6 +385,8 @@ body {
 }
 
 .form-group input[type="text"],
+.form-group input[type="email"],
+.form-group input[type="tel"],
 .form-group input[type="datetime-local"],
 .form-group input[type="number"],
 .form-group input[type="password"] { 
@@ -573,7 +575,8 @@ body {
 .schedule-header,
 .schedule-row {
     display: grid;
-    grid-template-columns: 100px repeat(10, minmax(80px, 1fr));
+    /* Change minmax(80px, 1fr) to minmax(60px, 1fr) to fit more hours */
+    grid-template-columns: 100px repeat(16, minmax(60px, 1fr));
     gap: 4px;
 }
 

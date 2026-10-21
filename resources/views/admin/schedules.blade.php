@@ -34,7 +34,7 @@
 
         <div class="schedule-main">
             <h2 class="schedule-heading">My Schedule</h2>
-            <p class="schedule-subheading">Weekly Schedule - 8AM - 5PM</p>
+            <p class="schedule-subheading">Weekly Schedule - 8AM - 12AM</p>
             {{-- Make sure your week-schedule component calls showScheduleDetails(this) --}}
             <x-week-schedule :weekStart="$weekStart" :grid="$grid" />
         </div>
@@ -53,7 +53,7 @@
 
 </main>
 
-<!-- Renamed from booking-modal to schedule-details-modal to avoid ID collisions -->
+
 <div id="schedule-details-modal" class="modal-overlay" style="display:none;">
     <div class="modal-card">
         <span class="modal-close" onclick="closeScheduleDetails()">&times;</span>

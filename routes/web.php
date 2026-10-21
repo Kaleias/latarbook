@@ -27,6 +27,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function() {
     
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::post('/reports', [ReportController::class, 'store'])->name('reports.store');
+    Route::delete('/reports/{id}', [ReportController::class, 'destroy'])->name('reports.destroy');
     
     Route::post('/rooms/{id}/book', [RoomController::class, 'book'])->name('bookings.store'); 
     Route::put('/admin/bookings/{id}', [BookingController::class, 'update'])->name('admin.bookings.update');

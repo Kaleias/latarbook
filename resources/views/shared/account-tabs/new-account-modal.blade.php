@@ -17,30 +17,36 @@
             
             <div class="form-group">
                 <label>Full Name</label>
-                <input type="text" name="name" required>
+                <input type="text" name="name" value="{{ old('name') }}" required>
             </div>
 
             <div class="form-group">
                 <label>Email Address</label>
-                <input type="email" name="email" required>
+                <input type="email" name="email" value="{{ old('email') }}" required>
             </div>
 
             <div class="form-group">
                 <label>Role</label>
                 <select name="role" required>
-                    <option value="staff">Staff</option>
-                    <option value="admin">Admin</option>
+                    <option value="staff" {{ old('role') === 'staff' ? 'selected' : '' }}>Staff</option>
+                    <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Admin</option>
                 </select>
             </div>
 
             <div class="form-group">
                 <label>Department</label>
-                <input type="text" name="department">
+                <select name="department">
+                    <option value="">-- None --</option>
+                    <option value="hr" {{ old('department') === 'hr' ? 'selected' : '' }}>HR</option>
+                    <option value="finance" {{ old('department') === 'finance' ? 'selected' : '' }}>Finance</option>
+                    <option value="it" {{ old('department') === 'it' ? 'selected' : '' }}>IT</option>
+                    <option value="marketing" {{ old('department') === 'marketing' ? 'selected' : '' }}>Marketing</option>
+                </select>
             </div>
 
             <div class="form-group">
                 <label>Phone Number</label>
-                <input type="text" name="phone_number">
+                <input type="tel" name="phone_number" value="{{ old('phone_number') }}" placeholder="e.g. 0123456789">
             </div>
 
             <div class="form-group">
@@ -71,4 +77,4 @@
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') closeNewAccountModal();
     });
-</script>
+</script>   
