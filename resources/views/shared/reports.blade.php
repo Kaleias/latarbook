@@ -41,31 +41,54 @@
                 <div class="report-files">
                     @forelse ($booking->reports as $report)
                         <div class="report-file">
-                            <span>{{ $report->original_name }}</span>
                             
+                            {{-- LEFT SIDE: File Name & Lock Icon --}}
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                @if($report->password)
+                                    <!-- Locked Icon -->
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--error-color)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" title="Password Protected">
+                                        <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                    </svg>
+                                @else
+                                    <!-- Unlocked Icon -->
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted-color)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" title="Public File">
+                                        <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>
+                                    </svg>
+                                @endif
+                                <span>{{ $report->original_name }}</span>
+                            </div>
+                            
+                            {{-- RIGHT SIDE: Actions --}}
                             <div style="display: flex; gap: 10px; align-items: center;">
-                                <a href="{{ asset('storage/reports/' . $report->filename) }}"
-                                   download
-                                   class="report-download"
-                                   title="Download">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download preview-icon">
+                                
+                                {{-- Download Button --}}
+                                <a href="{{ route('reports.download', $report->id) }}" 
+                                onclick="return handleSecureAction(this, {{ $report->password ? 'true' : 'false' }}, 'download');"
+                                class="report-download" 
+                                title="Download">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>
                                     </svg>
                                 </a>
 
-                            
+                                {{-- Delete Button (Admin Only) --}}
                                 @if (auth()->user()->role === 'admin')
-                                    <form method="POST" action="{{ route('reports.destroy', $report->id) }}" onsubmit="return confirm('Delete this file?');">
+                                    <form method="POST" action="{{ route('reports.destroy', $report->id) }}" 
+                                        onsubmit="return handleSecureAction(this, {{ $report->password ? 'true' : 'false' }}, 'delete');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="report-download" style="padding: 4px 8px; font-size: 0.7rem; cursor:pointer;">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                        
+                                        <input type="hidden" name="delete_pass" class="hidden-pass">
+                                        
+                                        <button type="submit" class="btn-cancel-booking" style="padding: 4px 8px; font-size: 0.7rem; background: transparent; border: none;">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--error-color)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                                 <path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                                             </svg>
                                         </button>
                                     </form>
                                 @endif
                             </div>
+                            
                         </div>
                     @empty
                         <p class="no-files">Not uploaded yet</p>
@@ -95,4 +118,29 @@
             }
         });
     });
+    function handleSecureAction(element, hasPassword, actionType) {
+        if (hasPassword) {
+            let pass = prompt("This file is locked. Please enter the password:");
+            
+            if (pass === null) {
+                return false; 
+            }
+
+            if (actionType === 'download') {
+                element.href = element.href.split('?')[0] + "?pass=" + encodeURIComponent(pass);
+                return true;
+            } 
+            
+            if (actionType === 'delete') {
+                element.querySelector('.hidden-pass').value = pass;
+                return true;
+            }
+        }
+        
+        if (actionType === 'delete') {
+            return confirm("Are you sure you want to delete this file?");
+        }
+
+        return true;
+    }
 </script>

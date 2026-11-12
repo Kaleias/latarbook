@@ -100,6 +100,27 @@
     </x-sidebar>
     
     <main class="cards-grid-content">
+        @if(auth()->user()->role === 'admin' && $pendingRequests->count() > 0)
+            <div style="background: var(--sec-bg-color); border: 1px solid var(--main-color); padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                <h3 style="color: var(--main-color); margin-bottom: 10px;">Pending Booking Requests</h3>
+                @foreach($pendingRequests as $req)
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--lined-color); padding: 10px 0;">
+                        <div>
+                            <strong>{{ $req->title }}</strong> ({{ $req->room->name }})<br>
+                            <small style="color: var(--muted-color);">
+                                Requested by: {{ $req->user->name }} | 
+                                {{ $req->start_time->format('d M, g:i A') }} - {{ $req->end_time->format('g:i A') }}<br>
+                                Reason: {{ $req->reason }}
+                            </small>
+                        </div>
+                        <form method="POST" action="{{ route('admin.requests.approve', $req->id) }}">
+                            @csrf
+                            <button type="submit" class="btn btn-confirm" style="padding: 5px 15px; font-size: 0.8rem;">Approve</button>
+                        </form>
+                    </div>
+                @endforeach
+            </div>
+        @endif
 
         @if (session('success'))
             <div class="form-success">{{ session('success') }}</div>
@@ -126,10 +147,13 @@
     </main>
 </div>
 
-<x-booking-modal />
+@if(auth()->user()->role === 'staff')
+    <x-request-modal />
+@else
+    <x-booking-modal />
+@endif
 
 <script>
-    // 1. The Grid/Timeline Toggle Logic
     document.querySelectorAll('[data-view-toggle]').forEach(btn => {
         btn.addEventListener('click', () => {
             const container = document.getElementById('view-container');
@@ -140,27 +164,21 @@
         });
     });
 
-    // 2. The Booking Modal Logic
     function openBookingModal(el) {
-        // Set header info
         document.getElementById('modal-room-name').textContent     = el.dataset.name;
         document.getElementById('modal-room-floor').textContent    = 'Floor ' + el.dataset.floor;
         document.getElementById('modal-room-capacity').textContent = 'Up to ' + el.dataset.capacity + ' person';
 
-        // Set hidden room ID
         document.getElementById('modal-room-id').value = el.dataset.id;
 
-        // Set attendees slider
         const slider = document.getElementById('attendees');
         slider.max = el.dataset.capacity;
         slider.value = 1;
         document.getElementById('attendees-value').textContent = '1';
 
-        // Set form action dynamically
         let actionUrl = "{{ route('bookings.store', ['id' => '__ID__']) }}";
         document.getElementById('booking-form').action = actionUrl.replace('__ID__', el.dataset.id);
 
-        // Show the modal
         document.getElementById('booking-modal').style.display = 'flex';
     }
 
@@ -168,7 +186,6 @@
         document.getElementById('booking-modal').style.display = 'none';
     }
 
-    // Close on outside click & Escape
     document.getElementById('booking-modal').addEventListener('click', function(e) {
         if (e.target === this) closeBookingModal();
     });
@@ -176,9 +193,6 @@
         if (e.key === 'Escape') closeBookingModal();
     });
 
-    // 3. Auto-Open Modal on Validation Error (The Bug Fix)
-        // 3. Auto-Open Modal on Validation Error (The Bug Fix)
-        // 3. Auto-Open Modal on Validation Error
     @if ($errors->any())
         document.getElementById('booking-modal').style.display = 'flex';
         
@@ -189,7 +203,6 @@
             document.getElementById('modal-room-id').value = failedRoomId;
         }
 
-        // Rebuild Header completely
         let oldName = "{{ old('room_name') }}";
         let oldFloor = "{{ old('room_floor') }}";
         let oldCapacity = "{{ old('room_capacity') }}";

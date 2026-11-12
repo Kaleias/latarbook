@@ -37,7 +37,6 @@ class DatabaseSeeder extends Seeder
             'phone_number' => '012-3334444',
         ]);
 
-        User::factory()->count(20)->create();
 
         // 3. Seed Bookings
         $this->call(BookingSeeder::class);

@@ -22,3 +22,11 @@
         <button type="submit" class="btn btn-confirm" style="padding: 10px 24px;">CONFIRM</button>
     </form>
 </div>
+
+<script>
+function togglePassword(id) {
+    let input = document.getElementById(id);
+    if (input.type === "password") { input.type = "text"; } 
+    else { input.type = "password"; }
+}
+</script>

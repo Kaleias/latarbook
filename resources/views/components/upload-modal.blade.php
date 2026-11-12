@@ -21,6 +21,13 @@
             <p class="upload-info">Supported format: Pdf, Doc, Txt, Docx, Png</p>
             <p class="upload-info">Maximum Size: 200MB</p>
 
+
+            <div class="form-group" style="margin-top: 15px; text-align: left;">
+                <label style="font-size: 0.8rem; font-weight: bold; color: var(--text-color);">Download Password (Optional)</label>
+                <input type="password" name="password" placeholder="Set a password to lock this file" style="width: 100%; padding: 10px; background: var(--bg-color); border: 1px solid var(--lined-color); color: var(--text-color); border-radius: 6px;">
+            </div>
+
+
             <div class="upload-actions">
                 <button type="button" class="btn btn-cancel" onclick="closeUploadModal()">CANCEL</button>
                 <button type="submit" class="btn btn-confirm">SUBMIT</button>

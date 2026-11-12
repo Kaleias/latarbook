@@ -171,7 +171,6 @@
         openEditProfileModal();
     @endif
 
-        // Auto-open Edit Modal if validation failed
     @if ($errors->any() && old('edit_user_id'))
         openEditUserModal({
             dataset: {

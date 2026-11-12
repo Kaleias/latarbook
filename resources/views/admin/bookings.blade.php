@@ -219,24 +219,59 @@
 </main>
 
 <script>
+    // 1. Search Filter
     const searchInput = document.getElementById('booking-search');
-    
     if (searchInput) {
         searchInput.addEventListener('input', function(e) {
             let searchTerm = e.target.value.toLowerCase();
             let bookingItems = document.querySelectorAll('.booking-item');
             
             bookingItems.forEach(item => {
-                // Get all the text inside the booking card
                 let text = item.textContent.toLowerCase();
-                
-                // If it matches, show it. If not, hide it.
                 if (text.includes(searchTerm)) {
-                    item.style.display = 'flex'; // use 'flex' because .booking-item is a flex container
+                    item.style.display = 'flex';
                 } else {
                     item.style.display = 'none';
                 }
             });
         });
     }
+
+    // 2. Open Edit Modal Logic
+    function openEditModal(el) {
+        // Populate the header
+        document.getElementById('edit-modal-room-name').textContent = el.dataset.room;
+        document.getElementById('edit-modal-room-floor').textContent = 'Floor ' + el.dataset.floor;
+
+        // Populate the fields
+        document.getElementById('edit_title').value = el.dataset.title;
+        document.getElementById('edit_start_time').value = el.dataset.start;
+        document.getElementById('edit_end_time').value = el.dataset.end;
+        document.getElementById('edit_attendees').value = el.dataset.attendees;
+        document.getElementById('edit_attendees-value').textContent = el.dataset.attendees;
+        document.getElementById('edit_chairperson').value = el.dataset.chairperson;
+        document.getElementById('edit_booked_by').value = el.dataset.booked_by;
+        document.getElementById('edit_department').value = el.dataset.department;
+
+        // Set the form action URL dynamically
+        let actionUrl = "{{ route('admin.bookings.update', '__ID__') }}";
+        document.getElementById('edit-booking-form').action = actionUrl.replace('__ID__', el.dataset.id);
+
+        // Show the modal
+        document.getElementById('edit-booking-modal').style.display = 'flex';
+    }
+
+    function closeEditModal() {
+        document.getElementById('edit-booking-modal').style.display = 'none';
+    }
+
+    // Close on outside click
+    document.getElementById('edit-booking-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeEditModal();
+    });
+
+    // Close on Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeEditModal();
+    });
 </script>

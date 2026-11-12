@@ -30,6 +30,7 @@ namespace App\Models{
  * @property-read int|null $reports_count
  * @property-read \App\Models\Room $room
  * @property-read \App\Models\User $user
+ * @method static \Database\Factories\BookingFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking query()
@@ -48,6 +49,15 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking whereUserId($value)
  */
 	class Booking extends \Eloquent {}
+}
+
+namespace App\Models{
+/**
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|BookingRequest newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|BookingRequest newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|BookingRequest query()
+ */
+	class BookingRequest extends \Eloquent {}
 }
 
 namespace App\Models{
@@ -91,6 +101,7 @@ namespace App\Models{
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \App\Models\Booking $booking
  * @property-read \App\Models\User $uploader
+ * @method static \Database\Factories\ReportFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Report newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Report newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Report query()
@@ -117,6 +128,8 @@ namespace App\Models{
  * @property int $bookings_today
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Booking> $bookings
+ * @property-read int|null $bookings_count
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Room query()

@@ -72,6 +72,13 @@ class DashboardController extends Controller
         $partialCount = collect($statuses)->filter(fn ($s) => $s === 'partial')->count();
         $bookedCount = collect($statuses)->filter(fn ($s) => $s === 'fully-booked')->count();
 
+        $pendingRequests = collect(); // Default empty collection
+        if (auth()->user()->role === 'admin') {
+            $pendingRequests = \App\Models\BookingRequest::where('status', 'pending')
+                ->with(['user', 'room'])
+                ->get();
+        }
+
         return view('admin.dashboard', [
             'rooms' => $rooms,
             'schedule' => $schedule,
@@ -79,7 +86,14 @@ class DashboardController extends Controller
             'availableCount' => $availableCount,
             'partialCount' => $partialCount,
             'bookedCount' => $bookedCount,
+            'pendingRequests' => $pendingRequests,
         ]);
+    }
+
+    public function staffRooms()
+    {
+        $rooms = Room::all();
+        return view('staff.rooms', ['rooms' => $rooms]);
     }
 
     public function adminSchedules()

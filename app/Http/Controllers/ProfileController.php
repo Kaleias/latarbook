@@ -147,7 +147,7 @@ class ProfileController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => ['required', 'email', Rule::unique('users')->ignore($user->id)],
+            'email' => ['required', 'email', 'ends_with:@latar.com', Rule::unique('users')->ignore($user->id)],
             'role' => 'required|in:admin,staff',
             'department' => ['nullable', Rule::in(['hr', 'finance', 'it', 'marketing'])],
             'phone_number' => 'nullable|string|min:10|max:20',

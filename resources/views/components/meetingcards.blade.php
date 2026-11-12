@@ -6,7 +6,7 @@
 
 <div class="card"
      style="cursor: pointer;"
-     onclick="openBookingModal(this)"
+     onclick="{{ auth()->user()->role === 'admin' ? 'openBookingModal(this)' : 'openRequestModal(this)' }}"
      data-id="{{ $room->id }}"
      data-name="{{ $room->name }}"
      data-floor="{{ $room->floor }}"

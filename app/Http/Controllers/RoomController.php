@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\BookingRequest;
 use App\Models\Room;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -60,12 +62,12 @@ class RoomController extends Controller
 
         // 2. Check overlap (ignoring cancelled bookings)
         $conflict = Booking::where('room_id', $room->id)
-            ->where('status', '!=', 'cancelled')
-            ->where('start_time', '<', $validated['end_time'])
-            ->where('end_time', '>', $validated['start_time'])
+            ->whereIn('status', ['active', 'completed'])
+            ->where(function($query) use ($validated) {
+                $query->where('start_time', '<', $validated['end_time'])
+                      ->where('end_time', '>', $validated['start_time']);
+            })
             ->exists();
-
-            
 
         if ($conflict) {
             throw ValidationException::withMessages([
@@ -88,5 +90,36 @@ class RoomController extends Controller
         ]);
 
         return redirect()->back()->with('success', 'Booking confirmed!');
+    }
+        public function requestBooking(Request $request)
+    {
+        $validated = $request->validate([
+            'room_id' => 'required|exists:rooms,id',
+            'title' => 'required|string|max:255',
+            'start_time' => 'required|date',
+            'end_time' => 'required|date|after:start_time',
+            'attendees' => 'required|integer|min:1',
+            'department' => 'required|string',
+            'reason' => 'required|string|max:500',
+        ]);
+
+        $bookingRequest = BookingRequest::create([
+            'user_id' => auth()->id(),
+            'room_id' => $validated['room_id'],
+            'title' => $validated['title'],
+            'start_time' => $validated['start_time'],
+            'end_time' => $validated['end_time'],
+            'attendees' => $validated['attendees'],
+            'department' => $validated['department'],
+            'reason' => $validated['reason'],
+            'status' => 'pending',
+        ]);
+
+        $admins = User::where('role', 'admin')->get();
+        foreach ($admins as $admin) {
+            $admin->notify(new NewBookingRequest($bookingRequest));
+        }
+
+        return back()->with('success', 'Request sent to Admin for approval!');
     }
 }

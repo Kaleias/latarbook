@@ -19,7 +19,7 @@ class MeetingAlert extends Notification
 
     public function via($notifiable)
     {
-        return ['database']; // We are storing it in the database for the bell icon
+        return ['database'];
     }
 
     public function toArray($notifiable)

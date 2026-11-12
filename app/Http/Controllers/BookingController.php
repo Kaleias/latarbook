@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\BookingRequest;
 use Illuminate\Support\Facades\Request;
+use Illuminate\Validation\ValidationException;
 
 class BookingController extends Controller
 {
@@ -78,6 +80,41 @@ class BookingController extends Controller
         return redirect()->route($route)->with('success', 'Booking cancelled.');
     }
 
+        public function approveRequest($id)
+    {
+        $req = BookingRequest::findOrFail($id);
+        
+        // 1. Check for overlap before approving!
+        $conflict = Booking::where('room_id', $req->room_id)
+            ->where('status', '!=', 'cancelled')
+            ->where('start_time', '<', $req->end_time)
+            ->where('end_time', '>', $req->start_time)
+            ->exists();
+
+        if ($conflict) {
+            return back()->withErrors(['error' => 'Cannot approve. Room is already booked during this time.']);
+        }
+        
+        // 2. Create the actual booking
+        Booking::create([
+            'room_id' => $req->room_id,
+            'user_id' => $req->user_id,
+            'title' => $req->title,
+            'start_time' => $req->start_time,
+            'end_time' => $req->end_time,
+            'attendees' => $req->attendees,
+            'chairperson' => $req->user->name,
+            'booked_by' => $req->user->name,
+            'department' => $req->department,
+            'status' => 'active'
+        ]);
+        
+        // 3. Mark request as approved
+        $req->update(['status' => 'approved']);
+        
+        return back()->with('success', 'Request Approved and Booking Created!');
+    }
+
     public function update(Request $request, $id)
     {
         $booking = Booking::findOrFail($id);
@@ -104,7 +141,7 @@ class BookingController extends Controller
         }
 
         if (!$start->isSameDay($end)) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'end_time' => ['Bookings must start and end on the same day.'],
             ]);
         }
@@ -118,7 +155,7 @@ class BookingController extends Controller
             ->exists();
 
         if ($conflict) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'start_time' => ['This room is already booked during that time.'],
             ]);
         }
@@ -135,5 +172,57 @@ class BookingController extends Controller
         ]);
 
         return redirect()->back()->with('success', 'Booking updated successfully.');
+    }
+
+    public function requestsIndex()
+    {
+        // Fetch all requests, newest first
+        $requests = BookingRequest::with(['user', 'room'])->orderBy('created_at', 'desc')->get();
+        return view('admin.requests', compact('requests'));
+    }
+
+    public function processRequest(Request $request, $id)
+    {
+        $req = BookingRequest::findOrFail($id);
+        $action = $request->input('action'); // 'approve' or 'reject'
+
+        if ($action === 'approve') {
+            // Check for overlap before approving!
+            $conflict = Booking::where('room_id', $req->room_id)
+                ->where('status', '!=', 'cancelled')
+                ->where('start_time', '<', $req->end_time)
+                ->where('end_time', '>', $req->start_time)
+                ->exists();
+
+            if ($conflict) {
+                return back()->withErrors(['error' => 'Cannot approve. Room is already booked during this time.']);
+            }
+
+            // Create the Booking
+            Booking::create([
+                'room_id' => $req->room_id, 
+                'user_id' => $req->user_id,
+                'title' => $req->title, 
+                'start_time' => $req->start_time, 
+                'end_time' => $req->end_time,
+                'attendees' => $req->attendees, 
+                'chairperson' => $req->user->name,
+                'booked_by' => $req->user->name, 
+                'department' => $req->department, 
+                'status' => 'active'
+            ]);
+            
+            $req->update(['status' => 'approved']);
+            $msg = 'Request Approved and Booking Created!';
+        } else {
+            // Reject
+            $req->update(['status' => 'rejected', 'admin_note' => $request->input('admin_note', 'No reason provided')]);
+            $msg = 'Request Rejected.';
+        }
+
+        // Notify the Staff member of the verdict
+        $req->user->notify(new \App\Notifications\RequestProcessed($req, $action));
+
+        return back()->with('success', $msg);
     }
 }

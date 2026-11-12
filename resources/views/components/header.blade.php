@@ -29,6 +29,7 @@
                 @if (auth()->user()->role === 'admin')
                     <a href="{{ route('adminHome') }}">Rooms</a>
                     <a href="{{ route('admin.bookings.index') }}">My Bookings</a>
+                    <a href="{{ route('admin.requests.index') }}">Requests</a> <!-- NEW -->
                     <a href="{{ route('admin.schedules') }}">My Schedule</a>
                     <a href="{{ route('reports.index') }}">Report</a>
                 @endif
@@ -36,6 +37,7 @@
                 @if (auth()->user()->role === 'staff')
                 <a href="{{ route('staff.schedules') }}">My Schedule</a>
                     <a href="{{ route('staff.reports.index') }}">Report</a>
+                    <a href="{{ route('staff.rooms') }}">Requests</a>
                 @endif
             </nav>
 
@@ -78,14 +80,13 @@
                             
                             <div style="max-height: 300px; overflow-y: auto;">
                                 @forelse(auth()->user()->notifications as $notification)
-                                    <div style="padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; gap: 4px;">
-                                        <span style="font-size: 0.85rem; color: var(--text-color);">{{ $notification->data['message'] }}</span>
-                                        <span style="font-size: 0.7rem; color: var(--muted-color);">{{ $notification->created_at->diffForHumans() }}</span>
-                                    </div>
+                                    <a href="{{ $notification->data['link'] ?? '#' }}" style="text-decoration: none; display: block; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                        <span style="font-size: 0.85rem; color: var(--text-color); font-weight: bold;">{{ $notification->data['title'] }}</span><br>
+                                        <span style="font-size: 0.8rem; color: var(--muted-color);">{{ $notification->data['message'] }}</span><br>
+                                        <span style="font-size: 0.7rem; color: var(--main-color);">{{ $notification->created_at->diffForHumans() }}</span>
+                                    </a>
                                 @empty
-                                    <div style="padding: 20px; text-align: center; color: var(--muted-color); font-size: 0.85rem;">
-                                        No new notifications
-                                    </div>
+                                    <div style="padding: 20px; text-align: center; color: var(--muted-color); font-size: 0.85rem;">No new notifications</div>
                                 @endforelse
                             </div>
                         </div>

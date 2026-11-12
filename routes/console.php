@@ -12,8 +12,7 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::call(function () {
-    // --- 1. SEND 30-MINUTE ALERTS ---
-    $targetTime = now()->addMinutes(15);
+    $targetTime = now()->addMinutes(2);
     
     $startingSoon = Booking::where('status', 'active')
         ->whereBetween('start_time', [
@@ -25,7 +24,6 @@ Schedule::call(function () {
         MeetingStartingSoon::dispatch($booking);
     }
 
-    // --- 2. AUTO-COMPLETE PAST BOOKINGS ---
     Booking::where('status', 'active')
         ->where('end_time', '<', now())
         ->update(['status' => 'completed']);
