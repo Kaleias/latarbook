@@ -21,11 +21,11 @@
             <div class="form-row">
                 <div class="form-group">
                     <label>Start Time</label>
-                    <input type="datetime-local" name="start_time" required>
+                    <input type="datetime-local" id="start_time" name="start_time" required>
                 </div>
                 <div class="form-group">
                     <label>End Time</label>
-                    <input type="datetime-local" name="end_time" required>
+                    <input type="datetime-local" id="end_time" name="end_time" required>
                 </div>
             </div>
 
@@ -58,14 +58,48 @@
 </div>
 
 <script>
+    // Store current room_id globally for validation
+    let currentRoomId = null;
+
     function openRequestModal(el) {
+        currentRoomId = parseInt(el.dataset.id);
         document.getElementById('req-room-name').textContent = el.dataset.name;
         document.getElementById('req-room-floor').textContent = 'Floor ' + el.dataset.floor;
-        document.getElementById('req-room-id').value = el.dataset.id;
         document.getElementById('request-modal').style.display = 'flex';
     }
-    
+
     function closeRequestModal() {
         document.getElementById('request-modal').style.display = 'none';
     }
+
+    // Form validation before submit
+    document.getElementById('request-form').addEventListener('submit', function(e) {
+        const start_time = document.getElementById('start_time');
+        const end_time = document.getElementById('end_time');
+
+        // Prevent past booking
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+
+        if (new Date(start_time.value) <= now) {
+            e.preventDefault();
+            alert('You cannot book a room in the past.');
+            return false;
+        }
+
+        // Check for overlap with existing bookings
+        fetch('/api/check-booking', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ room_id: currentRoomId, start_time: start_time.value, end_time: end_time.value })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.conflict) {
+                e.preventDefault();
+                alert('This room is already booked during that time.');
+                closeRequestModal();
+            }
+        });
+    };
 </script>

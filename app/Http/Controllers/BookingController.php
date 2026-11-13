@@ -225,4 +225,24 @@ class BookingController extends Controller
 
         return back()->with('success', $msg);
     }
+
+    public function checkBookingConflict(Request $request)
+    {
+        $validated = $request->validate([
+            'room_id' => 'required|exists:rooms,id',
+            'start_time' => 'required|date',
+            'end_time' => 'required|date|after:start_time',
+        ]);
+
+        $conflict = Booking::where('room_id', $validated['room_id'])
+            ->where('status', '!=', 'cancelled')
+            ->where('start_time', '<', $validated['end_time'])
+            ->where('end_time', '>', $validated['start_time'])
+            ->exists();
+
+        return response()->json([
+            'conflict' => $conflict,
+            'message' => $conflict ? 'Room is already booked during that time.' : 'No conflict detected.',
+        ]);
+    }
 }

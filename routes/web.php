@@ -8,6 +8,9 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RoomController;
 use Illuminate\Support\Facades\Route;
 
+// API Routes (Public)
+Route::post('/api/check-booking', [BookingController::class, 'checkBookingConflict']);
+
 // Testing middleware thingy :D (works)
 // Route::get('/test-admin', function () {
 //     return 'You are an admin.';

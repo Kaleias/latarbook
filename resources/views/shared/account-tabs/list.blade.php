@@ -73,9 +73,10 @@
         <span class="modal-close" onclick="closeEditUserModal()">&times;</span>
         <h2 style="text-align: center; margin-bottom: 20px;">EDIT USER</h2>
         
-        <form id="edit-user-form" method="POST" action="">
+        <form id="edit-user-form" method="POST" onsubmit="return openEditUserModal(this.form)">
             @csrf
             @method('PUT')
+            <input type="hidden" name="_token" value="{{ csrf_token() }}">
             
             <div class="form-group">
                 <label>Full Name</label>
