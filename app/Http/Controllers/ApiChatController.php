@@ -24,11 +24,15 @@ class ApiChatController extends Controller
         $rooms = Room::select('id', 'name', 'status')->get();
         $roomContext = $rooms->map(fn($r) => "ID: {$r->id}, Name: {$r->name}, Status: {$r->status}")->implode(' | ');
 
+        // ADDED: Date Context & Format Rules
         $systemPrompt = "You are the LATARSMART PA AI Agent. You are talking to {$userName} (Role: {$role}).
+        CURRENT DATE: " . now()->format('d/m/Y (l)') . ".
+        
+        DATE RULE: The user uses DD/MM/YYYY format.
         CURRENT ROOMS: {$roomContext}.
         RULES:
         1. You have tools to check availability, book rooms, or request rooms. USE THEM instead of talking.
-        2. Admin can book directly. Staff can only request bookings.
+        2. Admin can book directly. Staff can only request rooms.
         3. Never output code. Never mention SQL or databases. 
         4. Keep answers to 1-2 sentences.";
 
@@ -71,6 +75,11 @@ class ApiChatController extends Controller
 
             // 5. Second API Call (Give the result back to the AI so it can reply in English)
             $finalResponse = $this->callApi($apiKey, $messages, $tools);
+            
+            if ($finalResponse->failed()) {
+                return response()->json(['reply' => 'API Error 2: ' . $finalResponse->body()]);
+            }
+
             $finalData = $finalResponse->json();
             $reply = $finalData['choices'][0]['message']['content'] ?? 'Action completed.';
         } else {
@@ -120,8 +129,9 @@ class ApiChatController extends Controller
                         'properties' => [
                             'room_id' => ['type' => 'integer', 'description' => 'The ID of the room'],
                             'title' => ['type' => 'string', 'description' => 'Meeting title'],
-                            'start_time' => ['type' => 'string', 'description' => 'Format: YYYY-MM-DD HH:MM:SS'],
-                            'end_time' => ['type' => 'string', 'description' => 'Format: YYYY-MM-DD HH:MM:SS']
+                            // ADDED: DD/MM/YYYY rules
+                            'start_time' => ['type' => 'string', 'description' => 'Format: DD/MM/YYYY HH:MM:SS'],
+                            'end_time' => ['type' => 'string', 'description' => 'Format: DD/MM/YYYY HH:MM:SS']
                         ],
                         'required' => ['room_id', 'title', 'start_time', 'end_time']
                     ]
@@ -138,8 +148,9 @@ class ApiChatController extends Controller
                         'properties' => [
                             'room_id' => ['type' => 'integer', 'description' => 'The ID of the room'],
                             'title' => ['type' => 'string', 'description' => 'Meeting title'],
-                            'start_time' => ['type' => 'string', 'description' => 'Format: YYYY-MM-DD HH:MM:SS'],
-                            'end_time' => ['type' => 'string', 'description' => 'Format: YYYY-MM-DD HH:MM:SS'],
+                            // ADDED: DD/MM/YYYY rules
+                            'start_time' => ['type' => 'string', 'description' => 'Format: DD/MM/YYYY HH:MM:SS'],
+                            'end_time' => ['type' => 'string', 'description' => 'Format: DD/MM/YYYY HH:MM:SS'],
                             'reason' => ['type' => 'string', 'description' => 'Reason for request']
                         ],
                         'required' => ['room_id', 'title', 'start_time', 'end_time', 'reason']
@@ -159,11 +170,15 @@ class ApiChatController extends Controller
             }
 
             if ($name === 'book_room' && $role === 'admin') {
+                // ADDED: Carbon parse to guarantee date format works
+                $start = Carbon::parse($args['start_time']);
+                $end = Carbon::parse($args['end_time']);
+
                 // Check conflict first
                 $conflict = Booking::where('room_id', $args['room_id'])
                     ->where('status', '!=', 'cancelled')
-                    ->where('start_time', '<', $args['end_time'])
-                    ->where('end_time', '>', $args['start_time'])
+                    ->where('start_time', '<', $end)
+                    ->where('end_time', '>', $start)
                     ->exists();
                 
                 if ($conflict) return ['error' => 'Room is already booked at this time.'];
@@ -172,24 +187,28 @@ class ApiChatController extends Controller
                     'room_id' => $args['room_id'],
                     'user_id' => auth()->id(),
                     'title' => $args['title'],
-                    'start_time' => $args['start_time'],
-                    'end_time' => $args['end_time'],
+                    'start_time' => $start,
+                    'end_time' => $end,
                     'attendees' => 5, 
                     'chairperson' => auth()->user()->name,
                     'booked_by' => auth()->user()->name,
-                    'department' => 'hr', // Default for AI
+                    'department' => 'hr', 
                     'status' => 'active'
                 ]);
                 return ['success' => 'Booking confirmed! ID: ' . $booking->id];
             }
 
             if ($name === 'request_room' && $role === 'staff') {
+                // ADDED: Carbon parse to guarantee date format works
+                $start = Carbon::parse($args['start_time']);
+                $end = Carbon::parse($args['end_time']);
+
                 $req = BookingRequest::create([
                     'user_id' => auth()->id(),
                     'room_id' => $args['room_id'],
                     'title' => $args['title'],
-                    'start_time' => $args['start_time'],
-                    'end_time' => $args['end_time'],
+                    'start_time' => $start,
+                    'end_time' => $end,
                     'attendees' => 5,
                     'department' => auth()->user()->department ?? 'hr',
                     'reason' => $args['reason'],

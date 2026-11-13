@@ -1,5 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
 @import 'tailwindcss';
+@import 'flatpickr/dist/flatpickr.min.css';
+@import 'flatpickr/dist/themes/dark.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -40,6 +42,7 @@ body {
 }
 
 :root {
+    color-scheme: dark;
     --bg-color: #0D1117;
     --sec-bg-color: #171B23;
     --text-color: #C4C4C4;
@@ -53,6 +56,23 @@ body {
     --profile-bg: #D8B4FE;
     --profile-icon: #4C1D95;
     --header-height: 83.2px;
+}
+
+input[type="date"], 
+input[type="datetime-local"], 
+input[type="time"] {
+    background: var(--sec-bg-color);
+    color: var(--text-color);
+    border: 1px solid var(--lined-color);
+    padding: 8px 12px;
+    border-radius: 6px;
+    color-scheme: dark;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    cursor: pointer;
 }
 
 /* --- Header Container --- */
@@ -599,17 +619,21 @@ body {
 }
 
 /* --- Sidebar Filter Form --- */
+/* Find this and update it */
 .sidebar .filter-form {
-    padding: 16px;
+    padding: 12px 16px; /* Reduced top/bottom padding */
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 16px; /* Reduced from 24px */
+    height: 100%; 
+    overflow: hidden; 
 }
 
+/* Find this and update it */
 .sidebar-section {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px; /* Reduced from 8px */
 }
 
 .sidebar-section h3 {
@@ -1747,4 +1771,59 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     height: 8px;
     background: white;
     border-radius: 50%;
+}
+/* --- Sidebar Radio Buttons --- */
+.sidebar-section input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--lined-color);
+    border-radius: 50%; /* Makes it a circle */
+    background: var(--bg-color);
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+}
+
+.sidebar-section input[type="radio"]:checked {
+    border-color: var(--main-color);
+}
+
+.sidebar-section input[type="radio"]:checked::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 8px;
+    height: 8px;
+    background: var(--main-color);
+    border-radius: 50%;
+}
+
+/* --- Sidebar Dropdown (Sort By) --- */
+.sidebar-section select {
+    width: 100%;
+    background: var(--bg-color);
+    color: var(--text-color);
+    border: 1px solid var(--lined-color);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-family: inherit;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+    appearance: none; /* Removes default OS dropdown arrow */
+    -webkit-appearance: none;
+    /* Adds a custom arrow */
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b949e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px; /* Make room for arrow */
+}
+
+.sidebar-section select:focus {
+    border-color: var(--main-color);
 }

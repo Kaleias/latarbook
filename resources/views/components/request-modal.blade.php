@@ -34,11 +34,13 @@
             <div class="form-row">
                 <div class="form-group">
                     <label>Start Time</label>
-                    <input type="datetime-local" id="start_time" name="start_time" value="{{ old('start_time') }}" required>
+                    <!-- UPDATED TO MATCH LAYOUT CLASS -->
+                    <input type="text" name="start_time" class="my-custom-date" value="{{ old('start_time') }}" required>
                 </div>
                 <div class="form-group">
                     <label>End Time</label>
-                    <input type="datetime-local" id="end_time" name="end_time" value="{{ old('end_time') }}" required>
+                    <!-- UPDATED TO MATCH LAYOUT CLASS -->
+                    <input type="text" name="end_time" class="my-custom-date" value="{{ old('end_time') }}" required>
                 </div>
             </div>
 

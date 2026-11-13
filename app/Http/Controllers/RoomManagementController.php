@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Room;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class RoomManagementController extends Controller
 {
@@ -20,13 +21,20 @@ class RoomManagementController extends Controller
             'floor' => 'required|integer',
             'capacity' => 'required|integer',
             'amenities' => 'nullable|array',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048', // Added image validation
         ]);
+
+        // Handle Image Upload
+        $imagePath = 'room1.jpeg'; // Default
+        if ($request->hasFile('image')) {
+            $imagePath = $request->file('image')->store('rooms', 'public');
+        }
 
         Room::create([
             'name' => $validated['name'],
             'floor' => $validated['floor'],
             'capacity' => $validated['capacity'],
-            'image' => 'room1.jpeg', // Default image for new rooms
+            'image' => $imagePath, 
             'status' => 'available',
             'amenities' => $validated['amenities'] ?? [],
             'bookings_today' => 0,
@@ -44,13 +52,24 @@ class RoomManagementController extends Controller
             'floor' => 'required|integer',
             'capacity' => 'required|integer',
             'amenities' => 'nullable|array',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
+
+        $imagePath = $room->image; // Keep existing by default
+        if ($request->hasFile('image')) {
+            // Delete old image if it's not the default
+            if ($room->image !== 'room1.jpeg' && Storage::disk('public')->exists($room->image)) {
+                Storage::disk('public')->delete($room->image);
+            }
+            $imagePath = $request->file('image')->store('rooms', 'public');
+        }
 
         $room->update([
             'name' => $validated['name'],
             'floor' => $validated['floor'],
             'capacity' => $validated['capacity'],
             'amenities' => $validated['amenities'] ?? [],
+            'image' => $imagePath,
         ]);
 
         return back()->with('success', 'Room updated successfully!');
@@ -59,6 +78,7 @@ class RoomManagementController extends Controller
     public function destroy($id)
     {
         $room = Room::findOrFail($id);
+        // Optionally delete the image file from storage here if it's not the default
         $room->delete();
 
         return back()->with('success', 'Room deleted successfully!');

@@ -57,6 +57,7 @@
             </div>
 
             @foreach ($dayBookings as $booking)
+                <!-- FIXED: Added the data-searchable attribute here -->
                 <div class="booking-item" data-searchable="{{ \Carbon\Carbon::parse($date)->format('D, d F Y') }} {{ $booking->title }} {{ $booking->room->name }} {{ $booking->department }}">
                     <div class="booking-image">
                         <img src="{{ asset('images/' . $booking->room->image) }}" alt="">
@@ -148,7 +149,8 @@
             <p class="no-bookings">No bookings found.</p>
         @endforelse
     </div>
-    <!-- Edit Booking Modal -->
+    
+        <!-- Edit Booking Modal -->
     <div id="edit-booking-modal" class="modal-overlay" style="display:none;">
         <div class="modal-card booking-modal-card">
             <span class="modal-close" onclick="closeEditModal()">&times;</span>
@@ -172,11 +174,11 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label for="edit_start_time">Start Time</label>
-                        <input type="datetime-local" id="edit_start_time" name="start_time" required>
+                        <input type="text" id="modal-edit-start" name="start_time" class="my-custom-date" required>
                     </div>
                     <div class="form-group">
                         <label for="edit_end_time">End Time</label>
-                        <input type="datetime-local" id="edit_end_time" name="end_time" required>
+                        <input type="text" id="modal-edit-end" name="end_time" class="my-custom-date" required>
                     </div>
                 </div>
 
@@ -226,9 +228,7 @@
             let bookingItems = document.querySelectorAll('.booking-item');
             
             bookingItems.forEach(item => {
-                // Search using the specific data attribute instead of all text
                 let searchableText = item.dataset.searchable.toLowerCase();
-                
                 if (searchableText.includes(searchTerm)) {
                     item.style.display = 'flex';
                 } else {
@@ -237,40 +237,54 @@
             });
         });
     }
+
     // 2. Open Edit Modal Logic
     function openEditModal(el) {
-        // Populate the header
         document.getElementById('edit-modal-room-name').textContent = el.dataset.room;
         document.getElementById('edit-modal-room-floor').textContent = 'Floor ' + el.dataset.floor;
 
-        // Populate the fields
         document.getElementById('edit_title').value = el.dataset.title;
-        document.getElementById('edit_start_time').value = el.dataset.start;
-        document.getElementById('edit_end_time').value = el.dataset.end;
+        
+        // Target the IDs for the Flatpickr inputs
+        document.getElementById('modal-edit-start').value = el.dataset.start;
+        document.getElementById('modal-edit-end').value = el.dataset.end;
+        
         document.getElementById('edit_attendees').value = el.dataset.attendees;
         document.getElementById('edit_attendees-value').textContent = el.dataset.attendees;
         document.getElementById('edit_chairperson').value = el.dataset.chairperson;
         document.getElementById('edit_booked_by').value = el.dataset.booked_by;
         document.getElementById('edit_department').value = el.dataset.department;
 
-        // Set the form action URL dynamically
         let actionUrl = "{{ route('admin.bookings.update', '__ID__') }}";
         document.getElementById('edit-booking-form').action = actionUrl.replace('__ID__', el.dataset.id);
 
-        // Show the modal
-        document.getElementById('edit-booking-modal').style.display = 'flex';
-    }
 
+        document.getElementById('edit-booking-modal').style.display = 'flex';
+
+
+        flatpickr("#modal-edit-start", {
+            enableTime: true,
+            time_24hr: true,
+            dateFormat: "Y-m-d H:i",
+            altInput: true,
+            altFormat: "d/m/Y H:i"
+        });
+        flatpickr("#modal-edit-end", {
+            enableTime: true,
+            time_24hr: true,
+            dateFormat: "Y-m-d H:i",
+            altInput: true,
+            altFormat: "d/m/Y H:i"
+        });
+    }
     function closeEditModal() {
         document.getElementById('edit-booking-modal').style.display = 'none';
     }
 
-    // Close on outside click
     document.getElementById('edit-booking-modal').addEventListener('click', function(e) {
         if (e.target === this) closeEditModal();
     });
 
-    // Close on Escape key
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') closeEditModal();
     });

@@ -35,12 +35,14 @@
             <div class="form-row">
                 <div class="form-group">
                     <label for="start_time">Start Time</label>
-                    <input type="datetime-local" id="start_time" name="start_time" value="{{ old('start_time') }}">
+                    <!-- CHANGED: Type text, custom class, no ID -->
+                    <input type="text" name="start_time" class="my-custom-date" value="{{ old('start_time') }}">
                     @error('start_time') <span style="color: var(--error-color); font-size: 0.8rem;">{{ $message }}</span> @enderror
                 </div>
                 <div class="form-group">
                     <label for="end_time">End Time</label>
-                    <input type="datetime-local" id="end_time" name="end_time" value="{{ old('end_time') }}">
+                    <!-- CHANGED: Type text, custom class, no ID -->
+                    <input type="text" name="end_time" class="my-custom-date" value="{{ old('end_time') }}">
                     @error('end_time') <span style="color: var(--error-color); font-size: 0.8rem;">{{ $message }}</span> @enderror
                 </div>
             </div>

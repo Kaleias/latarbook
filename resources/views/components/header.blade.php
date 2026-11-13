@@ -18,6 +18,10 @@
     <title>{{ config('app.name') }}</title>
 
     @vite(['resources/css/app.css'])
+
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
 </head>
 
 <body class="background">
@@ -29,7 +33,7 @@
                 @if (auth()->user()->role === 'admin')
                     <a href="{{ route('adminHome') }}">Rooms</a>
                     <a href="{{ route('admin.bookings.index') }}">My Bookings</a>
-                    <a href="{{ route('admin.requests.index') }}">Requests</a> <!-- NEW -->
+                    <a href="{{ route('admin.requests.index') }}">Requests</a>
                     <a href="{{ route('admin.schedules') }}">My Schedule</a>
                     <a href="{{ route('reports.index') }}">Report</a>
                 @endif
@@ -42,7 +46,6 @@
             </nav>
 
             <div class="header-nav-actions">
-                
                 <!-- Status Badge -->
                 <div class="header-status-badge">
                     <div class="dot" style="{{ $availableRooms > 0 ? 'background-color: var(--status-green); box-shadow: 0 0 8px var(--status-green);' : 'background-color: var(--error-color); box-shadow: 0 0 8px var(--error-color);' }}"></div>
@@ -51,14 +54,8 @@
 
                 <!-- Icons -->
                 <div class="header-nav-icons">
-                    {{-- Tranlation Icon --}}
-                    {{-- <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-languages preview-icon">
-                        <path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>
-                    </svg> --}}
-                    
                     <!-- Bell Icon with Notification Dropdown -->
                     <div style="position: relative;" id="notification-wrapper">
-                        <!-- The Bell Button -->
                         <div id="notification-bell" style="cursor: pointer; position: relative;">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
@@ -106,29 +103,43 @@
 
     {{ $slot }}
     <x-chatbot />
+
+    <!-- Flatpickr JS -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // Initialize Flatpickr globally
+            flatpickr(".my-custom-date", {
+                enableTime: true,
+                time_24hr: true,
+                dateFormat: "Y-m-d H:i",
+                altInput: true, 
+                altFormat: "d/m/Y H:i",
+            });
+
+            // Existing Notification Logic
+            const bell = document.getElementById('notification-bell');
+            const dropdown = document.getElementById('notification-dropdown');
+
+            if (bell && dropdown) {
+                bell.addEventListener('click', function(e) {
+                    e.stopPropagation(); 
+                    if (dropdown.style.display === 'none') {
+                        dropdown.style.display = 'block';
+                    } else {
+                        dropdown.style.display = 'none';
+                    }
+                });
+
+                document.addEventListener('click', function(e) {
+                    if (!dropdown.contains(e.target) && e.target !== bell) {
+                        dropdown.style.display = 'none';
+                    }
+                });
+            }
+        });
+    </script>
 </body>
 </html>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const bell = document.getElementById('notification-bell');
-        const dropdown = document.getElementById('notification-dropdown');
-
-        // Toggle dropdown when clicking the bell
-        bell.addEventListener('click', function(e) {
-            e.stopPropagation(); // Prevents the document click from firing immediately
-            if (dropdown.style.display === 'none') {
-                dropdown.style.display = 'block';
-            } else {
-                dropdown.style.display = 'none';
-            }
-        });
-
-        // Close dropdown when clicking anywhere else
-        document.addEventListener('click', function(e) {
-            if (!dropdown.contains(e.target) && e.target !== bell) {
-                dropdown.style.display = 'none';
-            }
-        });
-    });
-</script>

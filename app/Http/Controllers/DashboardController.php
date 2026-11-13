@@ -66,6 +66,29 @@ class DashboardController extends Controller
 
         $floors = Room::distinct()->pluck('floor')->sort();
 
+        if ($status = request('booking_status')) {
+            if ($status === 'booked') {
+                $query->whereHas('bookings', function($q) {
+                    $q->whereDate('start_time', today())->where('status', 'active');
+                });
+            } elseif ($status === 'available') {
+                $query->whereDoesntHave('bookings', function($q) {
+                    $q->whereDate('start_time', today())->where('status', 'active');
+                });
+            }
+        }
+
+        // Sort Filter
+        if ($sort = request('sort')) {
+            if ($sort === 'name') {
+                $query->orderBy('name', 'asc');
+            } elseif ($sort === 'capacity_high') {
+                $query->orderBy('capacity', 'desc');
+            } elseif ($sort === 'capacity_low') {
+                $query->orderBy('capacity', 'asc');
+            }
+        }
+
 
         return view('admin.dashboard', [
             'rooms' => $rooms,

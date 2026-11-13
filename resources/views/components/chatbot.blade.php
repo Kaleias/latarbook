@@ -59,4 +59,11 @@
             document.getElementById(loadingId).style.color = "var(--error-color)";
         }
     }
+        
+    document.getElementById('chat-input').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            sendChatMessage();
+        }
+    });
 </script>
