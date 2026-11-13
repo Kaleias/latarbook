@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
         // 2. Create Admin
         $admin = User::create([
             'name' => 'Admin User',
-            'email' => 'admin@test.com',
+            'email' => 'admin@latar.com',
             'password' => Hash::make('password'),
             'role' => 'admin',
             'department' => 'hr',
@@ -36,7 +36,7 @@ class DatabaseSeeder extends Seeder
         // 3. Create Staff
         $staff = User::create([
             'name' => 'Staff User',
-            'email' => 'staff@test.com',
+            'email' => 'staff@latar.com',
             'password' => Hash::make('password'),
             'role' => 'staff',
             'department' => 'hr',
