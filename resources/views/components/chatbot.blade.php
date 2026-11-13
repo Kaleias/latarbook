@@ -19,7 +19,7 @@
 </div>
 
 <script>
-    async function sendChatMessage() {
+        async function sendChatMessage() {
         const input = document.getElementById('chat-input');
         const messages = document.getElementById('chat-messages');
         const text = input.value.trim();
@@ -30,7 +30,11 @@
         input.value = '';
         messages.scrollTop = messages.scrollHeight;
 
-        // Send to Laravel
+        // Show Loading Indicator
+        const loadingId = 'loading-' + Date.now();
+        messages.innerHTML += `<div id="${loadingId}" style="align-self: flex-start; color: var(--muted-color); font-size: 0.8rem; font-style: italic;">AI is processing...</div>`;
+        messages.scrollTop = messages.scrollHeight;
+
         try {
             const res = await fetch('{{ route('chat') }}', {
                 method: 'POST',
@@ -43,12 +47,16 @@
 
             const data = await res.json();
             
+            // Remove loading
+            document.getElementById(loadingId).remove();
+
             // Show AI message
             messages.innerHTML += `<div style="align-self: flex-start; background: var(--bg-color); padding: 8px; border-radius: 4px;">${data.reply}</div>`;
             messages.scrollTop = messages.scrollHeight;
 
         } catch (error) {
-            messages.innerHTML += `<div style="align-self: flex-start; background: var(--error-color); color: white; padding: 8px; border-radius: 4px;">Error connecting to AI.</div>`;
+            document.getElementById(loadingId).textContent = "Error connecting to AI.";
+            document.getElementById(loadingId).style.color = "var(--error-color)";
         }
     }
 </script>

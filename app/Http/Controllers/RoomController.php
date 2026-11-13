@@ -31,7 +31,7 @@ class RoomController extends Controller
             'title' => 'required|string|max:255',
             'start_time' => 'required|date',
             'end_time' => 'required|date|after:start_time',
-            'attendees' => 'required|integer|min:1',
+            'attendees' => 'required|integer|min:1|max:' . $room->capacity,
             'chairperson' => 'required|string|max:255',
             'booked_by' => 'required|string|max:255',
             'department' => ['required', Rule::in(['hr', 'finance', 'it', 'marketing'])],
@@ -113,7 +113,7 @@ class RoomController extends Controller
             'title' => 'required|string|max:255',
             'start_time' => 'required|date',
             'end_time' => 'required|date|after:start_time',
-            'attendees' => 'required|integer|min:1',
+            'attendees' => 'required|integer|min:1|max:' . Room::find($request->input('room_id'))->capacity,
             'department' => 'required|string',
             'reason' => 'required|string|max:500',
         ]);

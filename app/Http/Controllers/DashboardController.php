@@ -64,6 +64,9 @@ class DashboardController extends Controller
                 ->get();
         }
 
+        $floors = Room::distinct()->pluck('floor')->sort();
+
+
         return view('admin.dashboard', [
             'rooms' => $rooms,
             'schedule' => $schedule,
@@ -72,6 +75,7 @@ class DashboardController extends Controller
             'partialCount' => $partialCount,
             'bookedCount' => $bookedCount,
             'pendingRequests' => $pendingRequests,
+            'floors' => $floors,
         ]);
     }
 

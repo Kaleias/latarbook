@@ -57,7 +57,7 @@
             </div>
 
             @foreach ($dayBookings as $booking)
-                <div class="booking-item">
+                <div class="booking-item" data-searchable="{{ \Carbon\Carbon::parse($date)->format('D, d F Y') }} {{ $booking->title }} {{ $booking->room->name }} {{ $booking->department }}">
                     <div class="booking-image">
                         <img src="{{ asset('images/' . $booking->room->image) }}" alt="">
                     </div>
@@ -219,16 +219,17 @@
 </main>
 
 <script>
-    // 1. Search Filter
     const searchInput = document.getElementById('booking-search');
     if (searchInput) {
         searchInput.addEventListener('input', function(e) {
-            let searchTerm = e.target.value.toLowerCase();
+            let searchTerm = e.target.value.toLowerCase().trim();
             let bookingItems = document.querySelectorAll('.booking-item');
             
             bookingItems.forEach(item => {
-                let text = item.textContent.toLowerCase();
-                if (text.includes(searchTerm)) {
+                // Search using the specific data attribute instead of all text
+                let searchableText = item.dataset.searchable.toLowerCase();
+                
+                if (searchableText.includes(searchTerm)) {
                     item.style.display = 'flex';
                 } else {
                     item.style.display = 'none';
@@ -236,7 +237,6 @@
             });
         });
     }
-
     // 2. Open Edit Modal Logic
     function openEditModal(el) {
         // Populate the header

@@ -34,21 +34,13 @@
 
             <div class="sidebar-section">
                 <h3>Floor</h3>
-                <label>
-                    Floor 1
-                    <input type="checkbox" name="floor[]" value="1"
-                        {{ in_array(1, request('floor', [])) ? 'checked' : '' }}>
-                </label>
-                <label>
-                    Floor 2
-                    <input type="checkbox" name="floor[]" value="2"
-                        {{ in_array(2, request('floor', [])) ? 'checked' : '' }}>
-                </label>
-                <label>
-                    Floor 3
-                    <input type="checkbox" name="floor[]" value="3"
-                        {{ in_array(3, request('floor', [])) ? 'checked' : '' }}>
-                </label>
+                @foreach($floors as $floor)
+                    <label>
+                        Floor {{ $floor }}
+                        <input type="checkbox" name="floor[]" value="{{ $floor }}"
+                            {{ in_array($floor, request('floor', [])) ? 'checked' : '' }}>
+                    </label>
+                @endforeach
             </div>
 
             <div class="sidebar-section">
@@ -100,7 +92,7 @@
     </x-sidebar>
     
     <main class="cards-grid-content">
-        @if(auth()->user()->role === 'admin' && $pendingRequests->count() > 0)
+        {{-- @if(auth()->user()->role === 'admin' && $pendingRequests->count() > 0)
             <div style="background: var(--sec-bg-color); border: 1px solid var(--main-color); padding: 20px; border-radius: 8px; margin-bottom: 20px;">
                 <h3 style="color: var(--main-color); margin-bottom: 10px;">Pending Booking Requests</h3>
                 @foreach($pendingRequests as $req)
@@ -120,7 +112,7 @@
                     </div>
                 @endforeach
             </div>
-        @endif
+        @endif --}}
 
         @if (session('success'))
             <div class="form-success">{{ session('success') }}</div>

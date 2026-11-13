@@ -23,7 +23,7 @@
 
     <div class="reports-list">
         @forelse ($bookings as $booking)
-            <div class="report-row">
+            <<div class="report-row" data-searchable="{{ $booking->title }} {{ $booking->start_time->format('D, d F Y') }} {{ $booking->user->name ?? '' }} {{ $booking->department ?? '' }}">
                 <div class="report-row-header">
                     <div>
                         <h3>{{ strtoupper($booking->title) }}</h3>
@@ -107,19 +107,36 @@
 <x-password-modal />
 
 <script>
-    document.getElementById('report-search').addEventListener('input', function(e) {
-        let searchTerm = e.target.value.toLowerCase();
-        let rows = document.querySelectorAll('.report-row');
+    // document.getElementById('report-search').addEventListener('input', function(e) {
+    //     let searchTerm = e.target.value.toLowerCase();
+    //     let rows = document.querySelectorAll('.report-row');
 
-        rows.forEach(row => {
-            let text = row.textContent.toLowerCase();
-            if (text.includes(searchTerm)) {
-                row.style.display = '';
-            } else {
-                row.style.display = 'none';
-            }
+    //     rows.forEach(row => {
+    //         let text = row.textContent.toLowerCase();
+    //         if (text.includes(searchTerm)) {
+    //             row.style.display = '';
+    //         } else {
+    //             row.style.display = 'none';
+    //         }
+    //     });
+    // });
+
+    const reportSearch = document.getElementById('report-search');
+    if (reportSearch) {
+        reportSearch.addEventListener('input', function(e) {
+            let searchTerm = e.target.value.toLowerCase().trim();
+            let reportRows = document.querySelectorAll('.report-row');
+            
+            reportRows.forEach(row => {
+                let searchableText = row.dataset.searchable.toLowerCase();
+                if (searchableText.includes(searchTerm)) {
+                    row.style.display = ''; // Reset to default display
+                } else {
+                    row.style.display = 'none';
+                }
+            });
         });
-    });
+    }
 
     function handleSecureAction(element, hasPassword, actionType) {
         if (hasPassword) {
