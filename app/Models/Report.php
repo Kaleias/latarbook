@@ -14,6 +14,7 @@ class Report extends Model
         'uploaded_by',
         'filename',
         'original_name',
+        'password',
     ];
 
     public function booking()

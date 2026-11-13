@@ -104,6 +104,8 @@
 
 <x-upload-modal />
 
+<x-password-modal />
+
 <script>
     document.getElementById('report-search').addEventListener('input', function(e) {
         let searchTerm = e.target.value.toLowerCase();
@@ -118,23 +120,20 @@
             }
         });
     });
+
     function handleSecureAction(element, hasPassword, actionType) {
         if (hasPassword) {
-            let pass = prompt("This file is locked. Please enter the password:");
-            
-            if (pass === null) {
-                return false; 
-            }
-
-            if (actionType === 'download') {
-                element.href = element.href.split('?')[0] + "?pass=" + encodeURIComponent(pass);
-                return true;
-            } 
-            
-            if (actionType === 'delete') {
-                element.querySelector('.hidden-pass').value = pass;
-                return true;
-            }
+            // Open our custom modal instead of the browser prompt
+            openCustomPasswordModal(function(pass) {
+                if (actionType === 'download') {
+                    window.location.href = element.href.split('?')[0] + "?pass=" + encodeURIComponent(pass);
+                } else if (actionType === 'delete') {
+                    let form = element.closest('form');
+                    form.querySelector('.hidden-pass').value = pass;
+                    form.submit(); 
+                }
+            });
+            return false; // Stop default action
         }
         
         if (actionType === 'delete') {
