@@ -41,6 +41,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function() {
     Route::put('/bookings/{id}', [BookingController::class, 'update'])->name('admin.bookings.update');
 
     Route::post('/requests/{id}/approve', [BookingController::class, 'approveRequest'])->name('admin.requests.approve');
+
+    Route::get('/admin/rooms', [App\Http\Controllers\RoomManagementController::class, 'index'])->name('admin.rooms.index');
+    Route::post('/admin/rooms', [App\Http\Controllers\RoomManagementController::class, 'store'])->name('admin.rooms.store');
+    Route::put('/admin/rooms/{id}', [App\Http\Controllers\RoomManagementController::class, 'update'])->name('admin.rooms.update');
+    Route::delete('/admin/rooms/{id}', [App\Http\Controllers\RoomManagementController::class, 'destroy'])->name('admin.rooms.destroy');
 });
 
 // Staff Routes

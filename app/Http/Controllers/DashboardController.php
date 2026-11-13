@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Models\BookingRequest;
 use App\Models\Room;
+use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
@@ -105,8 +106,8 @@ class DashboardController extends Controller
 
     private function renderSchedules($view, $scopeToDepartment)
     {
-        $weekStart = now()->startOfWeek();
-        $weekEnd = now()->endOfWeek();
+        $weekStart = request('week') ? Carbon::parse(request('week'))->startOfWeek() : now()->startOfWeek();
+        $weekEnd = $weekStart->copy()->endOfWeek();
 
         $query = Booking::with('room')
             ->whereBetween('start_time', [$weekStart, $weekEnd])

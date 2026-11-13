@@ -30,6 +30,19 @@
         </div>
     </div>
 
+    <div class="schedule-nav-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: var(--sec-bg-color); padding: 10px 20px; border-radius: 8px; border: 1px solid var(--lined-color);">
+        <a href="?week={{ $weekStart->copy()->subWeek()->format('Y-m-d') }}" class="btn btn-cancel" style="padding: 8px 16px; font-size: 1.2rem;">&lsaquo;</a>
+        
+        <h2 style="color: var(--text-color); margin: 0; font-size: 1.1rem; font-weight: bold;">
+            {{ $weekStart->format('d M') }} – {{ $weekStart->copy()->endOfWeek()->format('d M Y') }}
+        </h2>
+        
+        <div style="display: flex; gap: 10px;">
+            <a href="{{ route('admin.schedules') }}" class="btn btn-confirm" style="padding: 8px 16px; font-size: 0.8rem;">Today</a>
+            <a href="?week={{ $weekStart->copy()->addWeek()->format('Y-m-d') }}" class="btn btn-cancel" style="padding: 8px 16px; font-size: 1.2rem;">&rsaquo;</a>
+        </div>
+    </div>
+
     <div class="schedule-layout">
 
         <div class="schedule-main">

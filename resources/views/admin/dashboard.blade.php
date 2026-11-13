@@ -126,9 +126,15 @@
             <div class="form-success">{{ session('success') }}</div>
         @endif
 
-        <div class="view-toggle">
-            <button data-view-toggle="view-grid" class="active">Grid</button>
-            <button data-view-toggle="view-timeline">Timeline</button>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <div class="view-toggle" style="margin-bottom: 0;">
+                <button data-view-toggle="view-grid" class="active">Grid</button>
+                <button data-view-toggle="view-timeline">Timeline</button>
+            </div>
+
+            @if(auth()->user()->role === 'admin')
+                <a href="{{ route('admin.rooms.index') }}" class="btn-new-booking">Manage Rooms</a>
+            @endif
         </div>
 
         <div id="view-container" class="view-grid">
