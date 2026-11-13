@@ -33,6 +33,10 @@
 
 body {
     background: var(--bg-color);
+    height: 100dvh; /* Lock body to screen size */
+    overflow: hidden; /* Stop page from scrolling */
+    display: flex;
+    flex-direction: column;
 }
 
 :root {
@@ -63,6 +67,7 @@ body {
     width: 100%;
     box-sizing: border-box;
     border-bottom: 1px solid var(--lined-color);
+    flex-shrink: 0; /* Prevents header from squishing */
 }
 
 .header-navbar h1 {
@@ -274,9 +279,10 @@ body {
     background: var(--sec-bg-color);
     width: 16rem;
     z-index:2;
-    overflow-y: auto;
     border-right: 1px solid var(--lined-color);
-    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    height: 100%; /* Fill the layout height */
 }
 
 .sidebar-content{
@@ -286,6 +292,33 @@ body {
 
 .layout {
     display: flex;
+    flex: 1; /* Fill remaining screen height */
+    overflow: hidden;
+}
+
+.cards-grid-content, 
+.schedule-page  {
+    flex: 1;
+    overflow-y: auto;
+    height: 100%;
+}
+
+.reports-page {
+    padding: 24px 32px;
+    max-width: 1000px;
+    margin: 0 auto;
+    width: 100%; /* Ensures it takes the full width up to 1000px */
+    flex: 1; 
+    overflow-y: auto; /* Allows the reports list to scroll if it gets too long */
+}
+
+.bookings-page {
+    padding: 24px 32px;
+    max-width: 1100px;
+    margin: 0 auto;
+    width: 100%;
+    flex: 1;
+    overflow-y: auto;
 }
 
 .cards-grid-content {
@@ -1279,12 +1312,12 @@ body {
     color: var(--text-color);
 }
 
-/* Reports page */
+/* Reports page
 .reports-page {
     padding: 24px 32px;
     max-width: 1000px;
     margin: 0 auto;
-}
+} */
 
 .reports-header {
     text-align: center;
@@ -1715,5 +1748,3 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     background: white;
     border-radius: 50%;
 }
-
-
