@@ -26,7 +26,7 @@
                             </span>
                         </h3>
                         <span class="report-date">
-                            Requested by: <strong>{{ $req->user->name }}</strong> | {{ $req->room->name }} | {{ $req->start_time->format('d M, g:i A') }} - {{ $req->end_time->format('g:i A') }}
+                            Requested by: <strong>{{ $req->user->name ?? 'Unknown' }}</strong> | {{ $req->room->name ?? 'Unknown' }} | {{ $req->start_time ? $req->start_time->format('d M, g:i A') : 'N/A' }} - {{ $req->end_time ? $req->end_time->format('g:i A') : 'N/A' }}
                         </span>
                         <p style="margin-top: 10px; font-size: 0.9rem; color: var(--text-color);"><strong>Reason:</strong> {{ $req->reason }}</p>
                     </div>

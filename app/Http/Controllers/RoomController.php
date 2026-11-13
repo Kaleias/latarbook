@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\BookingRequest;
 use App\Models\Room;
 use App\Models\User;
+use App\Notifications\NewBookingRequest;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -60,6 +61,12 @@ class RoomController extends Controller
             ]);
         }
 
+        if ($start->diffInMinutes($end) < 15) {
+            throw ValidationException::withMessages([
+                'end_time' => ['Meetings must be at least 15 minutes long.'],
+            ]);
+        }
+
         // 2. Check overlap (ignoring cancelled bookings)
         $conflict = Booking::where('room_id', $room->id)
             ->whereIn('status', ['active', 'completed'])
@@ -74,6 +81,8 @@ class RoomController extends Controller
                 'start_time' => ['This room is already booked during that time.'],
             ]);
         }
+
+        
 
         // 3. Save
         Booking::create([
@@ -93,6 +102,12 @@ class RoomController extends Controller
     }
         public function requestBooking(Request $request)
     {
+        $request->merge([
+            'room_id' => $request->input('room_id'),
+            'room_name' => $request->input('room_name'),
+            'room_floor' => $request->input('room_floor'),
+        ]);
+
         $validated = $request->validate([
             'room_id' => 'required|exists:rooms,id',
             'title' => 'required|string|max:255',
@@ -102,6 +117,17 @@ class RoomController extends Controller
             'department' => 'required|string',
             'reason' => 'required|string|max:500',
         ]);
+
+        $start = Carbon::parse($validated['start_time']);
+        $end = Carbon::parse($validated['end_time']);
+
+        if ($start->diffInMinutes($end) < 15) {
+            return redirect()->route('staff.rooms')->withErrors(['end_time' => 'Meetings must be at least 15 minutes long.'])->withInput();
+        }
+
+        if ($start->isPast()) {
+            return redirect()->route('staff.rooms')->withErrors(['start_time' => 'You cannot request a room in the past.'])->withInput();
+        }
 
         $bookingRequest = BookingRequest::create([
             'user_id' => auth()->id(),
@@ -115,9 +141,13 @@ class RoomController extends Controller
             'status' => 'pending',
         ]);
 
+        if (! $start->isSameDay($end)) {
+            return redirect()->route('staff.rooms')->withErrors(['end_time' => 'Meetings must start and end on the same day.'])->withInput();
+        }
+
         $admins = User::where('role', 'admin')->get();
         foreach ($admins as $admin) {
-            $admin->notify(new NewBookingRequest($bookingRequest));
+            $admin->notify(new NewBookingRequest($bookingRequest, auth()->user()->name));
         }
 
         return back()->with('success', 'Request sent to Admin for approval!');

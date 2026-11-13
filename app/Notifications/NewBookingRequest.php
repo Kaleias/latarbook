@@ -10,26 +10,28 @@ class NewBookingRequest extends Notification
     use Queueable;
 
     public $bookingRequest;
+    public $staffName;
 
-    // We pass the request data into the constructor
-    public function __construct($bookingRequest)
+    public function __construct($bookingRequest, $staffName)
     {
         $this->bookingRequest = $bookingRequest;
+        $this->staffName = $staffName;
     }
 
-    // Tell Laravel to save this to the database
     public function via($notifiable)
     {
         return ['database'];
     }
 
-    // The data that gets saved
     public function toArray($notifiable)
     {
+        // Notice the ?-> before name. This stops the crash if the room is missing.
+        $roomName = $this->bookingRequest->room?->name ?? 'Unknown Room';
+
         return [
             'title' => 'New Booking Request',
-            'message' => auth()->user()->name . ' requested ' . $this->bookingRequest->room->name,
-            'link' => route('admin.requests.index'), // Where they go when clicking it
+            'message' => $this->staffName . ' requested ' . $roomName,
+            'link' => route('admin.requests.index'),
         ];
     }
 }

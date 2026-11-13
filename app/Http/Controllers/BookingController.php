@@ -4,7 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\BookingRequest;
-use Illuminate\Support\Facades\Request;
+use App\Notifications\RequestProcessed;
+use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 class BookingController extends Controller
@@ -42,11 +43,9 @@ class BookingController extends Controller
             // Include both active and completed so they don't vanish from the UI
             $listQuery->whereIn('status', ['active', 'completed'])->where('end_time', '<', $now);
         } 
-
         elseif ($filter === 'cancelled') {
             $listQuery->where('status', 'cancelled');
         } 
-        
         else {
             // upcoming (default)
             $listQuery->where('status', 'active')->where('end_time', '>=', $now);
@@ -80,41 +79,6 @@ class BookingController extends Controller
         return redirect()->route($route)->with('success', 'Booking cancelled.');
     }
 
-        public function approveRequest($id)
-    {
-        $req = BookingRequest::findOrFail($id);
-        
-        // 1. Check for overlap before approving!
-        $conflict = Booking::where('room_id', $req->room_id)
-            ->where('status', '!=', 'cancelled')
-            ->where('start_time', '<', $req->end_time)
-            ->where('end_time', '>', $req->start_time)
-            ->exists();
-
-        if ($conflict) {
-            return back()->withErrors(['error' => 'Cannot approve. Room is already booked during this time.']);
-        }
-        
-        // 2. Create the actual booking
-        Booking::create([
-            'room_id' => $req->room_id,
-            'user_id' => $req->user_id,
-            'title' => $req->title,
-            'start_time' => $req->start_time,
-            'end_time' => $req->end_time,
-            'attendees' => $req->attendees,
-            'chairperson' => $req->user->name,
-            'booked_by' => $req->user->name,
-            'department' => $req->department,
-            'status' => 'active'
-        ]);
-        
-        // 3. Mark request as approved
-        $req->update(['status' => 'approved']);
-        
-        return back()->with('success', 'Request Approved and Booking Created!');
-    }
-
     public function update(Request $request, $id)
     {
         $booking = Booking::findOrFail($id);
@@ -134,9 +98,9 @@ class BookingController extends Controller
         $start = \Carbon\Carbon::parse($validated['start_time']);
         $end   = \Carbon\Carbon::parse($validated['end_time']);
 
-        if ($start->format('H:i') < '08:00' || $end->format('H:i') > '17:00') {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'start_time' => ['Bookings must be between 8 AM and 5 PM.'],
+        if ($start->format('H:i') < '08:00' || $end->format('H:i') > '23:59') {
+            throw ValidationException::withMessages([
+                'start_time' => ['Bookings must be between 8 AM and 12 AM.'],
             ]);
         }
 
@@ -148,7 +112,7 @@ class BookingController extends Controller
 
         // 3. Check overlap (Ignore the current booking being edited!)
         $conflict = Booking::where('room_id', $booking->room_id)
-            ->where('id', '!=', $booking->id) // <--- IMPORTANT: Ignore self
+            ->where('id', '!=', $booking->id) // Ignore self
             ->where('status', '!=', 'cancelled')
             ->where('start_time', '<', $validated['end_time'])
             ->where('end_time', '>', $validated['start_time'])
@@ -176,7 +140,6 @@ class BookingController extends Controller
 
     public function requestsIndex()
     {
-        // Fetch all requests, newest first
         $requests = BookingRequest::with(['user', 'room'])->orderBy('created_at', 'desc')->get();
         return view('admin.requests', compact('requests'));
     }
@@ -221,7 +184,7 @@ class BookingController extends Controller
         }
 
         // Notify the Staff member of the verdict
-        $req->user->notify(new \App\Notifications\RequestProcessed($req, $action));
+        $req->user->notify(new RequestProcessed($req, $action));
 
         return back()->with('success', $msg);
     }

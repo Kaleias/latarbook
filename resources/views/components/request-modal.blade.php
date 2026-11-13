@@ -3,50 +3,63 @@
         <span class="modal-close" onclick="closeRequestModal()">&times;</span>
 
         <div class="booking-header">
-            <h1 id="req-room-name">Meeting Room</h1>
+            <h1 id="req-room-name">{{ old('room_name', 'Meeting Room') }}</h1>
             <div class="booking-meta">
-                <span id="req-room-floor">Floor --</span>
+                <span id="req-room-floor">Floor {{ old('room_floor', '--') }}</span>
             </div>
         </div>
 
         <form id="request-form" class="booking-form" method="POST" action="{{ route('rooms.request') }}">
             @csrf
-            <input type="hidden" id="req-room-id" name="room_id" value="">
+            <input type="hidden" id="req-room-id" name="room_id" value="{{ old('room_id') }}">
+            <input type="hidden" id="req-room-name-input" name="room_name" value="{{ old('room_name') }}">
+            <input type="hidden" id="req-room-floor-input" name="room_floor" value="{{ old('room_floor') }}">
+
+            @if ($errors->any())
+                <div class="form-errors" style="margin-bottom: 15px; text-align: left;">
+                    <strong style="color: var(--error-color);">Please fix the following:</strong>
+                    <ul style="color: var(--error-color); font-size: 0.85rem; margin-top: 5px; padding-left: 20px;">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
             <div class="form-group">
                 <label>Meeting Title</label>
-                <input type="text" name="title" required>
+                <input type="text" name="title" value="{{ old('title') }}" required>
             </div>
 
             <div class="form-row">
                 <div class="form-group">
                     <label>Start Time</label>
-                    <input type="datetime-local" id="start_time" name="start_time" required>
+                    <input type="datetime-local" id="start_time" name="start_time" value="{{ old('start_time') }}" required>
                 </div>
                 <div class="form-group">
                     <label>End Time</label>
-                    <input type="datetime-local" id="end_time" name="end_time" required>
+                    <input type="datetime-local" id="end_time" name="end_time" value="{{ old('end_time') }}" required>
                 </div>
             </div>
 
             <div class="form-group">
                 <label>Attendees</label>
-                <input type="number" name="attendees" min="1" value="1" required>
+                <input type="number" name="attendees" min="1" value="{{ old('attendees', 1) }}" required>
             </div>
 
             <div class="form-group">
                 <label>Department</label>
                 <select name="department" required>
-                    <option value="hr">HR</option>
-                    <option value="finance">Finance</option>
-                    <option value="it">IT</option>
-                    <option value="marketing">Marketing</option>
+                    <option value="hr" {{ old('department') == 'hr' ? 'selected' : '' }}>HR</option>
+                    <option value="finance" {{ old('department') == 'finance' ? 'selected' : '' }}>Finance</option>
+                    <option value="it" {{ old('department') == 'it' ? 'selected' : '' }}>IT</option>
+                    <option value="marketing" {{ old('department') == 'marketing' ? 'selected' : '' }}>Marketing</option>
                 </select>
             </div>
 
             <div class="form-group">
                 <label>Reason for Request</label>
-                <textarea name="reason" required style="width: 100%; background: var(--sec-bg-color); border: 1px solid var(--lined-color); border-radius: 8px; padding: 12px; color: var(--text-color);"></textarea>
+                <textarea name="reason" required style="width: 100%; background: var(--sec-bg-color); border: 1px solid var(--lined-color); border-radius: 8px; padding: 12px; color: var(--text-color);">{{ old('reason') }}</textarea>
             </div>
 
             <div class="booking-actions">
@@ -58,13 +71,14 @@
 </div>
 
 <script>
-    // Store current room_id globally for validation
-    let currentRoomId = null;
-
     function openRequestModal(el) {
-        currentRoomId = parseInt(el.dataset.id);
         document.getElementById('req-room-name').textContent = el.dataset.name;
         document.getElementById('req-room-floor').textContent = 'Floor ' + el.dataset.floor;
+        
+        document.getElementById('req-room-id').value = el.dataset.id; 
+        document.getElementById('req-room-name-input').value = el.dataset.name; 
+        document.getElementById('req-room-floor-input').value = el.dataset.floor; 
+        
         document.getElementById('request-modal').style.display = 'flex';
     }
 
@@ -72,34 +86,10 @@
         document.getElementById('request-modal').style.display = 'none';
     }
 
-    // Form validation before submit
-    document.getElementById('request-form').addEventListener('submit', function(e) {
-        const start_time = document.getElementById('start_time');
-        const end_time = document.getElementById('end_time');
-
-        // Prevent past booking
-        const now = new Date();
-        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-
-        if (new Date(start_time.value) <= now) {
-            e.preventDefault();
-            alert('You cannot book a room in the past.');
-            return false;
-        }
-
-        // Check for overlap with existing bookings
-        fetch('/api/check-booking', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ room_id: currentRoomId, start_time: start_time.value, end_time: end_time.value })
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.conflict) {
-                e.preventDefault();
-                alert('This room is already booked during that time.');
-                closeRequestModal();
-            }
+    // AUTO-OPEN MODAL IF THERE ARE ERRORS
+    @if ($errors->any())
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('request-modal').style.display = 'flex';
         });
-    };
+    @endif
 </script>
