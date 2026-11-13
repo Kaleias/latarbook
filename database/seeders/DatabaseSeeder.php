@@ -13,10 +13,10 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        // 1. Seed Rooms
+        // 1. Seed Rooms (We need these for the app to work)
         $this->call(RoomSeeder::class);
 
-        // 2. Create Admin Manually
+        // 2. Create Admin
         $admin = User::create([
             'name' => 'Admin User',
             'email' => 'admin@test.com',
@@ -24,7 +24,6 @@ class DatabaseSeeder extends Seeder
             'role' => 'admin',
             'department' => 'hr',
         ]);
-        
         $admin->profile()->create([
             'department' => 'hr',
             'phone_number' => '012-1112222',
@@ -34,7 +33,7 @@ class DatabaseSeeder extends Seeder
             'language' => 'en',
         ]);
 
-        // 3. Create Staff Manually
+        // 3. Create Staff
         $staff = User::create([
             'name' => 'Staff User',
             'email' => 'staff@test.com',
@@ -42,7 +41,6 @@ class DatabaseSeeder extends Seeder
             'role' => 'staff',
             'department' => 'hr',
         ]);
-        
         $staff->profile()->create([
             'department' => 'hr',
             'phone_number' => '012-3334444',
@@ -52,7 +50,5 @@ class DatabaseSeeder extends Seeder
             'language' => 'en',
         ]);
 
-        // 3. Seed Bookings
-        $this->call(BookingSeeder::class);
     }
 }
