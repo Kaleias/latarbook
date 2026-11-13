@@ -14,7 +14,7 @@
 
         <div class="view-panel view-panel-grid">
             @foreach ($rooms as $room)
-                <x-meetingcards :room="$room" />
+                <x-meetingcards :room="$room" :status="$statuses[$room->id] ?? 'available'" />
             @endforeach
         </div>
 

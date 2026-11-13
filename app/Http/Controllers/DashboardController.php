@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\BookingRequest;
 use App\Models\Room;
 
 class DashboardController extends Controller
@@ -47,34 +48,17 @@ class DashboardController extends Controller
             ];
         }
 
-        // Calculate dynamic statuses for the cards
-        $statuses = [];
-        foreach ($rooms as $room) {
-            $bookedHours = 0;
-
-            foreach ($bookings as $booking) {
-                if ($booking->room_id == $room->id) {
-                    $bookedHours += $booking->start_time->diffInMinutes($booking->end_time) / 60;
-                }
-            }
-
-            if ($bookedHours >= 7) {
-                $statuses[$room->id] = 'fully-booked';
-            } elseif ($bookedHours >= 4) {
-                $statuses[$room->id] = 'partial';
-            } else {
-                $statuses[$room->id] = 'available';
-            }
-        }
+        // Use the helper method to calculate statuses
+        $statuses = $this->calculateStatuses($rooms, $bookings);
 
         // Sidebar counts
         $availableCount = collect($statuses)->filter(fn ($s) => $s === 'available')->count();
         $partialCount = collect($statuses)->filter(fn ($s) => $s === 'partial')->count();
         $bookedCount = collect($statuses)->filter(fn ($s) => $s === 'fully-booked')->count();
 
-        $pendingRequests = collect(); // Default empty collection
+        $pendingRequests = collect();
         if (auth()->user()->role === 'admin') {
-            $pendingRequests = \App\Models\BookingRequest::where('status', 'pending')
+            $pendingRequests = BookingRequest::where('status', 'pending')
                 ->with(['user', 'room'])
                 ->get();
         }
@@ -93,7 +77,20 @@ class DashboardController extends Controller
     public function staffRooms()
     {
         $rooms = Room::all();
-        return view('staff.rooms', ['rooms' => $rooms]);
+        
+        // Fetch today's bookings for these rooms
+        $bookings = Booking::whereIn('room_id', $rooms->pluck('id'))
+            ->whereDate('start_time', today())
+            ->whereIn('status', ['active', 'completed'])
+            ->get();
+
+        // Use the helper method to calculate statuses
+        $statuses = $this->calculateStatuses($rooms, $bookings);
+
+        return view('staff.rooms', [
+            'rooms' => $rooms,
+            'statuses' => $statuses,
+        ]);
     }
 
     public function adminSchedules()
@@ -149,5 +146,33 @@ class DashboardController extends Controller
             'cancelled' => $cancelled,
             'totalHours' => round($totalHours),
         ]);
+    }
+
+    /**
+     * Helper method to calculate the status of each room.
+     */
+    private function calculateStatuses($rooms, $bookings)
+    {
+        $statuses = [];
+        
+        foreach ($rooms as $room) {
+            $bookedHours = 0;
+
+            foreach ($bookings as $booking) {
+                if ($booking->room_id == $room->id) {
+                    $bookedHours += $booking->start_time->diffInMinutes($booking->end_time) / 60;
+                }
+            }
+
+            if ($bookedHours >= 7) {
+                $statuses[$room->id] = 'fully-booked';
+            } elseif ($bookedHours >= 4) {
+                $statuses[$room->id] = 'partial';
+            } else {
+                $statuses[$room->id] = 'available';
+            }
+        }
+
+        return $statuses;
     }
 }

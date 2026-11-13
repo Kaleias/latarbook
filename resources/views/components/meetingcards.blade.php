@@ -16,8 +16,7 @@
         <div class="card-info">
             <h2>{{ $room->name }}</h2>
             <span class="badge badge--{{ $currentStatus }}">
-                {{-- FIXED: Removed the space replacement to fix the dark badge bug --}}
-                {{ ucfirst(str_replace('-', ' ', $currentStatus)) }}
+                {{ ucwords(str_replace('-', ' ', $currentStatus)) }}
             </span>
         </div>
         

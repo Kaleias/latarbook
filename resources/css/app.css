@@ -1,5 +1,5 @@
-@import 'tailwindcss';
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+@import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -34,6 +34,7 @@
 body {
     background: var(--bg-color);
 }
+
 :root {
     --bg-color: #0D1117;
     --sec-bg-color: #171B23;
@@ -43,17 +44,12 @@ body {
     --error-color: #f85149;
     --muted-color: #8b949e;
     --lined-color: #2E3545;
-
-    /* These 4 are required so the "Only change colors" rule works */
     --logo-yellow: #FFD700;
     --status-green: #22C55E;
     --profile-bg: #D8B4FE;
     --profile-icon: #4C1D95;
-
     --header-height: 83.2px;
 }
-
-
 
 /* --- Header Container --- */
 .header-navbar {
@@ -62,14 +58,13 @@ body {
     justify-content: space-between;
     background-color: var(--bg-color); 
     padding: 0.75rem 2rem;
-    font-family: 'Inter', sans-serif; /* Recommended font for this clean UI */
+    font-family: 'Inter', sans-serif;
     color: var(--text-color); 
     width: 100%;
     box-sizing: border-box;
     border-bottom: 1px solid var(--lined-color);
 }
 
-/* --- Logo Section --- */
 .header-navbar h1 {
     background: var(--bg-color);
     font-size: 1.5rem;
@@ -87,8 +82,6 @@ body {
     background: var(--bg-color);
 }
 
-/* --- Navigation Links (Centered) --- */
-/* Assuming these divs/links are wrapped in a parent container */
 .header-nav-links {
     display: flex;
     align-items: center;
@@ -114,7 +107,6 @@ body {
     color: var(--text-color); 
 }
 
-/* --- Right Side Container --- */
 .header-nav-actions {
     display: flex;
     align-items: center;
@@ -122,8 +114,6 @@ body {
     background: var(--bg-color);
 }
 
-/* --- "1 Available" Status Badge --- */
-/* TEMPORARY STATUS BADGE: Feel free to replace this with actual dynamic data later */
 .header-status-badge {
     display: flex;
     align-items: center;
@@ -133,19 +123,15 @@ body {
     border-radius: 6px;
     font-size: 0.85rem;
     color: var(--text-color); 
-    border:solid var(--lined-color);
-    
+    border: solid var(--lined-color);
 }
 
 .header-status-badge .dot {
     width: 8px;
     height: 8px;
-    background-color: var(--status-green); 
     border-radius: 50%;
-    box-shadow: 0 0 8px var(--status-green); 
 }
 
-/* --- Icons (Language, Notifications) --- */
 .header-nav-icons {
     display: flex;
     align-items: center;
@@ -165,7 +151,6 @@ body {
     opacity: 0.8;
 }
 
-/* --- Profile Avatar --- */
 .header-profile-avatar {
     width: 36px;
     height: 36px;
@@ -175,37 +160,36 @@ body {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: var(--profile-icon); 
+    color: var(--profile-icon);
+    border: none;
+    padding: 0;
 }
-    /* Outer card box */
+
+/* Outer card box */
 .card {
     background: var(--sec-bg-color);
     border: 1px solid var(--lined-color);
     border-radius: 8px;
-    overflow: hidden;         /* clips the image corners to the rounded border */
-    display: flex;            /* makes the inner body stack vertically */
+    overflow: hidden;
+    display: flex;
     flex-direction: column;
     max-width: 400px;
     text-decoration: none;
     color: inherit;
 }
 
-/* Inner padding area */
 .card-body {
     display: flex;
     flex-direction: column;
-    /* no padding here — we want the image flush to the edges */
 }
 
-/* Image */
 .card img {
     width: 100%;
-    height: 180px;   /* was 200px */
+    height: 180px;
     object-fit: cover;
     display: block;
 }
 
-/* Title */
 .card-body h2 {
     font-size: 1rem;
     font-weight: 700;
@@ -228,24 +212,14 @@ body {
     padding: 0 1rem;
     border: 1px solid;
     font-size: 0.85rem;
+    font-weight: 600;
 }
 
-.card-info .badge--available {
-    color: #4ade80;
-    border-color: #4ade80;
-}
+/* Bulletproof Badge Colors (in case hyphens are stripped) */
+.card-info .badge--available { color: #4ade80; border-color: #4ade80; }
+.card-info .badge--partial { color: #facc15; border-color: #facc15; }
+.card-info .badge--fully-booked { color: #f87171; border-color: #f87171; }
 
-.card-info .badge--partial {
-    color: #facc15;
-    border-color: #facc15;
-}
-
-.card-info .badge--fully-booked {
-    color: #f87171;
-    border-color: #f87171;
-}
-
-/* The meta row (icons + text) */
 .meta-row {
     display: flex;
     flex-wrap: wrap;
@@ -253,7 +227,6 @@ body {
     padding: 12px 16px 8px 16px;
 }
 
-/* Each meta item — icon + text side by side */
 .meta-item {
     display: inline-flex;
     align-items: center;
@@ -263,13 +236,12 @@ body {
 }
 
 .meta-item p {
-    margin: 0;                /* kill default <p> margin */
+    margin: 0;
     font-size: inherit;
 }
 
-/* SVG icons inside meta items */
 .meta-item svg {
-    flex-shrink: 0;           /* icon never squishes */
+    flex-shrink: 0;
 }
 
 .amenities-row {
@@ -308,7 +280,6 @@ body {
 }
 
 .sidebar-content{
-    /* margin-right: 16rem; */
     color: var(--text-color);
     background: var(--sec-bg-color);
 }
@@ -321,12 +292,6 @@ body {
     max-width: 850px;
     margin: 0 auto;
     padding: 24px;
-}
-
-.booking-page {
-    max-width: 480px;
-    margin: 0 auto;
-
 }
 
 .booking-header {
@@ -405,7 +370,6 @@ body {
     border-color: var(--main-color);
 }
 
-/* Range slider */
 .form-group input[type="range"] {
     -webkit-appearance: none;
     appearance: none;
@@ -426,15 +390,6 @@ body {
     background: #ffffff;
     cursor: pointer;
     box-shadow: 0 0 4px rgba(0, 0, 0, 0.4);
-}
-
-.form-group input[type="range"]::-moz-range-thumb {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: #ffffff;
-    cursor: pointer;
-    border: none;
 }
 
 .range-row {
@@ -551,17 +506,9 @@ body {
     border-color: var(--main-color);
 }
 
-.view-panel-timeline {
-    display: none;
-}
-
-.view-timeline .view-panel-grid {
-    display: none;
-}
-
-.view-timeline .view-panel-timeline {
-    display: block;
-}
+.view-panel-timeline { display: none; }
+.view-timeline .view-panel-grid { display: none; }
+.view-timeline .view-panel-timeline { display: block; }
 
 /* Schedule table */
 .schedule {
@@ -575,18 +522,12 @@ body {
 .schedule-header,
 .schedule-row {
     display: grid;
-    /* Change minmax(80px, 1fr) to minmax(60px, 1fr) to fit more hours */
     grid-template-columns: 100px repeat(16, minmax(60px, 1fr));
     gap: 4px;
 }
 
-.schedule-header {
-    margin-bottom: 8px;
-}
-
-.schedule-row {
-    margin-bottom: 4px;
-}
+.schedule-header { margin-bottom: 8px; }
+.schedule-row { margin-bottom: 4px; }
 
 .room-label {
     display: flex;
@@ -623,6 +564,7 @@ body {
     display: flex;
     align-items: center;
 }
+
 /* --- Sidebar Filter Form --- */
 .sidebar .filter-form {
     padding: 16px;
@@ -646,11 +588,10 @@ body {
     margin: 0 0 4px 0;
 }
 
-/* Checkbox rows */
 .sidebar-section label {
     display: flex;
     align-items: center;
-    justify-content: space-between;   /* pushes content to opposite ends */
+    justify-content: space-between;
     gap: 8px;
     font-size: 0.85rem;
     color: var(--muted-color);
@@ -663,7 +604,6 @@ body {
     color: var(--text-color);
 }
 
-/* Custom checkbox */
 .sidebar-section input[type="checkbox"] {
     appearance: none;
     -webkit-appearance: none;
@@ -695,7 +635,6 @@ body {
     transform: rotate(45deg);
 }
 
-/* Capacity slider */
 .sidebar-section input[type="range"] {
     -webkit-appearance: none;
     appearance: none;
@@ -718,16 +657,6 @@ body {
     box-shadow: 0 0 4px rgba(0, 0, 0, 0.4);
 }
 
-.sidebar-section input[type="range"]::-moz-range-thumb {
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: #fff;
-    cursor: pointer;
-    border: none;
-}
-
-/* Apply button */
 .sidebar form button[type="submit"] {
     padding: 10px 14px;
     background: var(--main-color);
@@ -780,20 +709,9 @@ body {
     flex-shrink: 0;
 }
 
-.status-dot--available {
-    background: #4ade80;
-    box-shadow: 0 0 6px #4ade80;
-}
-
-.status-dot--partial {
-    background: #facc15;
-    box-shadow: 0 0 6px #facc15;
-}
-
-.status-dot--fully-booked {
-    background: #f87171;
-    box-shadow: 0 0 6px #f87171;
-}
+.status-dot--available { background: #4ade80; box-shadow: 0 0 6px #4ade80; }
+.status-dot--partial { background: #facc15; box-shadow: 0 0 6px #facc15; }
+.status-dot--fully-booked { background: #f87171; box-shadow: 0 0 6px #f87171; }
 
 .status-count {
     font-weight: 600;
@@ -885,6 +803,8 @@ body {
 }
 
 .filter-btn {
+    display: inline-flex;
+    align-items: center;
     padding: 8px 16px;
     background: transparent;
     border: 1px solid var(--lined-color);
@@ -895,6 +815,7 @@ body {
     text-transform: uppercase;
     cursor: pointer;
     font-family: inherit;
+    text-decoration: none;
 }
 
 .filter-btn.active {
@@ -1028,16 +949,17 @@ body {
     flex-shrink: 0;
 }
 
-
 .no-bookings {
     text-align: center;
     padding: 40px;
     color: var(--muted-color);
     font-size: 0.9rem;
 }
+
 .booking-status-badge.badge--upcoming { color: #4ade80; border-color: #4ade80; }
 .booking-status-badge.badge--completed { color: #8b949e; border-color: #8b949e; }
 .booking-status-badge.badge--ongoing  { color: #facc15; border-color: #facc15; }
+.booking-status-badge.badge--cancelled { color: #f87171; border-color: #f87171; }
 
 .form-group select {
     background: var(--sec-bg-color);
@@ -1055,21 +977,7 @@ body {
 .form-group select:focus {
     border-color: var(--main-color);
 }
-.filter-btn {
-    display: inline-flex;
-    align-items: center;
-    padding: 8px 16px;
-    background: transparent;
-    border: 1px solid var(--lined-color);
-    border-radius: 6px;
-    color: var(--muted-color);
-    font-size: 0.8rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    cursor: pointer;
-    font-family: inherit;
-    text-decoration: none;
-}
+
 .booking-date-header {
     font-size: 0.85rem;
     font-weight: 600;
@@ -1078,10 +986,7 @@ body {
     border-bottom: 1px solid var(--lined-color);
     margin-bottom: 8px;
 }
-.booking-status-badge.badge--cancelled {
-    color: #f87171;
-    border-color: #f87171;
-}
+
 /* Schedule pages (shared) */
 .schedule-page {
     padding: 24px 32px;
@@ -1137,7 +1042,6 @@ body {
     margin: 0 0 12px 0;
 }
 
-/* Week grid */
 .week-schedule {
     width: 100%;
 }
@@ -1149,13 +1053,8 @@ body {
     gap: 4px;
 }
 
-.week-header-row {
-    margin-bottom: 6px;
-}
-
-.week-row {
-    margin-bottom: 4px;
-}
+.week-header-row { margin-bottom: 6px; }
+.week-row { margin-bottom: 4px; }
 
 .week-time-col {
     font-size: 0.7rem;
@@ -1203,9 +1102,20 @@ body {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
 }
 
-/* Legend */
+.week-booking:hover {
+    opacity: 0.85;
+}
+
+.week-booking.dept-hr         { background: #f472b6; }
+.week-booking.dept-finance    { background: #38bdf8; }
+.week-booking.dept-it         { background: #a78bfa; }
+.week-booking.dept-marketing  { background: #fb923c; }
+.week-booking.dept-unknown    { background: #64748b; } 
+
 .schedule-legend {
     width: 180px;
     background: var(--sec-bg-color);
@@ -1244,6 +1154,11 @@ body {
     border-radius: 50%;
     flex-shrink: 0;
 }
+
+.legend-dot--hr        { background: #f472b6; }
+.legend-dot--finance   { background: #38bdf8; }
+.legend-dot--it        { background: #a78bfa; }
+.legend-dot--marketing { background: #fb923c; }
 
 /* Staff greeting banner */
 .greeting-banner {
@@ -1359,26 +1274,6 @@ body {
 .modal-grid span {
     color: var(--text-color);
 }
-
-.week-booking {
-    cursor: pointer;
-    transition: opacity 0.15s ease;
-}
-
-.week-booking:hover {
-    opacity: 0.85;
-}
-
-.week-booking.dept-hr         { background: #f472b6; }
-.week-booking.dept-finance    { background: #38bdf8; }
-.week-booking.dept-it         { background: #a78bfa; }
-.week-booking.dept-marketing  { background: #fb923c; }
-.week-booking.dept-unknown    { background: #64748b; } 
-
-.legend-dot--hr        { background: #f472b6; }
-.legend-dot--finance   { background: #38bdf8; }
-.legend-dot--it        { background: #a78bfa; }
-.legend-dot--marketing { background: #fb923c; }
 
 /* Reports page */
 .reports-page {
@@ -1582,37 +1477,21 @@ body {
     gap: 12px;
     margin-top: 20px;
 }
+
 .booking-modal-card {
-    max-width: 680px ;
-    max-height: 80vh ;
-    overflow-y: auto ;
-    padding: 20px 24px ;
+    max-width: 680px;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: 20px 24px;
 }
 
-/* Tighter spacing inside the modal */
-.booking-modal-card .booking-form {
-    gap: 12px;
-}
-
-.booking-modal-card .form-group {
-    gap: 4px;
-}
-
+.booking-modal-card .booking-form { gap: 12px; }
+.booking-modal-card .form-group { gap: 4px; }
 .booking-modal-card .form-group input[type="text"],
 .booking-modal-card .form-group input[type="datetime-local"],
-.booking-modal-card .form-group select {
-    padding: 10px 12px;
-}
-
-
-.booking-modal-card .booking-actions {
-    margin-top: 8px;
-}
-.booking-modal-card .booking-header {
-    text-align: center;
-    margin-bottom: 20px;
-}
-
+.booking-modal-card .form-group select { padding: 10px 12px; }
+.booking-modal-card .booking-actions { margin-top: 8px; }
+.booking-modal-card .booking-header { text-align: center; margin-bottom: 20px; }
 .booking-modal-card .booking-header h1 {
     font-size: 1.25rem;
     font-weight: 700;
@@ -1620,7 +1499,6 @@ body {
     color: var(--text-color);
     margin: 0;
 }
-
 .booking-modal-card .booking-meta {
     display: flex;
     justify-content: center;
@@ -1635,32 +1513,8 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     cursor: pointer;
 }
 
-.header-profile-avatar {
-    /* keep everything currently there, then add: */
-    border: none;
-    padding: 0;
-    cursor: pointer;
-}
-
-.header-profile-avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background-color: var(--profile-bg); 
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    color: var(--profile-icon);
-    border: none;
-    padding: 0;
-}
-
 /* --- Account Page --- */
-.account-nav {
-    display: flex;
-    flex-direction: column;
-}
+.account-nav { display: flex; flex-direction: column; }
 
 .account-nav-link {
     display: flex;
@@ -1684,7 +1538,6 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     border-left: 4px solid var(--accent-color);
 }
 
-/* Banner */
 .profile-banner {
     display: flex;
     align-items: center;
@@ -1738,7 +1591,6 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     margin: 0 0 2px 0;
 }
 
-/* Cards & Tables */
 .account-card {
     background: var(--sec-bg-color);
     border: 1px solid var(--lined-color);
@@ -1763,16 +1615,9 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     font-size: 0.85rem;
 }
 
-.info-label {
-    width: 200px;
-    color: var(--muted-color);
-}
+.info-label { width: 200px; color: var(--muted-color); }
+.info-value { color: var(--text-color); }
 
-.info-value {
-    color: var(--text-color);
-}
-
-/* Account Table */
 .account-table {
     width: 100%;
     border-collapse: collapse;
@@ -1806,7 +1651,6 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     font-weight: 700;
 }
 
-/* Toggles */
 .toggle-row {
     display: flex;
     justify-content: space-between;
@@ -1817,6 +1661,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     color: var(--text-color);
     max-width: 400px;
 }
+
 /* --- Custom Checkboxes & Radios for Toggles --- */
 .toggle-row input[type="checkbox"],
 .toggle-row input[type="radio"] {
@@ -1825,33 +1670,25 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     width: 20px;
     height: 20px;
     background: var(--bg-color);
-    border: 1px solid var(--lined-color); /* Dark side border when unselected */
-    border-radius: 4px; /* Slightly rounded square */
+    border: 1px solid var(--lined-color);
+    border-radius: 4px;
     cursor: pointer;
     position: relative;
     flex-shrink: 0;
     transition: all 0.2s ease;
 }
 
-/* Radio buttons are circles, not squares */
-.toggle-row input[type="radio"] {
-    border-radius: 50%;
-}
+.toggle-row input[type="radio"] { border-radius: 50%; }
 
-/* Hover state */
 .toggle-row input[type="checkbox"]:hover,
-.toggle-row input[type="radio"]:hover {
-    border-color: var(--accent-color);
-}
+.toggle-row input[type="radio"]:hover { border-color: var(--accent-color); }
 
-/* Checked State - Background and Border */
 .toggle-row input[type="checkbox"]:checked,
 .toggle-row input[type="radio"]:checked {
     background: var(--main-color);
     border-color: var(--main-color);
 }
 
-/* The SVG Checkmark */
 .toggle-row input[type="checkbox"]:checked::after {
     content: '';
     position: absolute;
@@ -1864,7 +1701,6 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     transform: rotate(45deg);
 }
 
-/* The Dot inside Radio buttons */
 .toggle-row input[type="radio"]:checked::after {
     content: '';
     position: absolute;

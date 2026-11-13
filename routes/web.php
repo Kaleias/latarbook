@@ -33,6 +33,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function() {
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::post('/reports', [ReportController::class, 'store'])->name('reports.store');
     Route::delete('/reports/{id}', [ReportController::class, 'destroy'])->name('reports.destroy');
+    Route::post('/requests/{id}/action', [BookingController::class, 'processRequest'])->name('admin.requests.action');
 
     Route::get('/requests', [BookingController::class, 'requestsIndex'])->name('admin.requests.index');
     
