@@ -43,7 +43,11 @@ class ApiChatController extends Controller
         // 3. First API Call
         $messages = array_merge([['role' => 'system', 'content' => $systemPrompt]], $history);
         $response = $this->callApi($apiKey, $messages, $tools);
-        
+
+        if ($response->failed()) {
+            return response()->json(['reply' => 'API Error 1: ' . $response->body()]);
+        }
+
         $responseData = $response->json();
         $message = $responseData['choices'][0]['message'];
 
@@ -85,7 +89,7 @@ class ApiChatController extends Controller
     {
         return Http::withToken($apiKey)
             ->post('https://api.featherless.ai/v1/chat/completions', [
-                'model' => 'meta-llama/Llama-3.1-8B-Instruct',
+                'model' => 'Qwen/Qwen3.5-4B',
                 'messages' => $messages,
                 'tools' => $tools,
                 'tool_choice' => 'auto'
