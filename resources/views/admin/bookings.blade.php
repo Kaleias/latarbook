@@ -20,7 +20,7 @@
         <div class="stat-card">
             <span class="stat-label">Upcoming</span>
             <span class="stat-value">{{ $upcoming }}</span>
-            <span class="stat-sub">This Week</span>
+            <span class="stat-sub">All Time</span>
         </div>
         <div class="stat-card">
             <span class="stat-label">Completed</span>
@@ -70,7 +70,7 @@
                             if ($booking->status === 'cancelled') {
                                 $status = 'Cancelled';
                                 $badgeClass = 'badge--cancelled';
-                            } elseif ($booking->status === 'completed') {
+                            } elseif ($booking->end_time < now()) {
                                 $status = 'Completed';
                                 $badgeClass = 'badge--completed';
                             } elseif ($booking->start_time < now() && $booking->end_time > now()) {

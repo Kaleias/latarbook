@@ -13,6 +13,7 @@ class DashboardController extends Controller
     {
         $query = Room::query();
 
+        // 1. APPLY FILTERS FIRST
         if ($floors = request('floor')) {
             $query->whereIn('floor', $floors);
         }
@@ -27,8 +28,33 @@ class DashboardController extends Controller
             }
         }
 
+        if ($status = request('booking_status')) {
+            if ($status === 'booked') {
+                $query->whereHas('bookings', function($q) {
+                    $q->whereDate('start_time', today())->where('status', 'active');
+                });
+            } elseif ($status === 'available') {
+                $query->whereDoesntHave('bookings', function($q) {
+                    $q->whereDate('start_time', today())->where('status', 'active');
+                });
+            }
+        }
+
+        // 2. APPLY SORTING SECOND
+        if ($sort = request('sort')) {
+            if ($sort === 'name') {
+                $query->orderBy('name', 'asc');
+            } elseif ($sort === 'capacity_high') {
+                $query->orderBy('capacity', 'desc');
+            } elseif ($sort === 'capacity_low') {
+                $query->orderBy('capacity', 'asc');
+            }
+        }
+
+        // 3. FETCH ROOMS THIRD (Now it gets the filtered/sorted rooms)
         $rooms = $query->get();
 
+        // 4. GET BOOKINGS FOR THOSE ROOMS
         $bookings = Booking::whereIn('room_id', $rooms->pluck('id'))
             ->whereDate('start_time', today())
             ->whereIn('status', ['active', 'completed'])
@@ -66,30 +92,6 @@ class DashboardController extends Controller
 
         $floors = Room::distinct()->pluck('floor')->sort();
 
-        if ($status = request('booking_status')) {
-            if ($status === 'booked') {
-                $query->whereHas('bookings', function($q) {
-                    $q->whereDate('start_time', today())->where('status', 'active');
-                });
-            } elseif ($status === 'available') {
-                $query->whereDoesntHave('bookings', function($q) {
-                    $q->whereDate('start_time', today())->where('status', 'active');
-                });
-            }
-        }
-
-        // Sort Filter
-        if ($sort = request('sort')) {
-            if ($sort === 'name') {
-                $query->orderBy('name', 'asc');
-            } elseif ($sort === 'capacity_high') {
-                $query->orderBy('capacity', 'desc');
-            } elseif ($sort === 'capacity_low') {
-                $query->orderBy('capacity', 'asc');
-            }
-        }
-
-
         return view('admin.dashboard', [
             'rooms' => $rooms,
             'schedule' => $schedule,
@@ -106,13 +108,11 @@ class DashboardController extends Controller
     {
         $rooms = Room::all();
         
-        // Fetch today's bookings for these rooms
         $bookings = Booking::whereIn('room_id', $rooms->pluck('id'))
             ->whereDate('start_time', today())
             ->whereIn('status', ['active', 'completed'])
             ->get();
 
-        // Use the helper method to calculate statuses
         $statuses = $this->calculateStatuses($rooms, $bookings);
 
         return view('staff.rooms', [
@@ -131,10 +131,11 @@ class DashboardController extends Controller
         return $this->renderSchedules('staff.schedules', true);
     }
 
-    private function renderSchedules($view, $scopeToDepartment)
+        private function renderSchedules($view, $scopeToDepartment)
     {
         $weekStart = request('week') ? Carbon::parse(request('week'))->startOfWeek() : now()->startOfWeek();
         $weekEnd = $weekStart->copy()->endOfWeek();
+        $now = now();
 
         $query = Booking::with('room')
             ->whereBetween('start_time', [$weekStart, $weekEnd])
@@ -146,22 +147,26 @@ class DashboardController extends Controller
 
         $bookings = $query->get();
 
-        // Stats
-        $upcoming = $bookings->filter(fn ($b) => $b->end_time >= now())->count();
-        $completed = $bookings->filter(fn ($b) => $b->end_time < now())->count();
-        $totalHours = $bookings->sum(fn ($b) => $b->start_time->diffInMinutes($b->end_time) / 60);
-
-        // Scope cancelled count to the user's department if they are staff
-        $cancelledQuery = Booking::where('status', 'cancelled');
+        // Stats (THIS WEEK ONLY)
+        // Upcoming = Has not started yet
+        $upcoming = $bookings->filter(fn ($b) => $b->start_time > $now)->count();
+        
+        // Completed = Has ended
+        $completed = $bookings->filter(fn ($b) => $b->end_time < $now)->count();
+        
+        // Cancelled (scoped to this week)
+        $cancelledQuery = Booking::where('status', 'cancelled')
+            ->whereBetween('start_time', [$weekStart, $weekEnd]);
         if ($scopeToDepartment) {
             $cancelledQuery->where('department', auth()->user()->department);
         }
         $cancelled = $cancelledQuery->count();
 
-        // Grid — [dayIndex][hour] = booking
+        $totalHours = $bookings->sum(fn ($b) => $b->start_time->diffInMinutes($b->end_time) / 60);
+
         $grid = [];
         foreach ($bookings as $booking) {
-            $dayIndex = $booking->start_time->dayOfWeekIso - 1;  // 0 = Mon ... 6 = Sun
+            $dayIndex = $booking->start_time->dayOfWeekIso - 1; 
             $hour = (int) $booking->start_time->format('H');
             $grid[$dayIndex][$hour] = $booking;
         }
@@ -176,9 +181,6 @@ class DashboardController extends Controller
         ]);
     }
 
-    /**
-     * Helper method to calculate the status of each room.
-     */
     private function calculateStatuses($rooms, $bookings)
     {
         $statuses = [];

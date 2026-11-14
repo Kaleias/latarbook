@@ -39,9 +39,10 @@
                 @endif
 
                 @if (auth()->user()->role === 'staff')
-                <a href="{{ route('staff.schedules') }}">My Schedule</a>
+                    <a href="{{ route('staff.rooms') }}">Rooms</a>
+                    <a href="{{ route('staff.schedules') }}">My Schedule</a>
                     <a href="{{ route('staff.reports.index') }}">Report</a>
-                    <a href="{{ route('staff.rooms') }}">Requests</a>
+                    <a href="{{ route('staff.requests.index') }}">My Requests</a> 
                 @endif
             </nav>
 

@@ -16,47 +16,43 @@ class BookingController extends Controller
         $filter = request('filter', 'upcoming');
         $user = auth()->user();
 
-        // Base query — role-scoped
         $baseQuery = Booking::query();
         if ($user->role !== 'admin') {
             $baseQuery->where('department', $user->department);
         }
 
-        // Stats — global for this user, ignores the current filter tab
+        // Stats (ALL TIME)
         $statsBookings = (clone $baseQuery)->get();
-
+        
+        // Upcoming = Has not started yet (Strictly future)
         $upcoming = $statsBookings->where('status', 'active')
-            ->filter(fn ($b) => $b->end_time >= $now)->count();
-
+            ->filter(fn ($b) => $b->start_time > $now)->count();
+            
+        // Completed = Has ended (Strictly past)
         $completed = $statsBookings->where('status', 'active')
             ->filter(fn ($b) => $b->end_time < $now)->count();
-
+            
         $cancelled = $statsBookings->where('status', 'cancelled')->count();
-
-        $totalHours = $statsBookings->where('status', 'active')
+        
+        $totalHours = $statsBookings->whereIn('status', ['active', 'completed'])
             ->sum(fn ($b) => $b->start_time->diffInMinutes($b->end_time) / 60);
 
-        // List query — respects the filter tab
+        // List query
         $listQuery = (clone $baseQuery)->with('room');
 
         if ($filter === 'past') {
-            // Include both active and completed so they don't vanish from the UI
             $listQuery->whereIn('status', ['active', 'completed'])->where('end_time', '<', $now);
         } 
         elseif ($filter === 'cancelled') {
             $listQuery->where('status', 'cancelled');
         } 
         else {
-            // upcoming (default)
+            // Upcoming tab shows both Ongoing and Upcoming meetings
             $listQuery->where('status', 'active')->where('end_time', '>=', $now);
         }
 
-        // Sort dynamically: Past gets 'desc', Upcoming/Cancelled get 'asc'
         $direction = ($filter === 'past') ? 'desc' : 'asc';
-        
         $bookings = $listQuery->orderBy('start_time', $direction)->get();
-
-        // Group by date (for the frontend date headers)
         $grouped = $bookings->groupBy(fn ($b) => $b->start_time->format('Y-m-d'));
 
         return view('admin.bookings', [
@@ -207,5 +203,14 @@ class BookingController extends Controller
             'conflict' => $conflict,
             'message' => $conflict ? 'Room is already booked during that time.' : 'No conflict detected.',
         ]);
+    }
+    public function myRequests()
+    {
+        $requests = BookingRequest::where('user_id', auth()->id())
+            ->with('room')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return view('staff.my-requests', compact('requests'));
     }
 }

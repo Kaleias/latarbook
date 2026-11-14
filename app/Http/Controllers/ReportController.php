@@ -13,6 +13,7 @@ class ReportController extends Controller
     public function index()
     {
         $filter = request('filter', 'upcoming');
+        $sort = request('sort', 'newest');
         $now = now();
 
         $query = Booking::with(['room', 'reports.uploader'])
@@ -20,10 +21,14 @@ class ReportController extends Controller
 
         // Filter by tab (Upcoming vs Past)
         if ($filter === 'past') {
-            $query->where('end_time', '<', $now)->orderBy('start_time', 'desc');
+            $query->where('end_time', '<', $now);
         } else {
-            $query->where('end_time', '>=', $now)->orderBy('start_time', 'asc');
+            $query->where('end_time', '>=', $now);
         }
+
+        // Apply Sorting
+        $direction = ($sort === 'oldest') ? 'asc' : 'desc';
+        $query->orderBy('start_time', $direction);
 
         // Staff only sees their department
         if (auth()->user()->role !== 'admin') {

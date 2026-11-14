@@ -32,17 +32,22 @@
                     </div>
                     
                     @if($req->status === 'pending')
-                        <div style="display: flex; gap: 10px;">
-                            <form method="POST" action="{{ route('admin.requests.action', $req->id) }}">
+                        <div style="display: grid; grid-template-columns: 100px 100px; gap: 10px; flex-shrink: 0;">
+                            
+                            <form method="POST" action="{{ route('admin.requests.action', $req->id) }}" style="width: 100%; margin: 0;">
                                 @csrf
                                 <input type="hidden" name="action" value="approve">
-                                <button type="submit" class="btn btn-confirm" style="padding: 8px 16px;">Approve</button>
+                                <button type="submit" class="btn btn-confirm" style="width: 100%; height: 38px; padding: 0; display: flex; justify-content: center; align-items: center; box-sizing: border-box; font-size: 0.8rem;">Approve</button>
                             </form>
-                            <form method="POST" action="{{ route('admin.requests.action', $req->id) }}">
+                            
+                            <!-- CHANGED: Calls openRejectModal instead of prompt -->
+                            <form id="reject-form-{{ $req->id }}" method="POST" action="{{ route('admin.requests.action', $req->id) }}" onsubmit="return openRejectModal(event, {{ $req->id }});" style="width: 100%; margin: 0;">
                                 @csrf
                                 <input type="hidden" name="action" value="reject">
-                                <button type="submit" class="btn btn-cancel-booking" style="padding: 8px 16px;">Reject</button>
+                                <input type="hidden" name="admin_note" id="admin_note_{{ $req->id }}" value="">
+                                <button type="submit" class="btn btn-cancel-booking" style="width: 100%; height: 38px; padding: 0; display: flex; justify-content: center; align-items: center; box-sizing: border-box; font-size: 0.8rem; border: 1px solid var(--error-color);">Reject</button>
                             </form>
+                            
                         </div>
                     @endif
                 </div>
@@ -52,3 +57,66 @@
         @endforelse
     </div>
 </main>
+
+<!-- Reject Modal -->
+<div id="reject-modal" class="modal-overlay" style="display:none; z-index: 2000;">
+    <div class="modal-card" style="max-width: 400px;">
+        <span class="modal-close" onclick="closeRejectModal()">&times;</span>
+        <h2 style="text-align: center; margin-bottom: 20px;">Reject Request</h2>
+        
+        <div class="form-group">
+            <label>Reason for Rejection</label>
+            <textarea id="reject-reason-input" rows="4" style="width: 100%; background: var(--bg-color); border: 1px solid var(--lined-color); border-radius: 8px; padding: 12px; color: var(--text-color);" placeholder="Please explain why this request is being rejected..."></textarea>
+        </div>
+
+        <div class="booking-actions" style="margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <button type="button" class="btn btn-cancel" onclick="closeRejectModal()">Cancel</button>
+            <button type="button" class="btn btn-cancel-booking" onclick="submitReject()" style="background: var(--error-color); border-color: var(--error-color);">Confirm Reject</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Custom Reject Modal Logic
+    let currentRejectFormId = null;
+
+    function openRejectModal(event, reqId) {
+        event.preventDefault(); // Stop the form from submitting immediately
+        currentRejectFormId = reqId;
+        document.getElementById('reject-reason-input').value = ''; // Clear previous input
+        document.getElementById('reject-modal').style.display = 'flex';
+        return false;
+    }
+
+    function closeRejectModal() {
+        document.getElementById('reject-modal').style.display = 'none';
+        currentRejectFormId = null;
+    }
+
+    function submitReject() {
+        const reason = document.getElementById('reject-reason-input').value.trim();
+        
+        if (reason === "") {
+            alert("Please provide a reason for the rejection.");
+            return;
+        }
+
+        // Set the hidden input value in the specific form
+        const hiddenInput = document.getElementById('admin_note_' + currentRejectFormId);
+        if (hiddenInput) {
+            hiddenInput.value = reason;
+        }
+
+        // Submit the form normally (without the onsubmit event re-triggering)
+        const form = document.getElementById('reject-form-' + currentRejectFormId);
+        if (form) {
+            form.onsubmit = null; // Remove the intercept so it actually submits
+            form.submit();
+        }
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('reject-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeRejectModal();
+    });
+</script>

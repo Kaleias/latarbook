@@ -17,17 +17,17 @@
             <div class="stat-card">
                 <span class="stat-label">Completed</span>
                 <span class="stat-value">{{ $completed }}</span>
-                <span class="stat-sub">All Time</span>
+                <span class="stat-sub">This Week</span>
             </div>
             <div class="stat-card">
                 <span class="stat-label">Cancelled</span>
                 <span class="stat-value">{{ $cancelled }}</span>
-                <span class="stat-sub">All Time</span>
+                <span class="stat-sub">This Week</span>
             </div>
             <div class="stat-card">
                 <span class="stat-label">Hours Booked</span>
                 <span class="stat-value">{{ $totalHours }}h</span>
-                <span class="stat-sub">Total Reserved</span>
+                <span class="stat-sub">This Week</span>
             </div>
         </div>
 

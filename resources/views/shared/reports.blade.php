@@ -7,23 +7,65 @@
         <p>{{ $bookings->count() }} Report{{ $bookings->count() === 1 ? '' : 's' }}</p>
     </div>
     
-    <div class="reports-search">
-        <input type="text" id="report-search" placeholder="Search report...">
+    <!-- Search & Sort Area -->
+    <div class="reports-search" style="display: flex; gap: 10px; align-items: center; justify-content: center; margin-bottom: 20px;">
+        <input type="search" id="report-search" placeholder="Search by meeting, date, or file name..." autocomplete="off" style="width: 100%; max-width: 500px; padding: 10px 16px; background: var(--bg-color); border: 1px solid var(--lined-color); border-radius: 8px; color: var(--text-color); font-size: 0.85rem;">
+        
+        <!-- Custom Dropdown -->
+        <div id="sort-dropdown" style="position: relative;">
+            <button type="button" onclick="toggleDropdown()" style="
+                background: var(--bg-color); 
+                color: var(--text-color); 
+                border: 1px solid var(--lined-color); 
+                padding: 10px 16px; 
+                border-radius: 8px; 
+                font-size: 0.85rem; 
+                cursor: pointer; 
+                display: flex; 
+                align-items: center; 
+                gap: 20px; 
+                height: 100%;
+                font-family: inherit;
+            ">
+                <span>{{ request('sort') === 'oldest' ? 'Oldest First' : 'Newest First' }}</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            
+            <div id="dropdown-menu" style="
+                display: none; 
+                position: absolute; 
+                top: 110%; 
+                right: 0; 
+                background: var(--sec-bg-color); 
+                border: 1px solid var(--lined-color); 
+                border-radius: 8px; 
+                overflow: hidden; 
+                z-index: 100;
+                min-width: 100%;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            ">
+                <a href="{{ route('reports.index', array_merge(request()->query(), ['sort' => 'newest'])) }}" style="display: block; padding: 10px 16px; color: var(--text-color); text-decoration: none; font-size: 0.85rem;">Newest First</a>
+                <a href="{{ route('reports.index', array_merge(request()->query(), ['sort' => 'oldest'])) }}" style="display: block; padding: 10px 16px; color: var(--text-color); text-decoration: none; font-size: 0.85rem; border-top: 1px solid var(--lined-color);">Oldest First</a>
+            </div>
+        </div>
     </div>
 
-    {{-- NEW: Filter Tabs --}}
+    <!-- Filter Tabs -->
     <div class="bookings-filters" style="justify-content: center; margin-bottom: 20px;">
-        <a href="{{ route('reports.index', ['filter' => 'upcoming']) }}"
+        <a href="{{ route('reports.index', array_merge(request()->query(), ['filter' => 'upcoming'])) }}"
            class="filter-btn {{ request('filter', 'upcoming') === 'upcoming' ? 'active' : '' }}">Upcoming</a>
 
-        <a href="{{ route('reports.index', ['filter' => 'past']) }}"
+        <a href="{{ route('reports.index', array_merge(request()->query(), ['filter' => 'past'])) }}"
            class="filter-btn {{ request('filter') === 'past' ? 'active' : '' }}">Past</a>
     </div>
 
-
     <div class="reports-list">
         @forelse ($bookings as $booking)
-            <div class="report-row" data-searchable="{{ $booking->title }} {{ $booking->start_time->format('D, d F Y') }} {{ $booking->user->name ?? '' }} {{ $booking->department ?? '' }}">
+            @php
+                $fileNames = $booking->reports->pluck('original_name')->implode(' ');
+                $searchableText = $booking->title . ' ' . $booking->start_time->format('D, d F Y') . ' ' . ($booking->user->name ?? '') . ' ' . ($booking->department ?? '') . ' ' . $fileNames;
+            @endphp
+            <div class="report-row" data-searchable="{{ strtolower($searchableText) }}">
                 <div class="report-row-header">
                     <div>
                         <h3>{{ strtoupper($booking->title) }}</h3>
@@ -31,8 +73,7 @@
                     </div>
 
                     @if (auth()->user()->role === 'admin')
-                        <button class="btn-add-report"
-                                onclick="openUploadModal({{ $booking->id }})">
+                        <button class="btn-add-report" onclick="openUploadModal({{ $booking->id }})">
                             + Add File
                         </button>
                     @endif
@@ -42,15 +83,12 @@
                     @forelse ($booking->reports as $report)
                         <div class="report-file">
                             
-                            {{-- LEFT SIDE: File Name & Lock Icon --}}
                             <div style="display: flex; align-items: center; gap: 10px;">
                                 @if($report->password)
-                                    <!-- Locked Icon -->
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--error-color)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" title="Password Protected">
                                         <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                                     </svg>
                                 @else
-                                    <!-- Unlocked Icon -->
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted-color)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" title="Public File">
                                         <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>
                                     </svg>
@@ -58,10 +96,7 @@
                                 <span>{{ $report->original_name }}</span>
                             </div>
                             
-                            {{-- RIGHT SIDE: Actions --}}
                             <div style="display: flex; gap: 10px; align-items: center;">
-                                
-                                {{-- Download Button --}}
                                 <a href="{{ route('reports.download', $report->id) }}" 
                                 onclick="return handleSecureAction(this, {{ $report->password ? 'true' : 'false' }}, 'download');"
                                 class="report-download" 
@@ -71,7 +106,6 @@
                                     </svg>
                                 </a>
 
-                                {{-- Delete Button (Admin Only) --}}
                                 @if (auth()->user()->role === 'admin')
                                     <form method="POST" action="{{ route('reports.destroy', $report->id) }}" 
                                         onsubmit="return handleSecureAction(this, {{ $report->password ? 'true' : 'false' }}, 'delete');">
@@ -103,24 +137,24 @@
 </main>
 
 <x-upload-modal />
-
 <x-password-modal />
 
 <script>
-    // document.getElementById('report-search').addEventListener('input', function(e) {
-    //     let searchTerm = e.target.value.toLowerCase();
-    //     let rows = document.querySelectorAll('.report-row');
+    // Dropdown Toggle Logic
+    function toggleDropdown() {
+        const menu = document.getElementById('dropdown-menu');
+        menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+    }
 
-    //     rows.forEach(row => {
-    //         let text = row.textContent.toLowerCase();
-    //         if (text.includes(searchTerm)) {
-    //             row.style.display = '';
-    //         } else {
-    //             row.style.display = 'none';
-    //         }
-    //     });
-    // });
+    // Close dropdown when clicking outside
+    window.addEventListener('click', function(e) {
+        const dropdown = document.getElementById('sort-dropdown');
+        if (dropdown && !dropdown.contains(e.target)) {
+            document.getElementById('dropdown-menu').style.display = 'none';
+        }
+    });
 
+    // Search Filter Logic
     const reportSearch = document.getElementById('report-search');
     if (reportSearch) {
         reportSearch.addEventListener('input', function(e) {
@@ -130,7 +164,7 @@
             reportRows.forEach(row => {
                 let searchableText = row.dataset.searchable.toLowerCase();
                 if (searchableText.includes(searchTerm)) {
-                    row.style.display = ''; // Reset to default display
+                    row.style.display = ''; 
                 } else {
                     row.style.display = 'none';
                 }
@@ -138,9 +172,9 @@
         });
     }
 
+    // Secure Action Logic
     function handleSecureAction(element, hasPassword, actionType) {
         if (hasPassword) {
-            // Open our custom modal instead of the browser prompt
             openCustomPasswordModal(function(pass) {
                 if (actionType === 'download') {
                     window.location.href = element.href.split('?')[0] + "?pass=" + encodeURIComponent(pass);
@@ -150,7 +184,7 @@
                     form.submit(); 
                 }
             });
-            return false; // Stop default action
+            return false; 
         }
         
         if (actionType === 'delete') {

@@ -58,6 +58,8 @@ Route::middleware(['auth', 'staff'])->prefix('staff')->group(function() {
     Route::get('/reports', [ReportController::class, 'index'])->name('staff.reports.index');
 
     Route::post('/rooms/request', [RoomController::class, 'requestBooking'])->name('rooms.request');
+
+    Route::get('my-requests', [BookingController::class, 'myRequests'])->name('staff.requests.index');
 });
 
 // Shared Authed Routes (Account Settings & etc )
