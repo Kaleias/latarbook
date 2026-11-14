@@ -2,12 +2,11 @@
 
 namespace App\Notifications;
 
-use Illuminate\Bus\Queueable;
+
 use Illuminate\Notifications\Notification;
 
 class RequestProcessed extends Notification
 {
-    use Queueable;
 
     public $req;
     public $action;

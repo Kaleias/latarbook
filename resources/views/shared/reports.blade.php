@@ -9,7 +9,9 @@
     
     <!-- Search & Sort Area -->
     <div class="reports-search" style="display: flex; gap: 10px; align-items: center; justify-content: center; margin-bottom: 20px;">
-        <input type="search" id="report-search" placeholder="Search by meeting, date, or file name..." autocomplete="off" style="width: 100%; max-width: 500px; padding: 10px 16px; background: var(--bg-color); border: 1px solid var(--lined-color); border-radius: 8px; color: var(--text-color); font-size: 0.85rem;">
+        <form role="search" autocomplete="off" style="width: 100%; display: contents;">
+            <input type="search" id="report-search" placeholder="Search by meeting, date, or file name..." autocomplete="nope" autocorrect="off" autocapitalize="none" spellcheck="false" style="width: 100%; max-width: 500px; padding: 10px 16px; background: var(--bg-color); border: 1px solid var(--lined-color); border-radius: 8px; color: var(--text-color); font-size: 0.85rem;">
+        </form>
         
         <!-- Custom Dropdown -->
         <div id="sort-dropdown" style="position: relative;">
@@ -52,10 +54,14 @@
 
     <!-- Filter Tabs -->
     <div class="bookings-filters" style="justify-content: center; margin-bottom: 20px;">
-        <a href="{{ route('reports.index', array_merge(request()->query(), ['filter' => 'upcoming'])) }}"
+        @php
+            $reportRoute = auth()->user()->role === 'admin' ? 'reports.index' : 'staff.reports.index';
+        @endphp
+
+        <a href="{{ route($reportRoute, array_merge(request()->query(), ['filter' => 'upcoming'])) }}"
            class="filter-btn {{ request('filter', 'upcoming') === 'upcoming' ? 'active' : '' }}">Upcoming</a>
 
-        <a href="{{ route('reports.index', array_merge(request()->query(), ['filter' => 'past'])) }}"
+        <a href="{{ route($reportRoute, array_merge(request()->query(), ['filter' => 'past'])) }}"
            class="filter-btn {{ request('filter') === 'past' ? 'active' : '' }}">Past</a>
     </div>
 

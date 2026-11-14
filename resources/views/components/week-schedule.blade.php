@@ -19,23 +19,36 @@
             </div>
 
             @for ($d = 0; $d < 7; $d++)
-                <div class="week-cell">
+                <div class="week-cell" style="position: relative; overflow: hidden;">
                     @if (!empty($grid[$d][$hour]))
-                        @php $b = $grid[$d][$hour]; @endphp
-                        <div class="week-booking dept-{{ strtolower($b->department) }}"
-                            data-title="{{ $b->title }}"
-                            data-room="{{ $b->room->name ?? 'N/A' }}"
-                            data-floor="{{ $b->room->floor ?? '' }}"
-                            data-start="{{ $b->start_time->format('g:i A') }}"
-                            data-end="{{ $b->end_time->format('g:i A') }}"
-                            data-date="{{ $b->start_time->format('D, d M Y') }}"
-                            data-department="{{ ucfirst($b->department) }}"
-                            data-chairperson="{{ $b->chairperson }}"
-                            data-attendees="{{ $b->attendees }}"
-                            data-booked-by="{{ $b->booked_by }}"
-                            onclick="showScheduleDetails(this)">
-                            {{ $b->title }}
-                        </div>
+                        @foreach ($grid[$d][$hour] as $index => $b)
+                            
+                            @php
+                                // If there are 2 meetings, the first starts at 0%, the second at 5%.
+                                // We also slightly shrink the width so they don't cover each other completely.
+                                $leftOffset = $index * 10; 
+                                $widthCalc = 100 - ($index * 10);
+                                $zIndex = 10 + $index;
+                            @endphp
+
+                            <div class="week-booking dept-{{ strtolower($b->department) }}"
+                                style="position: absolute; top: 0; left: {{ $leftOffset }}%; width: {{ $widthCalc }}%; z-index: {{ $zIndex }}; border-left: 2px solid rgba(255,255,255,0.2);"
+                                data-title="{{ $b->title }}"
+                                data-room="{{ $b->room->name ?? 'N/A' }}"
+                                data-floor="{{ $b->room->floor ?? '' }}"
+                                data-start="{{ $b->start_time->format('g:i A') }}"
+                                data-end="{{ $b->end_time->format('g:i A') }}"
+                                data-date="{{ $b->start_time->format('D, d M Y') }}"
+                                data-department="{{ ucfirst($b->department) }}"
+                                data-chairperson="{{ $b->chairperson }}"
+                                data-attendees="{{ $b->attendees }}"
+                                data-booked-by="{{ $b->booked_by }}"
+                                onclick="showScheduleDetails(this)">
+                                <span style="font-weight: bold; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $b->title }}</span>
+                                <span style="font-size: 0.65rem; opacity: 0.8;">{{ $b->start_time->format('g:i A') }}</span>
+                            </div>
+
+                        @endforeach
                     @endif
                 </div>
             @endfor

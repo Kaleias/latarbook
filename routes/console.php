@@ -12,7 +12,7 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::call(function () {
-    $targetTime = now()->addMinutes(2);
+    $targetTime = now()->addMinutes(15);
     
     $startingSoon = Booking::where('status', 'active')
         ->whereBetween('start_time', [

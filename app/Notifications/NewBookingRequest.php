@@ -2,12 +2,11 @@
 
 namespace App\Notifications;
 
-use Illuminate\Bus\Queueable;
+
 use Illuminate\Notifications\Notification;
 
 class NewBookingRequest extends Notification
 {
-    use Queueable;
 
     public $bookingRequest;
     public $staffName;

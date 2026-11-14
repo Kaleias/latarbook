@@ -131,7 +131,7 @@ class DashboardController extends Controller
         return $this->renderSchedules('staff.schedules', true);
     }
 
-        private function renderSchedules($view, $scopeToDepartment)
+    private function renderSchedules($view, $scopeToDepartment)
     {
         $weekStart = request('week') ? Carbon::parse(request('week'))->startOfWeek() : now()->startOfWeek();
         $weekEnd = $weekStart->copy()->endOfWeek();
@@ -147,14 +147,18 @@ class DashboardController extends Controller
 
         $bookings = $query->get();
 
-        // Stats (THIS WEEK ONLY)
-        // Upcoming = Has not started yet
-        $upcoming = $bookings->filter(fn ($b) => $b->start_time > $now)->count();
+
+        $upcoming = 0;
+        $completed = 0;
         
-        // Completed = Has ended
-        $completed = $bookings->filter(fn ($b) => $b->end_time < $now)->count();
-        
-        // Cancelled (scoped to this week)
+        foreach ($bookings as $b) {
+            if ($b->end_time < $now) {
+                $completed++;
+            } elseif ($b->start_time > $now) {
+                $upcoming++;
+            } 
+        }
+
         $cancelledQuery = Booking::where('status', 'cancelled')
             ->whereBetween('start_time', [$weekStart, $weekEnd]);
         if ($scopeToDepartment) {
@@ -168,7 +172,7 @@ class DashboardController extends Controller
         foreach ($bookings as $booking) {
             $dayIndex = $booking->start_time->dayOfWeekIso - 1; 
             $hour = (int) $booking->start_time->format('H');
-            $grid[$dayIndex][$hour] = $booking;
+            $grid[$dayIndex][$hour][] = $booking; // Note the []
         }
 
         return view($view, [

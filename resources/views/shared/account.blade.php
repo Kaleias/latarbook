@@ -27,10 +27,10 @@
                 Notification Settings
             </a>
 
-            <a href="{{ route('account.index', ['tab' => 'language']) }}" class="account-nav-link {{ request('tab') === 'language' ? 'active' : '' }}">
+            {{-- <a href="{{ route('account.index', ['tab' => 'language']) }}" class="account-nav-link {{ request('tab') === 'language' ? 'active' : '' }}">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
                 Language
-            </a>
+            </a> --}}
         </div>
 
         <div style="margin-top: auto; padding: 20px;">
@@ -93,8 +93,8 @@
             @include('shared.account-tabs.password')
         @elseif($tab === 'notification')
             @include('shared.account-tabs.notification')
-        @elseif($tab === 'language')
-            @include('shared.account-tabs.language')
+        {{-- @elseif($tab === 'language')
+            @include('shared.account-tabs.language') --}}
         @endif
 
     </main>
