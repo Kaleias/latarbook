@@ -23,7 +23,7 @@
 
     <div class="reports-list">
         @forelse ($bookings as $booking)
-            <<div class="report-row" data-searchable="{{ $booking->title }} {{ $booking->start_time->format('D, d F Y') }} {{ $booking->user->name ?? '' }} {{ $booking->department ?? '' }}">
+            <div class="report-row" data-searchable="{{ $booking->title }} {{ $booking->start_time->format('D, d F Y') }} {{ $booking->user->name ?? '' }} {{ $booking->department ?? '' }}">
                 <div class="report-row-header">
                     <div>
                         <h3>{{ strtoupper($booking->title) }}</h3>

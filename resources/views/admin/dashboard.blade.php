@@ -1,5 +1,7 @@
 <x-header />
 
+{{-- dashboard --}}
+
 <div class="layout">
             <x-sidebar>
         <form method="GET" action="{{ route('adminHome') }}" class="filter-form">

@@ -50,9 +50,15 @@
         <span class="modal-close" onclick="closeRoomModal()">&times;</span>
         <h2 id="room-modal-title" style="text-align: center; margin-bottom: 20px;">NEW ROOM</h2>
 
-        <form id="room-form" method="POST" action="{{ route('admin.rooms.store') }}">
+        <form id="room-form" method="POST" action="{{ route('admin.rooms.store') }}" enctype="multipart/form-data">
             @csrf
             <input type="hidden" id="room-method" name="_method" value="POST">
+
+            <div class="form-group">
+                <label>Room Image</label>
+                <input type="file" name="image" accept="image/*" style="padding: 8px; background: var(--bg-color); border: 1px solid var(--lined-color); border-radius: 6px; color: var(--text-color); width: 100%;">
+                <small style="color: var(--muted-color); font-size: 0.75rem;">Leave blank to keep the current image or use the default.</small>
+            </div>
 
             <div class="form-group">
                 <label>Room Name</label>

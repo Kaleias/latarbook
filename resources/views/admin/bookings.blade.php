@@ -1,5 +1,7 @@
 <x-header />
 
+{{-- bookings --}}
+
 <main class="bookings-page">
 
     <div class="bookings-header">
@@ -60,7 +62,7 @@
                 <!-- FIXED: Added the data-searchable attribute here -->
                 <div class="booking-item" data-searchable="{{ \Carbon\Carbon::parse($date)->format('D, d F Y') }} {{ $booking->title }} {{ $booking->room->name }} {{ $booking->department }}">
                     <div class="booking-image">
-                        <img src="{{ asset('images/' . $booking->room->image) }}" alt="">
+                        <img src="{{ str_contains($booking->room->image, 'rooms/') ? asset('storage/' . $booking->room->image) : asset('images/' . $booking->room->image) }}" alt="">
                     </div>
 
                     <div class="booking-info">

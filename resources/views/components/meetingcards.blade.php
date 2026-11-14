@@ -4,6 +4,8 @@
     $currentStatus = $status ?? $room->status;
 @endphp
 
+{{-- meetingcards --}}
+
 <div class="card"
      style="cursor: pointer;"
      onclick="{{ auth()->user()->role === 'admin' ? 'openBookingModal(this)' : 'openRequestModal(this)' }}"
@@ -21,7 +23,7 @@
         </div>
         
         <div class="card-image">
-            <img src="{{ asset('images/'.$room->image) }}" alt="Room Image">
+            <img src="{{ str_contains($room->image, 'rooms/') ? asset('storage/' . $room->image) : asset('images/' . $room->image) }}" alt="Room Image">
         </div>
 
         <div class="meta-row">
