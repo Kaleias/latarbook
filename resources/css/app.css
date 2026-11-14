@@ -58,6 +58,19 @@ body {
     --header-height: 83.2px;
 }
 
+main.schedule-page {
+    display: block;
+    overflow-y: auto;
+    height: 100%;
+}
+
+.schedule-layout, 
+.schedule-main, 
+.week-schedule {
+    flex-shrink: 0;
+    height: auto;
+}
+
 input[type="date"], 
 input[type="datetime-local"], 
 input[type="time"] {
@@ -316,18 +329,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     overflow: hidden;
 }
 
-main.schedule-page {
-    display: block;
-    overflow-y: auto;
-    height: 100%;
-}
 
-.schedule-layout, 
-.schedule-main, 
-.week-schedule {
-    flex-shrink: 0;
-    height: auto;
-}
 
 .cards-grid-content, 
 .schedule-page  {
@@ -1081,7 +1083,7 @@ main.schedule-page {
 .page-title-block p {
     font-size: 0.8rem;
     color: var(--muted-color);
-    margin: 4px 0 0 0;
+    margin: 4px 0 0 0;  
 }
 
 .schedule-layout {
