@@ -35,10 +35,9 @@
 
 body {
     background: var(--bg-color);
-    height: 100dvh; /* Lock body to screen size */
-    overflow: hidden; /* Stop page from scrolling */
-    display: flex;
-    flex-direction: column;
+    /* Removed height, overflow, display, flex-direction */
+    margin: 0;
+    font-family: 'Inter', sans-serif; /* assuming you have this */
 }
 
 :root {
@@ -295,14 +294,12 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     flex-shrink: 0;
 }
 
-.sidebar{
-    background: var(--sec-bg-color);
-    width: 16rem;
-    z-index:2;
-    border-right: 1px solid var(--lined-color);
-    display: flex;
-    flex-direction: column;
-    height: 100%; /* Fill the layout height */
+.sidebar {
+    /* ... existing styles ... */
+    position: sticky;
+    top: 0;
+    height: 100vh; /* Keep sidebar locked on screen while page scrolls */
+    overflow-y: auto;
 }
 
 .sidebar-content{
@@ -312,8 +309,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
 
 .layout {
     display: flex;
-    flex: 1; /* Fill remaining screen height */
-    overflow: hidden;
+    min-height: 100vh; /* Let it grow tall */
 }
 
 .cards-grid-content, 
