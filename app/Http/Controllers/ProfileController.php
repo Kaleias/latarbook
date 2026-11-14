@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
@@ -68,40 +69,32 @@ class ProfileController extends Controller
     public function updateProfile(Request $request)
     {
         $user = auth()->user();
-        $profile = $user->profile ?? $user->profile()->create();
 
-        $rules = [
+        $request->validate([
             'name' => 'required|string|max:255',
-            'phone_number' => 'nullable|string|max:20',
-        ];
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+        ]);
 
-        if ($user->role === 'admin') {
-            $rules['email'] = ['required', 'email', Rule::unique('users')->ignore($user->id)];
-            $rules['department'] = ['nullable', Rule::in(['hr', 'finance', 'it', 'marketing'])];
+        $user->name = $request->name;
+
+        if ($request->hasFile('avatar')) {
+            // Delete old avatar if it exists
+            if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
+                Storage::disk('public')->delete($user->avatar);
+            }
+
+            // Save new avatar
+            $path = $request->file('avatar')->store('avatars', 'public');
+            $user->avatar = $path;
         }
 
-        $validated = $request->validate($rules);
-
-        // 👇 CLEAN PHONE NUMBER EARLY
-        if (isset($validated['phone_number'])) {
-            $validated['phone_number'] = preg_replace('/[^0-9]/', '', $validated['phone_number']);
+        if ($request->has('email')) {
+            $user->email = $request->email;
         }
 
-        // Update User
-        $userData = ['name' => $validated['name']];
-        if ($user->role === 'admin' && isset($validated['email'])) {
-            $userData['email'] = $validated['email'];
-        }
-        $user->update($userData);
+        $user->save();
 
-        // Update Profile
-        $profileData = ['phone_number' => $validated['phone_number']];
-        if ($user->role === 'admin' && isset($validated['department'])) {
-            $profileData['department'] = $validated['department'];
-        }
-        $profile->update($profileData);
-
-        return redirect()->route('account.index')->with('success', 'Profile updated successfully.');
+        return back()->with('success', 'Profile updated successfully!');
     }
 
     public function store(Request $request)
@@ -113,11 +106,19 @@ class ProfileController extends Controller
             'department' => 'nullable|string|max:255',
             'phone_number' => 'nullable|string|min:10|max:20',
             'password' => 'required|min:8',
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
         ]);
 
-        // 👇 CLEAN PHONE NUMBER BEFORE CREATING
-        if (isset($validated['phone_number'])) {
-            $validated['phone_number'] = preg_replace('/[^0-9]/', '', $validated['phone_number']);
+        // 👇 CLEAN PHONE NUMBER: Remove everything except digits
+        $phone = null;
+        if (!empty($validated['phone_number'])) {
+            $phone = preg_replace('/[^0-9]/', '', $validated['phone_number']);
+        }
+
+        // Handle Avatar upload for new accounts
+        $avatarPath = null;
+        if ($request->hasFile('avatar')) {
+            $avatarPath = $request->file('avatar')->store('avatars', 'public');
         }
 
         $user = User::create([
@@ -126,11 +127,12 @@ class ProfileController extends Controller
             'role' => $validated['role'],
             'department' => $validated['department'],
             'password' => Hash::make($validated['password']),
+            'avatar' => $avatarPath,
         ]);
 
         $user->profile()->create([
             'department' => $validated['department'],
-            'phone_number' => $validated['phone_number'], // Now clean!
+            'phone_number' => $phone, // Save clean digits
             'email_notification' => true,
             'meeting_alert' => true,
             'report_alert' => true,
@@ -153,9 +155,10 @@ class ProfileController extends Controller
             'phone_number' => 'nullable|string|min:10|max:20',
         ]);
 
-        // 👇 CLEAN PHONE NUMBER EARLY
-        if (isset($validated['phone_number'])) {
-            $validated['phone_number'] = preg_replace('/[^0-9]/', '', $validated['phone_number']);
+        // 👇 CLEAN PHONE NUMBER: Remove everything except digits
+        $phone = null;
+        if (!empty($validated['phone_number'])) {
+            $phone = preg_replace('/[^0-9]/', '', $validated['phone_number']);
         }
 
         $user->update([
@@ -167,7 +170,7 @@ class ProfileController extends Controller
 
         $profile->update([
             'department' => $validated['department'],
-            'phone_number' => $validated['phone_number'],
+            'phone_number' => $phone, // Save clean digits
         ]);
 
         return back()->with('success', 'User updated successfully.');

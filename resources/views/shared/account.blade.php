@@ -55,9 +55,15 @@
 
         <!-- Banner -->
         <div class="profile-banner">
-            <div class="profile-avatar-large">
-                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-            </div>
+            <!-- UPDATED: Show Avatar Image -->
+            @if(auth()->user()->avatar)
+                <img src="{{ Storage::url(auth()->user()->avatar) }}" alt="Profile" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255,255,255,0.2);">
+            @else
+                <div class="profile-avatar-large">
+                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                </div>
+            @endif
+            
             <div class="profile-banner-info">
                 <h1>{{ strtoupper(auth()->user()->name) }} <span class="role-badge">{{ ucfirst(auth()->user()->role) }}</span></h1>
                 
@@ -102,14 +108,26 @@
         <h2 style="text-align: center; margin-bottom: 20px;">EDIT PROFILE</h2>
         
         <div style="text-align: center; margin-bottom: 20px;">
-            <div class="avatar-small" style="width: 60px; height: 60px; margin: 0 auto; font-size: 1.5rem;">
-                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-            </div>
+            <!-- UPDATED: Show Avatar Image in Modal -->
+            @if(auth()->user()->avatar)
+                <img src="{{ Storage::url(auth()->user()->avatar) }}" alt="Profile" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; margin: 0 auto;">
+            @else
+                <div class="avatar-small" style="width: 60px; height: 60px; margin: 0 auto; font-size: 1.5rem;">
+                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                </div>
+            @endif
         </div>
 
-        <form method="POST" action="{{ route('account.profile') }}">
+        <!-- ADDED enctype="multipart/form-data" -->
+        <form method="POST" action="{{ route('account.profile') }}" enctype="multipart/form-data">
             @csrf
             
+            <div class="form-group">
+                <label>Profile Picture</label>
+                <input type="file" name="avatar" accept="image/jpeg,image/png,image/jpg,image/webp" style="padding: 8px; background: var(--bg-color); border: 1px solid var(--lined-color); border-radius: 6px; color: var(--text-color); width: 100%;">
+                <small style="color: var(--muted-color); font-size: 0.75rem;">Leave blank to keep your current picture.</small>
+            </div>
+
             <div class="form-group">
                 <label>Full Name</label>
                 <input type="text" name="name" value="{{ auth()->user()->name }}" required>

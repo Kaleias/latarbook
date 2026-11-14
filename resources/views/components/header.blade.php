@@ -108,10 +108,14 @@
                 </div>
 
                 <!-- Profile Avatar -->
-                <a href="{{ route('account.index') }}" class="header-profile-avatar" title="Account Settings">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M17.925 20.056a6 6 0 0 0-11.851.001"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="12" r="10"/>
-                    </svg>
+                <a href="{{ route('account.index') }}" class="header-profile-avatar" title="Account Settings" style="overflow: hidden; padding: 0;">
+                    @if(auth()->user()->avatar)
+                        <img src="{{ Storage::url(auth()->user()->avatar) }}" alt="Profile" style="width: 100%; height: 100%; object-fit: cover;">
+                    @else
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17.925 20.056a6 6 0 0 0-11.851.001"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="12" r="10"/>
+                        </svg>
+                    @endif
                 </a>
 
             </div>

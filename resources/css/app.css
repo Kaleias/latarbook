@@ -1842,3 +1842,30 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
 .sidebar-section select:focus {
     border-color: var(--main-color);
 }
+
+/* Fix the search input turning black on focus */
+.filter-search:focus {
+    background-color: var(--bg-color) !important;
+    color: var(--text-color) !important;
+    outline: none;
+    border-color: var(--main-color);
+}
+
+/* Fix the search input turning black on focus */
+.filter-search:focus,
+input[type="search"]:focus {
+    background-color: var(--bg-color) !important;
+    color: var(--text-color) !important;
+    outline: none !important;
+    border-color: var(--main-color) !important;
+    box-shadow: none !important;
+}
+
+/* Fix Chrome's autofill background turning white/black */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active{
+    -webkit-box-shadow: 0 0 0 30px var(--bg-color) inset !important;
+    -webkit-text-fill-color: var(--text-color) !important;
+}

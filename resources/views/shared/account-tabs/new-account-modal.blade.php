@@ -12,8 +12,15 @@
             </div>
         </div>
 
-        <form method="POST" action="{{ route('account.store') }}">
+        <!-- ADDED enctype="multipart/form-data" -->
+        <form method="POST" action="{{ route('account.store') }}" enctype="multipart/form-data">
             @csrf
+
+            <div class="form-group">
+                <label>Profile Picture</label>
+                <input type="file" name="avatar" accept="image/jpeg,image/png,image/jpg,image/webp" style="padding: 8px; background: var(--bg-color); border: 1px solid var(--lined-color); border-radius: 6px; color: var(--text-color); width: 100%;">
+                <small style="color: var(--muted-color); font-size: 0.75rem;">Leave blank to use the default avatar.</small>
+            </div>
             
             <div class="form-group">
                 <label>Full Name</label>
@@ -77,4 +84,4 @@
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') closeNewAccountModal();
     });
-</script>   
+</script>
