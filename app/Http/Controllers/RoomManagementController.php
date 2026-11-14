@@ -27,7 +27,7 @@ class RoomManagementController extends Controller
         // Handle Image Upload
         $imagePath = 'room1.jpeg'; // Default
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('rooms', 'public');
+            $imagePath = $request->file('image')->store('rooms');
         }
 
         Room::create([
@@ -58,10 +58,10 @@ class RoomManagementController extends Controller
         $imagePath = $room->image; // Keep existing by default
         if ($request->hasFile('image')) {
             // Delete old image if it's not the default
-            if ($room->image !== 'room1.jpeg' && Storage::disk('public')->exists($room->image)) {
-                Storage::disk('public')->delete($room->image);
+            if ($room->image !== 'room1.jpeg' && Storage::exists($room->image)) {
+                Storage::delete($room->image);
             }
-            $imagePath = $request->file('image')->store('rooms', 'public');
+            $imagePath = $request->file('image')->store('rooms');
         }
 
         $room->update([

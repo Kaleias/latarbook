@@ -78,13 +78,10 @@ class ProfileController extends Controller
         $user->name = $request->name;
 
         if ($request->hasFile('avatar')) {
-            // Delete old avatar if it exists
             if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
-                Storage::disk('public')->delete($user->avatar);
+                Storage::delete($user->avatar); 
             }
-
-            // Save new avatar
-            $path = $request->file('avatar')->store('avatars', 'public');
+            $path = $request->file('avatar')->store('avatars');
             $user->avatar = $path;
         }
 
@@ -118,7 +115,7 @@ class ProfileController extends Controller
         // Handle Avatar upload for new accounts
         $avatarPath = null;
         if ($request->hasFile('avatar')) {
-            $avatarPath = $request->file('avatar')->store('avatars', 'public');
+            $avatarPath = $request->file('avatar')->store('avatars');
         }
 
         $user = User::create([

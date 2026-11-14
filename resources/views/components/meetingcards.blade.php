@@ -23,7 +23,7 @@
         </div>
         
         <div class="card-image">
-            <img src="{{ str_contains($room->image, 'rooms/') ? asset('storage/' . $room->image) : asset('images/' . $room->image) }}" alt="Room Image">
+            <img src="{{ str_contains($room->image, 'rooms/') ? Storage::url($room->image) : asset('images/' . $room->image) }}" alt="Room Image">
         </div>
 
         <div class="meta-row">

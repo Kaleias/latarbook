@@ -27,7 +27,11 @@
                 @foreach($users as $u)
                 <tr>
                     <td>
-                        <div class="avatar-small">{{ strtoupper(substr($u->name, 0, 1)) }}</div>
+                        @if($u->avatar)
+                            <img src="{{ Storage::url($u->avatar) }}" alt="Profile" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover;">
+                        @else
+                            <div class="avatar-small">{{ strtoupper(substr($u->name, 0, 1)) }}</div>
+                        @endif
                     </td>
                     <td>{{ $u->name }}</td>
                     <td>{{ Str::slug($u->name) }}</td>

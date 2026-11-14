@@ -50,7 +50,7 @@ class ReportController extends Controller
 
         $file = $request->file('file');
         $storedName = $file->hashName(); 
-        $file->storeAs('reports', $storedName, 'public');
+        $file->storeAs('reports', $storedName);
 
         Report::create([
             'booking_id'    => $validated['booking_id'],
@@ -77,7 +77,7 @@ class ReportController extends Controller
             }
         }
 
-        $path = storage_path('app/public/reports/' . $report->filename);
+        $path = Storage::path('reports/' . $report->filename);
         if (!file_exists($path)) {
             abort(404, 'File not found.');
         }
@@ -97,7 +97,7 @@ class ReportController extends Controller
             }
         }
 
-        Storage::disk('public')->delete('reports/' . $report->filename);
+        Storage::delete('reports/' . $report->filename);
         $report->delete();
 
         return back()->with('success', 'Report deleted.');
