@@ -1,101 +1,104 @@
 <x-header />
 
-<main class="schedule-page">
+<!-- THE SLAPSTICK WRAPPER: Forces a block context inside the flex layout -->
+<div style="display: block; width: 100%; height: 100%; overflow-y: auto; position: relative;">
+    <main class="schedule-page" style="margin: 0; max-width: 100%; height: auto;">
 
-    {{-- Greeting Banner --}}
-    <div class="greeting-banner">
-        <div class="greeting-avatar">
-            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+        {{-- Greeting Banner --}}
+        <div class="greeting-banner">
+            <div class="greeting-avatar">
+                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+            </div>
+            <div>
+                <h2>GOOD MORNING, {{ strtoupper(auth()->user()->name) }}!</h2>
+                <p>Here's your schedule and meeting updates for today.</p>
+                <p class="greeting-date">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>
+                    </svg>
+                    {{ now()->format('l, d F Y') }}
+                </p>
+            </div>
         </div>
-        <div>
-            <h2>GOOD MORNING, {{ strtoupper(auth()->user()->name) }}!</h2>
-            <p>Here's your schedule and meeting updates for today.</p>
-            <p class="greeting-date">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>
-                </svg>
-                {{ now()->format('l, d F Y') }}
-            </p>
+
+        {{-- Stats --}}
+        <div class="bookings-stats">
+            <div class="stat-card">
+                <span class="stat-label">Upcoming</span>
+                <span class="stat-value">{{ $upcoming }}</span>
+                <span class="stat-sub">This Week</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Completed</span>
+                <span class="stat-value">{{ $completed }}</span>
+                <span class="stat-sub">All Time</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Cancelled</span>
+                <span class="stat-value">{{ $cancelled }}</span>
+                <span class="stat-sub">All Time</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Hours Booked</span>
+                <span class="stat-value">{{ $totalHours }}h</span>
+                <span class="stat-sub">Total Reserved</span>
+            </div>
+        </div>
+
+        <div class="schedule-nav-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: var(--sec-bg-color); padding: 10px 20px; border-radius: 8px; border: 1px solid var(--lined-color);">
+            <a href="?week={{ $weekStart->copy()->subWeek()->format('Y-m-d') }}" class="btn btn-cancel" style="padding: 8px 16px; font-size: 1.2rem;">&lsaquo;</a>
+            
+            <h2 style="color: var(--text-color); margin: 0; font-size: 1.1rem; font-weight: bold;">
+                {{ $weekStart->format('d M') }} – {{ $weekStart->copy()->endOfWeek()->format('d M Y') }}
+            </h2>
+            
+            <div style="display: flex; gap: 10px;">
+                <a href="{{ route('staff.schedules') }}" class="btn btn-confirm" style="padding: 8px 16px; font-size: 0.8rem;">Today</a>
+                <a href="?week={{ $weekStart->copy()->addWeek()->format('Y-m-d') }}" class="btn btn-cancel" style="padding: 8px 16px; font-size: 1.2rem;">&rsaquo;</a>
+            </div>
+        </div>
+
+        <div class="schedule-layout" style="display: flex; align-items: flex-start; flex-shrink: 0; width: 100%;">
+
+            <div class="schedule-main" style="flex-shrink: 0; overflow-x: auto; width: 100%;">
+                <h2 class="schedule-heading">My Schedule</h2>
+                <p class="schedule-subheading">Weekly Schedule - 8AM - 12AM</p>
+                <x-week-schedule :weekStart="$weekStart" :grid="$grid" />
+            </div>
+
+            <aside class="schedule-legend" style="flex-shrink: 0;">
+                <h3>Schedule Color</h3>
+                <ul>
+                    <li><span class="legend-dot legend-dot--hr"></span> HR</li>
+                    <li><span class="legend-dot legend-dot--finance"></span> Finance</li>
+                    <li><span class="legend-dot legend-dot--it"></span> IT</li>
+                    <li><span class="legend-dot legend-dot--marketing"></span> Marketing</li>
+                </ul>
+            </aside>
+
+        </div>
+
+    </main>
+
+    {{-- Click-to-detail modal (Renamed ID to prevent collision) --}}
+    <div id="schedule-details-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-card">
+            <span class="modal-close" onclick="closeScheduleDetails()">&times;</span>
+
+            <h2 id="modal-title">Meeting Title</h2>
+
+            <div class="modal-grid">
+                <p><strong>Room:</strong> <span id="modal-room"></span></p>
+                <p><strong>Date:</strong> <span id="modal-date"></span></p>
+                <p><strong>Time:</strong> <span id="modal-time"></span></p>
+                <p><strong>Department:</strong> <span id="modal-dept"></span></p>
+                <p><strong>Chairperson:</strong> <span id="modal-chair"></span></p>
+                <p><strong>Attendees:</strong> <span id="modal-attendees"></span></p>
+                <p><strong>Booked By:</strong> <span id="modal-booked-by"></span></p>
+            </div>
         </div>
     </div>
-
-    {{-- Stats --}}
-    <div class="bookings-stats">
-        <div class="stat-card">
-            <span class="stat-label">Upcoming</span>
-            <span class="stat-value">{{ $upcoming }}</span>
-            <span class="stat-sub">This Week</span>
-        </div>
-        <div class="stat-card">
-            <span class="stat-label">Completed</span>
-            <span class="stat-value">{{ $completed }}</span>
-            <span class="stat-sub">All Time</span>
-        </div>
-        <div class="stat-card">
-            <span class="stat-label">Cancelled</span>
-            <span class="stat-value">{{ $cancelled }}</span>
-            <span class="stat-sub">All Time</span>
-        </div>
-        <div class="stat-card">
-            <span class="stat-label">Hours Booked</span>
-            <span class="stat-value">{{ $totalHours }}h</span>
-            <span class="stat-sub">Total Reserved</span>
-        </div>
-    </div>
-
-    <div class="schedule-nav-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: var(--sec-bg-color); padding: 10px 20px; border-radius: 8px; border: 1px solid var(--lined-color);">
-        <a href="?week={{ $weekStart->copy()->subWeek()->format('Y-m-d') }}" class="btn btn-cancel" style="padding: 8px 16px; font-size: 1.2rem;">&lsaquo;</a>
-        
-        <h2 style="color: var(--text-color); margin: 0; font-size: 1.1rem; font-weight: bold;">
-            {{ $weekStart->format('d M') }} – {{ $weekStart->copy()->endOfWeek()->format('d M Y') }}
-        </h2>
-        
-        <div style="display: flex; gap: 10px;">
-            <a href="{{ route('staff.schedules') }}" class="btn btn-confirm" style="padding: 8px 16px; font-size: 0.8rem;">Today</a>
-            <a href="?week={{ $weekStart->copy()->addWeek()->format('Y-m-d') }}" class="btn btn-cancel" style="padding: 8px 16px; font-size: 1.2rem;">&rsaquo;</a>
-        </div>
-    </div>
-
-    <div class="schedule-layout">
-
-        <div class="schedule-main">
-            <h2 class="schedule-heading">My Schedule</h2>
-            <p class="schedule-subheading">Weekly Schedule - 8AM - 12AM</p>
-            <x-week-schedule :weekStart="$weekStart" :grid="$grid" />
-        </div>
-
-        <aside class="schedule-legend">
-            <h3>Schedule Color</h3>
-            <ul>
-                <li><span class="legend-dot legend-dot--hr"></span> HR</li>
-                <li><span class="legend-dot legend-dot--finance"></span> Finance</li>
-                <li><span class="legend-dot legend-dot--it"></span> IT</li>
-                <li><span class="legend-dot legend-dot--marketing"></span> Marketing</li>
-            </ul>
-        </aside>
-
-    </div>
-
-</main>
-
-{{-- Click-to-detail modal (Renamed ID to prevent collision) --}}
-<div id="schedule-details-modal" class="modal-overlay" style="display:none;">
-    <div class="modal-card">
-        <span class="modal-close" onclick="closeScheduleDetails()">&times;</span>
-
-        <h2 id="modal-title">Meeting Title</h2>
-
-        <div class="modal-grid">
-            <p><strong>Room:</strong> <span id="modal-room"></span></p>
-            <p><strong>Date:</strong> <span id="modal-date"></span></p>
-            <p><strong>Time:</strong> <span id="modal-time"></span></p>
-            <p><strong>Department:</strong> <span id="modal-dept"></span></p>
-            <p><strong>Chairperson:</strong> <span id="modal-chair"></span></p>
-            <p><strong>Attendees:</strong> <span id="modal-attendees"></span></p>
-            <p><strong>Booked By:</strong> <span id="modal-booked-by"></span></p>
-        </div>
-    </div>
-</div>
+</div> <!-- CLOSE THE SLAPSTICK WRAPPER -->
 
 <script>
     function showScheduleDetails(el) {

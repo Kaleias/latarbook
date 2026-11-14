@@ -230,7 +230,9 @@
             let bookingItems = document.querySelectorAll('.booking-item');
             
             bookingItems.forEach(item => {
-                let searchableText = item.dataset.searchable.toLowerCase();
+                // Safely check if data-searchable exists, otherwise fallback to textContent
+                let searchableText = item.dataset.searchable ? item.dataset.searchable.toLowerCase() : item.textContent.toLowerCase();
+                
                 if (searchableText.includes(searchTerm)) {
                     item.style.display = 'flex';
                 } else {

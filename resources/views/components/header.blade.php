@@ -48,9 +48,25 @@
 
             <div class="header-nav-actions">
                 <!-- Status Badge -->
+                @php
+                    if (!isset($availableCount)) {
+                        $allRooms = \App\Models\Room::all();
+                        $todayBookings = \App\Models\Booking::whereDate('start_time', today())
+                            ->whereIn('status', ['active', 'completed'])
+                            ->get();
+                        
+                        $availableCount = $allRooms->filter(function($room) use ($todayBookings) {
+                            $bookedHours = $todayBookings->where('room_id', $room->id)
+                                ->sum(fn($b) => $b->start_time->diffInMinutes($b->end_time) / 60);
+                            return $bookedHours < 4; // Less than 4 hours = Available
+                        })->count();
+                    }
+                @endphp
+
+                
                 <div class="header-status-badge">
-                    <div class="dot" style="{{ $availableRooms > 0 ? 'background-color: var(--status-green); box-shadow: 0 0 8px var(--status-green);' : 'background-color: var(--error-color); box-shadow: 0 0 8px var(--error-color);' }}"></div>
-                    <span>{{ $availableRooms > 0 ? $availableRooms . ' Available' : 'All Full' }}</span>
+                    <div class="dot" style="{{ $availableCount > 0 ? 'background-color: var(--status-green); box-shadow: 0 0 8px var(--status-green);' : 'background-color: var(--error-color); box-shadow: 0 0 8px var(--error-color);' }}"></div>
+                    <span>{{ $availableCount > 0 ? $availableCount . ' Available' : 'All Full' }}</span>
                 </div>
 
                 <!-- Icons -->

@@ -19,7 +19,7 @@
 </div>
 
 <script>
-        async function sendChatMessage() {
+    async function sendChatMessage() {
         const input = document.getElementById('chat-input');
         const messages = document.getElementById('chat-messages');
         const text = input.value.trim();
@@ -35,6 +35,10 @@
         messages.innerHTML += `<div id="${loadingId}" style="align-self: flex-start; color: var(--muted-color); font-size: 0.8rem; font-style: italic;">AI is processing...</div>`;
         messages.scrollTop = messages.scrollHeight;
 
+        // 65-second timeout just in case the server hangs
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 65000);
+
         try {
             const res = await fetch('{{ route('chat') }}', {
                 method: 'POST',
@@ -42,21 +46,43 @@
                     'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': '{{ csrf_token() }}'
                 },
-                body: JSON.stringify({ message: text })
+                body: JSON.stringify({ message: text }),
+                signal: controller.signal
             });
+
+            clearTimeout(timeoutId);
+
+            // Check if the server crashed (500 error)
+            if (!res.ok) {
+                throw new Error(`Server returned ${res.status}`);
+            }
 
             const data = await res.json();
             
-            // Remove loading
-            document.getElementById(loadingId).remove();
+            // Remove loading indicator safely
+            const loadingEl = document.getElementById(loadingId);
+            if (loadingEl) loadingEl.remove();
 
             // Show AI message
             messages.innerHTML += `<div style="align-self: flex-start; background: var(--bg-color); padding: 8px; border-radius: 4px;">${data.reply}</div>`;
             messages.scrollTop = messages.scrollHeight;
 
         } catch (error) {
-            document.getElementById(loadingId).textContent = "Error connecting to AI.";
-            document.getElementById(loadingId).style.color = "var(--error-color)";
+            // Remove loading indicator safely
+            const loadingEl = document.getElementById(loadingId);
+            if (loadingEl) loadingEl.remove();
+
+            let errorMsg = "⚠️ Connection lost. Please try again.";
+            if (error.name === 'AbortError') {
+                errorMsg = "⚠️ The AI took too long to respond. Please try again.";
+            }
+
+            // Show a user-friendly error message
+            messages.innerHTML += `
+                <div style="align-self: flex-start; background: rgba(248, 81, 73, 0.1); border: 1px solid var(--error-color); color: var(--error-color); padding: 8px; border-radius: 4px; font-size: 0.8rem; margin-top: 5px;">
+                    ${errorMsg}
+                </div>`;
+            messages.scrollTop = messages.scrollHeight;
         }
     }
         
