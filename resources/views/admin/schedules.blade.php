@@ -1,6 +1,6 @@
 <x-header />
 
-<main class="schedule-page">
+<main class="schedule-page" style="flex-shrink: 0; overflow-y: auto; height: 100%;">
 
     <div class="page-title-block">
         <h1>MY SCHEDULE</h1>
@@ -43,16 +43,16 @@
         </div>
     </div>
 
-    <div class="schedule-layout">
+    <div class="schedule-layout" style="display: flex; align-items: flex-start; flex-shrink: 0; width: 100%;">
 
-        <div class="schedule-main">
+        <div class="schedule-main" style="flex-shrink: 0; overflow-x: auto; width: 100%;">
             <h2 class="schedule-heading">My Schedule</h2>
             <p class="schedule-subheading">Weekly Schedule - 8AM - 12AM</p>
             {{-- Make sure your week-schedule component calls showScheduleDetails(this) --}}
             <x-week-schedule :weekStart="$weekStart" :grid="$grid" />
         </div>
 
-        <aside class="schedule-legend">
+        <aside class="schedule-legend" style="flex-shrink: 0;">
             <h3>Schedule Color</h3>
             <ul>
                 <li><span class="legend-dot legend-dot--hr"></span> HR</li>
