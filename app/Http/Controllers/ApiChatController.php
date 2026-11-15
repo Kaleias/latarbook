@@ -130,14 +130,14 @@ class ApiChatController extends Controller
     {
         return Http::withToken($apiKey)
             ->withoutVerifying() 
-            ->timeout(110) // Wait up to 110 seconds for the monster truck
+            ->timeout(200)
             ->post('https://api.featherless.ai/v1/chat/completions', [
                 'model' => 'deepseek-ai/DeepSeek-V3.2',
                 'messages' => $messages,
                 'tools' => $tools,
                 'tool_choice' => 'auto',
-                'max_tokens' => 500, // Enough to generate a tool call
-                'temperature' => 0.1, // Make it deterministic
+                'max_tokens' => 2000,
+                'temperature' => 0.0,
             ]);
     }
 

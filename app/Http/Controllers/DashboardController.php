@@ -172,7 +172,16 @@ class DashboardController extends Controller
         foreach ($bookings as $booking) {
             $dayIndex = $booking->start_time->dayOfWeekIso - 1; 
             $hour = (int) $booking->start_time->format('H');
-            $grid[$dayIndex][$hour][] = $booking; // Note the []
+            
+            // Calculate exact minutes and duration
+            $offsetMinutes = (int) $booking->start_time->format('i');
+            $durationMinutes = $booking->start_time->diffInMinutes($booking->end_time);
+
+            $grid[$dayIndex][$hour][] = [
+                'booking' => $booking,
+                'offset' => $offsetMinutes,
+                'duration' => $durationMinutes,
+            ];
         }
 
         return view($view, [
