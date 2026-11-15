@@ -1,4 +1,4 @@
-<div class="account-card">
+<div class="account-card" style="display: flex; flex-direction: column; flex: 1; min-height: 0;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
         <div>
             <h2 class="account-card-title" style="margin: 0;">LIST ACCOUNT</h2>
@@ -10,7 +10,8 @@
         </div>
     </div>
 
-    <div style="overflow-x: auto; max-height: 500px; overflow-y: auto;">
+    <!-- CHANGED: flex: 1 and min-height: 0 to fill remaining space dynamically -->
+    <div style="overflow-x: auto; overflow-y: auto; flex: 1; min-height: 0;">
         <table class="account-table">
             <thead>
                 <tr>
@@ -40,7 +41,6 @@
                     <td>{{ $u->profile?->phone_number ?? 'N/A' }}</td>
                     <td>
                         <div style="display: flex; gap: 8px;">
-                            {{-- EDIT BUTTON --}}
                             <button class="btn btn-edit" style="padding: 6px 12px; font-size: 0.7rem;"
                                     onclick="openEditUserModal(this)"
                                     data-id="{{ $u->id }}"
@@ -52,8 +52,7 @@
                                 Edit
                             </button>
 
-                            {{-- DELETE BUTTON --}}
-                            @if(auth()->id() !== $u->id) {{-- Prevent admin from deleting themselves --}}
+                            @if(auth()->id() !== $u->id)
                             <form method="POST" action="{{ route('account.destroy', $u->id) }}" onsubmit="return confirm('Are you sure you want to delete this account?');">
                                 @csrf
                                 @method('DELETE')
@@ -112,7 +111,6 @@
 
             <div class="form-group">
                 <label>Phone Number</label>
-                <!-- FIXED: Added the missing ID here -->
                 <input type="tel" id="edit_user_phone" name="phone_number" placeholder="e.g. 0123456789">
             </div>
 
@@ -125,7 +123,6 @@
 </div>
 
 <script>
-    // Search Filter
     const accountSearch = document.getElementById('account-search');
     if (accountSearch) {
         accountSearch.addEventListener('input', function(e) {
@@ -143,14 +140,11 @@
         });
     }
 
-
     function openEditUserModal(el) {
         document.getElementById('edit_user_name').value = el.dataset.name;
         document.getElementById('edit_user_email').value = el.dataset.email;
         document.getElementById('edit_user_role').value = el.dataset.role;
         document.getElementById('edit_user_department').value = el.dataset.department || '';
-        
-
         document.getElementById('edit_user_phone').value = el.dataset.phone || '';
 
         let actionUrl = "{{ route('account.update', '__ID__') }}";
