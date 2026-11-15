@@ -20,7 +20,7 @@
                     <th>Email Address</th>
                     <th>Department</th>
                     <th>Phone Number</th>
-                    <th>Actions</th> {{-- NEW COLUMN --}}
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>

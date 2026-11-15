@@ -109,5 +109,4 @@ class DashboardController extends Controller
             'floors' => $floors,
         ]);
     }
-
-    // ... (rest of the controller stays the same)
+}
