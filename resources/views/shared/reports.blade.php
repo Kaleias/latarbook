@@ -49,9 +49,14 @@
                 z-index: 100;
                 min-width: 100%;
                 box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-            ">
-                <a href="{{ route($reportRoute, array_merge(request()->query(), ['sort' => 'newest'])) }}" style="display: block; padding: 10px 16px; color: var(--text-color); text-decoration: none; font-size: 0.85rem;">Newest First</a>
-                <a href="{{ route($reportRoute, array_merge(request()->query(), ['sort' => 'oldest'])) }}" style="display: block; padding: 10px 16px; color: var(--text-color); text-decoration: none; font-size: 0.85rem; border-top: 1px solid var(--lined-color);">Oldest First</a>
+                ">
+                @if(auth()->user()->role === 'admin')
+                    <a href="{{ route('reports.index', array_merge(request()->query(), ['sort' => 'newest'])) }}" style="display: block; padding: 10px 16px; color: var(--text-color); text-decoration: none; font-size: 0.85rem;">Newest First</a>
+                    <a href="{{ route('reports.index', array_merge(request()->query(), ['sort' => 'oldest'])) }}" style="display: block; padding: 10px 16px; color: var(--text-color); text-decoration: none; font-size: 0.85rem; border-top: 1px solid var(--lined-color);">Oldest First</a>
+                @else
+                    <a href="{{ route('staff.reports.index', array_merge(request()->query(), ['sort' => 'newest'])) }}" style="display: block; padding: 10px 16px; color: var(--text-color); text-decoration: none; font-size: 0.85rem;">Newest First</a>
+                    <a href="{{ route('staff.reports.index', array_merge(request()->query(), ['sort' => 'oldest'])) }}" style="display: block; padding: 10px 16px; color: var(--text-color); text-decoration: none; font-size: 0.85rem; border-top: 1px solid var(--lined-color);">Oldest First</a>
+                @endif
             </div>
         </div>
     </div>
