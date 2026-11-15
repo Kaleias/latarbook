@@ -18,10 +18,10 @@ class RoomManagementController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'floor' => 'required|integer',
-            'capacity' => 'required|integer',
+            'floor' => 'required|integer|min:0',       // <--- FIXED
+            'capacity' => 'required|integer|min:1',    // <--- FIXED
             'amenities' => 'nullable|array',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048', // Added image validation
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
         // Handle Image Upload
@@ -49,8 +49,8 @@ class RoomManagementController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'floor' => 'required|integer',
-            'capacity' => 'required|integer',
+            'floor' => 'required|integer|min:0',       // <--- FIXED
+            'capacity' => 'required|integer|min:1',    // <--- FIXED
             'amenities' => 'nullable|array',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
