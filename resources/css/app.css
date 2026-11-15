@@ -1186,12 +1186,6 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     opacity: 0.85;
 }
 
-.week-booking.dept-hr         { background: #f472b6; }
-.week-booking.dept-finance    { background: #38bdf8; }
-.week-booking.dept-it         { background: #a78bfa; }
-.week-booking.dept-marketing  { background: #fb923c; }
-.week-booking.dept-unknown    { background: #64748b; } 
-
 .schedule-legend {
     width: 180px;
     background: var(--sec-bg-color);
@@ -1231,10 +1225,10 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     flex-shrink: 0;
 }
 
-.legend-dot--hr        { background: #f472b6; }
+/* .legend-dot--hr        { background: #f472b6; }
 .legend-dot--finance   { background: #38bdf8; }
 .legend-dot--it        { background: #a78bfa; }
-.legend-dot--marketing { background: #fb923c; }
+.legend-dot--marketing { background: #fb923c; } */
 
 /* Staff greeting banner */
 .greeting-banner {

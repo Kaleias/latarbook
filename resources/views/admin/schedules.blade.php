@@ -1,13 +1,27 @@
 <x-header />
 
+<!-- THE SLAPSTICK WRAPPER: Forces a block context inside the flex layout -->
 <div style="display: block; width: 100%; height: 100%; overflow-y: auto; position: relative;">
     <main class="schedule-page" style="margin: 0; max-width: 100%; height: auto;">
 
-        <div class="page-title-block">
-            <h1>MY SCHEDULE</h1>
-            <p>View your daily and weekly meeting schedule. Click on a meeting to see more details.</p>
+        {{-- Greeting Banner --}}
+        <div class="greeting-banner">
+            <div class="greeting-avatar">
+                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+            </div>
+            <div>
+                <h2>GOOD MORNING, {{ strtoupper(auth()->user()->name) }}!</h2>
+                <p>Here's your schedule and meeting updates for today.</p>
+                <p class="greeting-date">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>
+                    </svg>
+                    {{ now()->format('l, d F Y') }}
+                </p>
+            </div>
         </div>
 
+        {{-- Stats --}}
         <div class="bookings-stats">
             <div class="stat-card">
                 <span class="stat-label">Upcoming</span>
@@ -17,17 +31,17 @@
             <div class="stat-card">
                 <span class="stat-label">Completed</span>
                 <span class="stat-value">{{ $completed }}</span>
-                <span class="stat-sub">This Week</span>
+                <span class="stat-sub">All Time</span>
             </div>
             <div class="stat-card">
                 <span class="stat-label">Cancelled</span>
                 <span class="stat-value">{{ $cancelled }}</span>
-                <span class="stat-sub">This Week</span>
+                <span class="stat-sub">All Time</span>
             </div>
             <div class="stat-card">
                 <span class="stat-label">Hours Booked</span>
                 <span class="stat-value">{{ $totalHours }}h</span>
-                <span class="stat-sub">This Week</span>
+                <span class="stat-sub">Total Reserved</span>
             </div>
         </div>
 
@@ -49,17 +63,50 @@
             <div class="schedule-main" style="flex-shrink: 0; overflow-x: auto; width: 100%;">
                 <h2 class="schedule-heading">My Schedule</h2>
                 <p class="schedule-subheading">Weekly Schedule - 8AM - 12AM</p>
-                {{-- Make sure your week-schedule component calls showScheduleDetails(this) --}}
                 <x-week-schedule :weekStart="$weekStart" :grid="$grid" />
             </div>
 
-            <aside class="schedule-legend" style="flex-shrink: 0;">
+                <aside class="schedule-legend" style="flex-shrink: 0;">
                 <h3>Schedule Color</h3>
                 <ul>
-                    <li><span class="legend-dot legend-dot--hr"></span> HR</li>
-                    <li><span class="legend-dot legend-dot--finance"></span> Finance</li>
-                    <li><span class="legend-dot legend-dot--it"></span> IT</li>
-                    <li><span class="legend-dot legend-dot--marketing"></span> Marketing</li>
+                    @php
+                        // Re-run the exact same unique color logic for the legend
+                        $baseColors = [
+                            '#38bdf8', '#f472b6', '#a78bfa', '#fb923c', 
+                            '#22C55E', '#EAB308', '#ef4444', '#14b8a6'
+                        ];
+                        
+                        $roomColorMap = [];
+                        $usedColors = [];
+                        $allRooms = \App\Models\Room::all();
+
+                        foreach ($allRooms as $room) {
+                            $baseColor = $baseColors[$room->id % count($baseColors)];
+                            $color = $baseColor;
+                            $attempt = 0;
+                            while (in_array($color, $usedColors)) {
+                                $attempt++;
+                                $hex = str_replace('#', '', $baseColor);
+                                $r = hexdec(substr($hex, 0, 2));
+                                $g = hexdec(substr($hex, 2, 2));
+                                $b = hexdec(substr($hex, 4, 2));
+                                $shift = $attempt * 15; 
+                                $r = ($r + $shift) % 255;
+                                $g = ($g + $shift) % 255;
+                                $b = ($b + $shift) % 255;
+                                $color = sprintf("#%02x%02x%02x", $r, $g, $b);
+                            }
+                            $roomColorMap[$room->id] = $color;
+                            $usedColors[] = $color;
+                        }
+                    @endphp
+                    
+                    @foreach($allRooms as $room)
+                        <li>
+                            <span class="legend-dot" style="background: {{ $roomColorMap[$room->id] }};"></span> 
+                            {{ $room->name }}
+                        </li>
+                    @endforeach
                 </ul>
             </aside>
 
@@ -67,7 +114,7 @@
 
     </main>
 
-
+    {{-- Click-to-detail modal (Renamed ID to prevent collision) --}}
     <div id="schedule-details-modal" class="modal-overlay" style="display:none;">
         <div class="modal-card">
             <span class="modal-close" onclick="closeScheduleDetails()">&times;</span>
@@ -85,7 +132,7 @@
             </div>
         </div>
     </div>
-</div>
+</div> <!-- CLOSE THE SLAPSTICK WRAPPER -->
 
 <script>
     function showScheduleDetails(el) {
