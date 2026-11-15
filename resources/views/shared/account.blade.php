@@ -42,7 +42,7 @@
     </aside>
 
     <!-- Main Content Area -->
-    <main class="content" style="padding: 24px; flex: 1;">
+    <main class="content" style="padding: 24px; flex: 1; height: 100vh; overflow-y: auto;">
         
         @if (session('success'))
             <div class="form-success" style="margin-bottom: 20px;">{{ session('success') }}</div>
