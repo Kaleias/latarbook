@@ -28,20 +28,18 @@ class DashboardController extends Controller
             }
         }
 
-        // FIXED: Only consider a room "Booked" if it has an ongoing or upcoming meeting today.
-        // If it only had a meeting yesterday, or ended at 9 AM, it's "Available" now.
         if ($status = request('booking_status')) {
             if ($status === 'booked') {
                 $query->whereHas('bookings', function($q) {
                     $q->whereDate('start_time', today())
                       ->where('status', 'active')
-                      ->where('end_time', '>=', now()); // <--- FIXED
+                      ->where('end_time', '>=', now());
                 });
             } elseif ($status === 'available') {
                 $query->whereDoesntHave('bookings', function($q) {
                     $q->whereDate('start_time', today())
                       ->where('status', 'active')
-                      ->where('end_time', '>=', now()); // <--- FIXED
+                      ->where('end_time', '>=', now());
                 });
             }
         }
@@ -81,10 +79,8 @@ class DashboardController extends Controller
             ];
         }
 
-        // Use the helper method to calculate statuses
         $statuses = $this->calculateStatuses($rooms, $bookings);
 
-        // Sidebar counts
         $availableCount = collect($statuses)->filter(fn ($s) => $s === 'available')->count();
         $partialCount = collect($statuses)->filter(fn ($s) => $s === 'partial')->count();
         $bookedCount = collect($statuses)->filter(fn ($s) => $s === 'fully-booked')->count();
@@ -108,5 +104,119 @@ class DashboardController extends Controller
             'pendingRequests' => $pendingRequests,
             'floors' => $floors,
         ]);
+    }
+
+    public function staffRooms()
+    {
+        $rooms = Room::all();
+        
+        $bookings = Booking::whereIn('room_id', $rooms->pluck('id'))
+            ->whereDate('start_time', today())
+            ->whereIn('status', ['active', 'completed'])
+            ->get();
+
+        $statuses = $this->calculateStatuses($rooms, $bookings);
+
+        return view('staff.rooms', [
+            'rooms' => $rooms,
+            'statuses' => $statuses,
+        ]);
+    }
+
+    public function adminSchedules()
+    {
+        return $this->renderSchedules('admin.schedules', false);
+    }
+
+    public function staffSchedules()
+    {
+        return $this->renderSchedules('staff.schedules', true);
+    }
+
+    private function renderSchedules($view, $scopeToDepartment)
+    {
+        $weekStart = request('week') ? Carbon::parse(request('week'))->startOfWeek() : now()->startOfWeek();
+        $weekEnd = $weekStart->copy()->endOfWeek();
+        $now = now();
+
+        $query = Booking::with('room')
+            ->whereBetween('start_time', [$weekStart, $weekEnd])
+            ->whereIn('status', ['active', 'completed']);
+
+        if ($scopeToDepartment) {
+            $query->where('department', auth()->user()->department);
+        }
+
+        $bookings = $query->get();
+
+        $upcoming = 0;
+        $completed = 0;
+        
+        foreach ($bookings as $b) {
+            if ($b->end_time < $now) {
+                $completed++;
+            } elseif ($b->start_time > $now) {
+                $upcoming++;
+            } 
+        }
+
+        $cancelledQuery = Booking::where('status', 'cancelled')
+            ->whereBetween('start_time', [$weekStart, $weekEnd]);
+        if ($scopeToDepartment) {
+            $cancelledQuery->where('department', auth()->user()->department);
+        }
+        $cancelled = $cancelledQuery->count();
+
+        $totalHours = $bookings->sum(fn ($b) => $b->start_time->diffInMinutes($b->end_time) / 60);
+
+        // THE CRITICAL FIX: Wrap the booking in the array format
+        $grid = [];
+        foreach ($bookings as $booking) {
+            $dayIndex = $booking->start_time->dayOfWeekIso - 1; 
+            $hour = (int) $booking->start_time->format('H');
+            
+            $offsetMinutes = (int) $booking->start_time->format('i');
+            $durationMinutes = $booking->start_time->diffInMinutes($booking->end_time);
+
+            $grid[$dayIndex][$hour][] = [
+                'booking' => $booking,
+                'offset' => $offsetMinutes,
+                'duration' => $durationMinutes,
+            ];
+        }
+
+        return view($view, [
+            'weekStart' => $weekStart,
+            'grid' => $grid,
+            'upcoming' => $upcoming,
+            'completed' => $completed,
+            'cancelled' => $cancelled,
+            'totalHours' => round($totalHours),
+        ]);
+    }
+
+    private function calculateStatuses($rooms, $bookings)
+    {
+        $statuses = [];
+        
+        foreach ($rooms as $room) {
+            $bookedHours = 0;
+
+            foreach ($bookings as $booking) {
+                if ($booking->room_id == $room->id) {
+                    $bookedHours += $booking->start_time->diffInMinutes($booking->end_time) / 60;
+                }
+            }
+
+            if ($bookedHours >= 7) {
+                $statuses[$room->id] = 'fully-booked';
+            } elseif ($bookedHours >= 4) {
+                $statuses[$room->id] = 'partial';
+            } else {
+                $statuses[$room->id] = 'available';
+            }
+        }
+
+        return $statuses;
     }
 }
