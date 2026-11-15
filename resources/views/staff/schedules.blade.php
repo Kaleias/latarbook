@@ -39,7 +39,7 @@
             </h2>
             
             <div style="display: flex; gap: 10px;">
-                <a href="{{ route('admin.schedules') }}" class="btn btn-confirm" style="padding: 8px 16px; font-size: 0.8rem;">Today</a>
+                <a href="{{ route('staff.schedules') }}" class="btn btn-confirm" style="padding: 8px 16px; font-size: 0.8rem;">Today</a>
                 <a href="?week={{ $weekStart->copy()->addWeek()->format('Y-m-d') }}" class="btn btn-cancel" style="padding: 8px 16px; font-size: 1.2rem;">&rsaquo;</a>
             </div>
         </div>
