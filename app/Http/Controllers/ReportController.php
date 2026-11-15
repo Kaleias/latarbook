@@ -27,7 +27,7 @@ class ReportController extends Controller
         }
 
         // Apply Sorting
-        $direction = ($sort === 'oldest') ? 'asc' : 'desc';
+        $direction = ($sort === 'oldest') ? 'desc' : 'asc';
         $query->orderBy('start_time', $direction);
 
         // Staff only sees their department
