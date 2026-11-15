@@ -50,7 +50,6 @@ class AuthController extends Controller
 
     public function showReset(Request $request)
     {
-        // Pass the token and email to the view
         return view('authentication.resetpass', [
             'token' => $request->token,
             'email' => $request->email
@@ -70,10 +69,8 @@ class AuthController extends Controller
             'email.exists' => 'We could not find a user with that email address.'
         ]);
 
-        // 1. Generate a secure token
         $token = Str::random(64);
 
-        // 2. Save to password_resets table (or similar)
         DB::table('password_reset_tokens')->updateOrInsert(
             ['email' => $request->email],
             [
@@ -83,12 +80,11 @@ class AuthController extends Controller
             ]
         );
 
-        // 3. Redirect directly to reset page (For presentation)
-        // In production: Send email here, then redirect back with 'success'.
+        // INSTEAD OF EMAILING, WE FLASH THE TOKEN TO THE SCREEN AS A DEMO
         return redirect()->route('showReset_pass', [
             'token' => $token, 
             'email' => $request->email
-        ])->with('success', 'Identity verified. Please set a new password.');
+        ])->with('demo_code', $token);
     }
 
     public function reset(Request $request)
@@ -99,7 +95,6 @@ class AuthController extends Controller
             'password' => 'required|min:8|confirmed',
         ]);
 
-        // 1. Verify token exists and hasn't expired (60 minutes)
         $resetRecord = DB::table('password_reset_tokens')
             ->where('email', $request->email)
             ->where('token', $request->token)
@@ -109,7 +104,6 @@ class AuthController extends Controller
             return back()->withErrors(['email' => 'This password reset token is invalid or has expired.']);
         }
 
-        // 2. Update the password
         $user = User::where('email', $request->email)->first();
         if ($user) {
             $user->update([
@@ -117,7 +111,6 @@ class AuthController extends Controller
             ]);
         }
 
-        // 3. Delete the token so it can't be reused
         DB::table('password_reset_tokens')->where('email', $request->email)->delete();
 
         return redirect()->route('showlogin')->with('success', 'Your password has been reset successfully. Please log in.');

@@ -1,6 +1,11 @@
 <x-auth>
     <div class="login">
         <h2>LOGIN</h2>
+        @if (session('success'))
+            <div style="background: rgba(34, 197, 94, 0.1); border: 1px solid #22C55E; color: #22C55E; padding: 10px; border-radius: 6px; text-align: center; font-size: 0.85rem; margin-bottom: 15px;">
+                {{ session('success') }}
+            </div>
+        @endif
 
         <form action="{{ route('login') }}" method="POST">
             @csrf
