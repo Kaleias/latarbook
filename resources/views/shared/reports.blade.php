@@ -2,6 +2,10 @@
 
 <main class="reports-page">
 
+    @php
+        $reportRoute = auth()->user()->role === 'admin' ? 'reports.index' : 'staff.reports.index';
+    @endphp
+
     <div class="reports-header">
         <h1>REPORTS</h1>
         <p>{{ $bookings->count() }} Report{{ $bookings->count() === 1 ? '' : 's' }}</p>
@@ -54,9 +58,7 @@
 
     <!-- Filter Tabs -->
     <div class="bookings-filters" style="justify-content: center; margin-bottom: 20px;">
-        @php
-            $reportRoute = auth()->user()->role === 'admin' ? 'reports.index' : 'staff.reports.index';
-        @endphp
+        
 
         <a href="{{ route($reportRoute, array_merge(request()->query(), ['filter' => 'upcoming'])) }}"
            class="filter-btn {{ request('filter', 'upcoming') === 'upcoming' ? 'active' : '' }}">Upcoming</a>
