@@ -29,11 +29,15 @@
                     <h3>Booking Status</h3>
                     <label>
                         Booked Today
-                        <input type="radio" name="booking_status" value="booked" {{ request('booking_status') === 'booked' ? 'checked' : '' }}>
+                        <input type="radio" name="booking_status" value="booked" 
+                            onchange="this.form.submit()" 
+                            {{ request('booking_status') === 'booked' ? 'checked' : '' }}>
                     </label>
                     <label>
                         Not Booked
-                        <input type="radio" name="booking_status" value="available" {{ request('booking_status') === 'available' ? 'checked' : '' }}>
+                        <input type="radio" name="booking_status" value="available" 
+                            onchange="this.form.submit()" 
+                            {{ request('booking_status') === 'available' ? 'checked' : '' }}>
                     </label>
                 </div>
 
