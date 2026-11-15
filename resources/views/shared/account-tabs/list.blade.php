@@ -10,7 +10,7 @@
         </div>
     </div>
 
-    <div style="overflow-x: auto;">
+    <div style="overflow-x: auto; max-height: 500px; overflow-y: auto;">
         <table class="account-table">
             <thead>
                 <tr>
