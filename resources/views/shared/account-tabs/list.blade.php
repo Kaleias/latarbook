@@ -77,10 +77,9 @@
         <span class="modal-close" onclick="closeEditUserModal()">&times;</span>
         <h2 style="text-align: center; margin-bottom: 20px;">EDIT USER</h2>
         
-        <form id="edit-user-form" method="POST" onsubmit="return openEditUserModal(this.form)">
+        <form id="edit-user-form" method="POST">
             @csrf
             @method('PUT')
-            <input type="hidden" name="_token" value="{{ csrf_token() }}">
             
             <div class="form-group">
                 <label>Full Name</label>
@@ -113,7 +112,8 @@
 
             <div class="form-group">
                 <label>Phone Number</label>
-                <input type="tel" name="phone_number" placeholder="e.g. 0123456789" class="...">
+                <!-- FIXED: Added the missing ID here -->
+                <input type="tel" id="edit_user_phone" name="phone_number" placeholder="e.g. 0123456789">
             </div>
 
             <div class="booking-actions" style="margin-top: 24px;">
@@ -126,29 +126,33 @@
 
 <script>
     // Search Filter
-    document.getElementById('account-search').addEventListener('input', function(e) {
-        let searchTerm = e.target.value.toLowerCase();
-        let rows = document.querySelectorAll('.account-table tbody tr');
+    const accountSearch = document.getElementById('account-search');
+    if (accountSearch) {
+        accountSearch.addEventListener('input', function(e) {
+            let searchTerm = e.target.value.toLowerCase();
+            let rows = document.querySelectorAll('.account-table tbody tr');
 
-        rows.forEach(row => {
-            let text = row.textContent.toLowerCase();
-            if (text.includes(searchTerm)) {
-                row.style.display = '';
-            } else {
-                row.style.display = 'none';
-            }
+            rows.forEach(row => {
+                let text = row.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
         });
-    });
+    }
 
-    // Edit User Modal Logic
+
     function openEditUserModal(el) {
         document.getElementById('edit_user_name').value = el.dataset.name;
         document.getElementById('edit_user_email').value = el.dataset.email;
         document.getElementById('edit_user_role').value = el.dataset.role;
         document.getElementById('edit_user_department').value = el.dataset.department || '';
+        
+
         document.getElementById('edit_user_phone').value = el.dataset.phone || '';
 
-        // Set the form action dynamically using Laravel's route helper
         let actionUrl = "{{ route('account.update', '__ID__') }}";
         document.getElementById('edit-user-form').action = actionUrl.replace('__ID__', el.dataset.id);
 
