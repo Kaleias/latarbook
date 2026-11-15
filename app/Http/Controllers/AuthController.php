@@ -5,6 +5,10 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -27,10 +31,9 @@ class AuthController extends Controller
                 return redirect()->route('adminHome');
             }
 
-            return redirect()->route('staff.schedules'); // Sends staff to their dashboard
+            return redirect()->route('staff.schedules');
         }
 
-        // Changed key to 'email' so @error('email') shows the message in Blade
         throw ValidationException::withMessages([
             'email' => 'The provided credentials do not match our records.',
         ]);
@@ -45,9 +48,13 @@ class AuthController extends Controller
         return redirect()->route('showlogin');
     }
 
-    public function showReset()
+    public function showReset(Request $request)
     {
-        return view('authentication.resetpass');
+        // Pass the token and email to the view
+        return view('authentication.resetpass', [
+            'token' => $request->token,
+            'email' => $request->email
+        ]);
     }
 
     public function showForgot()
@@ -55,15 +62,64 @@ class AuthController extends Controller
         return view('authentication.forgotpass');
     }
 
-    public function reset()
+    public function forgot(Request $request)
     {
-        // TODO: Implement password reset logic
-        abort(404, 'Password reset not implemented yet.');
+        $request->validate([
+            'email' => 'required|email|exists:users,email',
+        ], [
+            'email.exists' => 'We could not find a user with that email address.'
+        ]);
+
+        // 1. Generate a secure token
+        $token = Str::random(64);
+
+        // 2. Save to password_resets table (or similar)
+        DB::table('password_reset_tokens')->updateOrInsert(
+            ['email' => $request->email],
+            [
+                'email' => $request->email,
+                'token' => $token,
+                'created_at' => now()
+            ]
+        );
+
+        // 3. Redirect directly to reset page (For presentation)
+        // In production: Send email here, then redirect back with 'success'.
+        return redirect()->route('showReset_pass', [
+            'token' => $token, 
+            'email' => $request->email
+        ])->with('success', 'Identity verified. Please set a new password.');
     }
 
-    public function forgot()
+    public function reset(Request $request)
     {
-        // TODO: Implement forgot password logic
-        abort(404, 'Forgot password not implemented yet.');
+        $request->validate([
+            'token' => 'required',
+            'email' => 'required|email',
+            'password' => 'required|min:8|confirmed',
+        ]);
+
+        // 1. Verify token exists and hasn't expired (60 minutes)
+        $resetRecord = DB::table('password_reset_tokens')
+            ->where('email', $request->email)
+            ->where('token', $request->token)
+            ->first();
+
+        if (!$resetRecord || \Carbon\Carbon::parse($resetRecord->created_at)->addMinutes(60)->isPast()) {
+            return back()->withErrors(['email' => 'This password reset token is invalid or has expired.']);
+        }
+
+        // 2. Update the password
+        $user = User::where('email', $request->email)->first();
+        if ($user) {
+            $user->update([
+                'password' => Hash::make($request->password)
+            ]);
+        }
+
+        // 3. Delete the token so it can't be reused
+        DB::table('password_reset_tokens')->where('email', $request->email)->delete();
+
+        return redirect()->route('showlogin')->with('success', 'Your password has been reset successfully. Please log in.');
     }
 }
