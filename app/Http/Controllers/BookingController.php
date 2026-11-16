@@ -28,9 +28,7 @@ class BookingController extends Controller
         $upcoming = $statsBookings->where('status', 'active')
             ->filter(fn ($b) => $b->start_time > $now)->count();
             
-        // Completed = Has ended (Strictly past)
-        $completed = $statsBookings->where('status', 'active')
-            ->filter(fn ($b) => $b->end_time < $now)->count();
+        $completed = $statsBookings->filter(fn ($b) => $b->end_time < $now && $b->status !== 'cancelled')->count();
             
         $cancelled = $statsBookings->where('status', 'cancelled')->count();
         
