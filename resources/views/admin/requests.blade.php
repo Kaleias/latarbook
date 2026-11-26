@@ -14,9 +14,15 @@
         </div>
     @endif
 
-    <div class="reports-list">
+    <!-- ADDED: Search Bar -->
+    <div class="reports-search" style="display: flex; justify-content: center; margin-bottom: 20px;">
+        <input type="search" id="request-search" placeholder="Search by name, room, or reason..." autocomplete="off" style="width: 100%; max-width: 500px; padding: 10px 16px; background: var(--bg-color); border: 1px solid var(--lined-color); border-radius: 8px; color: var(--text-color); font-size: 0.85rem;">
+    </div>
+
+    <div class="reports-list" id="requests-list">
         @forelse($requests as $req)
-            <div class="report-row">
+            <!-- ADDED: data-searchable attribute for JS filtering -->
+            <div class="report-row" data-searchable="{{ strtolower($req->title . ' ' . ($req->user->name ?? '') . ' ' . ($req->room->name ?? '') . ' ' . $req->reason) }}">
                 <div class="report-row-header">
                     <div>
                         <h3>
@@ -40,7 +46,6 @@
                                 <button type="submit" class="btn btn-confirm" style="width: 100%; height: 38px; padding: 0; display: flex; justify-content: center; align-items: center; box-sizing: border-box; font-size: 0.8rem;">Approve</button>
                             </form>
                             
-                            <!-- CHANGED: Calls openRejectModal instead of prompt -->
                             <form id="reject-form-{{ $req->id }}" method="POST" action="{{ route('admin.requests.action', $req->id) }}" onsubmit="return openRejectModal(event, {{ $req->id }});" style="width: 100%; margin: 0;">
                                 @csrf
                                 <input type="hidden" name="action" value="reject">
@@ -77,13 +82,31 @@
 </div>
 
 <script>
+    // Search Filter Logic
+    const requestSearch = document.getElementById('request-search');
+    if (requestSearch) {
+        requestSearch.addEventListener('input', function(e) {
+            let searchTerm = e.target.value.toLowerCase().trim();
+            let requestRows = document.querySelectorAll('.report-row');
+            
+            requestRows.forEach(row => {
+                let searchableText = row.dataset.searchable.toLowerCase();
+                if (searchableText.includes(searchTerm)) {
+                    row.style.display = ''; 
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    }
+
     // Custom Reject Modal Logic
     let currentRejectFormId = null;
 
     function openRejectModal(event, reqId) {
-        event.preventDefault(); // Stop the form from submitting immediately
+        event.preventDefault();
         currentRejectFormId = reqId;
-        document.getElementById('reject-reason-input').value = ''; // Clear previous input
+        document.getElementById('reject-reason-input').value = '';
         document.getElementById('reject-modal').style.display = 'flex';
         return false;
     }
@@ -101,21 +124,18 @@
             return;
         }
 
-        // Set the hidden input value in the specific form
         const hiddenInput = document.getElementById('admin_note_' + currentRejectFormId);
         if (hiddenInput) {
             hiddenInput.value = reason;
         }
 
-        // Submit the form normally (without the onsubmit event re-triggering)
         const form = document.getElementById('reject-form-' + currentRejectFormId);
         if (form) {
-            form.onsubmit = null; // Remove the intercept so it actually submits
+            form.onsubmit = null;
             form.submit();
         }
     }
 
-    // Close modal when clicking outside
     document.getElementById('reject-modal').addEventListener('click', function(e) {
         if (e.target === this) closeRejectModal();
     });

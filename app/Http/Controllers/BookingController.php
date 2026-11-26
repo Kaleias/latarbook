@@ -134,7 +134,12 @@ class BookingController extends Controller
 
     public function requestsIndex()
     {
-        $requests = BookingRequest::with(['user', 'room'])->orderBy('created_at', 'desc')->get();
+        // 1. Sort Pending to the top, then by newest date
+        $requests = BookingRequest::with(['user', 'room'])
+            ->orderByRaw("FIELD(status, 'pending') DESC")
+            ->orderBy('created_at', 'desc')
+            ->get();
+
         return view('admin.requests', compact('requests'));
     }
 
