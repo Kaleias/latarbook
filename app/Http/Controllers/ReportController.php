@@ -70,19 +70,19 @@ class ReportController extends Controller
     {
         $report = Report::findOrFail($id);
 
-        // If the file has a password, check it
         if ($report->password) {
             if (!$request->has('pass') || !Hash::check($request->pass, $report->password)) {
                 return back()->withErrors(['file_password' => 'Incorrect or missing password for this file.']);
             }
         }
 
-        $path = Storage::path('reports/' . $report->filename);
-        if (!file_exists($path)) {
-            abort(404, 'File not found.');
+
+        if (!Storage::exists('reports/' . $report->filename)) {
+            abort(404, 'File not found on the server.');
         }
         
-        return response()->download($path, $report->original_name);
+
+        return Storage::download('reports/' . $report->filename, $report->original_name);
     }
 
     // Delete the file from storage and database
