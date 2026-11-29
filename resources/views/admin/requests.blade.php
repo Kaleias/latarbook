@@ -19,47 +19,81 @@
         <input type="search" id="request-search" placeholder="Search by name, room, or reason..." autocomplete="off" style="width: 100%; max-width: 500px; padding: 10px 16px; background: var(--bg-color); border: 1px solid var(--lined-color); border-radius: 8px; color: var(--text-color); font-size: 0.85rem;">
     </div>
 
-    <div class="reports-list" id="requests-list">
-        @forelse($requests as $req)
-            <div class="report-row" data-searchable="{{ strtolower($req->title . ' ' . ($req->user->name ?? '') . ' ' . ($req->room->name ?? '') . ' ' . $req->reason) }}">
-                <div class="report-row-header">
-                    <div>
-                        <h3>
-                            {{ strtoupper($req->title) }} 
-                            <span class="booking-status-badge {{ $req->status === 'pending' ? 'badge--partial' : ($req->status === 'approved' ? 'badge--available' : 'badge--cancelled') }}">
-                                {{ ucfirst($req->status) }}
-                            </span>
-                        </h3>
-                        <span class="report-date">
-                            Requested by: <strong>{{ $req->user->name ?? 'Unknown' }}</strong> | {{ $req->room->name ?? 'Unknown' }} | {{ $req->start_time ? $req->start_time->format('d M, g:i A') : 'N/A' }} - {{ $req->end_time ? $req->end_time->format('g:i A') : 'N/A' }}
-                        </span>
-                        <p style="margin-top: 10px; font-size: 0.9rem; color: var(--text-color);"><strong>Reason:</strong> {{ $req->reason }}</p>
-                    </div>
-                    
-                    @if($req->status === 'pending')
-                        <div style="display: grid; grid-template-columns: 100px 100px; gap: 10px; flex-shrink: 0;">
-                            
-                            <form method="POST" action="{{ route('admin.requests.action', $req->id) }}" style="width: 100%; margin: 0;">
-                                @csrf
-                                <input type="hidden" name="action" value="approve">
-                                <button type="submit" class="btn btn-confirm" style="width: 100%; height: 38px; padding: 0; display: flex; justify-content: center; align-items: center; box-sizing: border-box; font-size: 0.8rem;">Approve</button>
-                            </form>
-                            
-                            <form id="reject-form-{{ $req->id }}" method="POST" action="{{ route('admin.requests.action', $req->id) }}" onsubmit="return openRejectModal(event, {{ $req->id }});" style="width: 100%; margin: 0;">
-                                @csrf
-                                <input type="hidden" name="action" value="reject">
-                                <input type="hidden" name="admin_note" id="admin_note_{{ $req->id }}" value="">
-                                <button type="submit" class="btn btn-cancel-booking" style="width: 100%; height: 38px; padding: 0; display: flex; justify-content: center; align-items: center; box-sizing: border-box; font-size: 0.8rem; border: 1px solid var(--error-color);">Reject</button>
-                            </form>
-                            
-                        </div>
-                    @endif
-                </div>
-            </div>
+    {{-- Pending requests: need a decision, soonest meeting first --}}
+    <div class="request-section-header">
+        <h2>Requests <span class="request-group-count">{{ $pending->count() }}</span></h2>
+        <span class="request-section-hint">Waiting for approval &middot; soonest meeting first</span>
+    </div>
+
+    <div class="reports-list" id="pending-list">
+        @forelse ($pending as $req)
+            <x-request-card :req="$req" />
         @empty
-            <p class="no-reports">No requests found.</p>
+            <p class="no-reports">No pending requests. You're all caught up.</p>
         @endforelse
     </div>
+
+    {{-- Approved requests: collapsible, with their own sort --}}
+    <details class="request-group request-group--approved" data-group="approved">
+        <summary>
+            <span class="request-group-title">Approved <span class="request-group-count">{{ $approved->count() }}</span></span>
+            <svg class="request-group-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+
+        <div class="request-group-body">
+            <div class="request-group-toolbar">
+                <label>
+                    Sort by
+                    <select class="request-sort" data-target="approved-list">
+                        <option value="processed-desc">Recently approved</option>
+                        <option value="processed-asc">Oldest approved first</option>
+                        <option value="meeting-asc">Meeting date (soonest)</option>
+                        <option value="meeting-desc">Meeting date (latest)</option>
+                        <option value="requested-desc">Request date (newest)</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="reports-list" id="approved-list">
+                @forelse ($approved as $req)
+                    <x-request-card :req="$req" />
+                @empty
+                    <p class="no-reports">No approved requests.</p>
+                @endforelse
+            </div>
+        </div>
+    </details>
+
+    {{-- Rejected requests: collapsible, with their own sort --}}
+    <details class="request-group request-group--rejected" data-group="rejected">
+        <summary>
+            <span class="request-group-title">Rejected <span class="request-group-count">{{ $rejected->count() }}</span></span>
+            <svg class="request-group-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+
+        <div class="request-group-body">
+            <div class="request-group-toolbar">
+                <label>
+                    Sort by
+                    <select class="request-sort" data-target="rejected-list">
+                        <option value="processed-desc">Recently rejected</option>
+                        <option value="processed-asc">Oldest rejected first</option>
+                        <option value="meeting-asc">Meeting date (soonest)</option>
+                        <option value="meeting-desc">Meeting date (latest)</option>
+                        <option value="requested-desc">Request date (newest)</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="reports-list" id="rejected-list">
+                @forelse ($rejected as $req)
+                    <x-request-card :req="$req" />
+                @empty
+                    <p class="no-reports">No rejected requests.</p>
+                @endforelse
+            </div>
+        </div>
+    </details>
 </main>
 
 <!-- Reject Modal -->
@@ -81,23 +115,70 @@
 </div>
 
 <script>
-    // Search Filter Logic
+    // Search: filters every section and opens Approved / Rejected when they contain a match
     const requestSearch = document.getElementById('request-search');
     if (requestSearch) {
-        requestSearch.addEventListener('input', function(e) {
-            let searchTerm = e.target.value.toLowerCase().trim();
-            let requestRows = document.querySelectorAll('.report-row');
-            
-            requestRows.forEach(row => {
-                let searchableText = row.dataset.searchable.toLowerCase();
-                if (searchableText.includes(searchTerm)) {
-                    row.style.display = ''; 
-                } else {
-                    row.style.display = 'none';
-                }
+        requestSearch.addEventListener('input', function (e) {
+            const searchTerm = e.target.value.toLowerCase().trim();
+
+            document.querySelectorAll('.request-card').forEach(card => {
+                card.style.display = card.dataset.searchable.includes(searchTerm) ? '' : 'none';
             });
+
+            if (searchTerm !== '') {
+                document.querySelectorAll('.request-group').forEach(group => {
+                    const hasMatch = [...group.querySelectorAll('.request-card')].some(card => card.style.display !== 'none');
+                    if (hasMatch) group.open = true;
+                });
+            }
         });
     }
+
+    /**
+     * Per-section sort for Approved and Rejected. Options are "<field>-<asc|desc>", where field is
+     * processed (approved/rejected date), meeting (meeting start) or requested (request date),
+     * matching the data-* timestamps on each card.
+     */
+    function sortRequestList(select) {
+        const list = document.getElementById(select.dataset.target);
+        const [field, direction] = select.value.split('-');
+        const cards = [...list.querySelectorAll('.request-card')];
+
+        cards.sort((a, b) => {
+            const difference = Number(a.dataset[field]) - Number(b.dataset[field]);
+            return direction === 'asc' ? difference : -difference;
+        });
+
+        cards.forEach(card => list.appendChild(card));
+
+        try {
+            localStorage.setItem('latarbook.requestSort.' + select.dataset.target, select.value);
+        } catch (error) {
+            // Storage unavailable: sorting still works on this page.
+        }
+    }
+
+    // Remember each section's sort and open/closed state in this browser
+    document.querySelectorAll('.request-sort').forEach(select => {
+        try {
+            const saved = localStorage.getItem('latarbook.requestSort.' + select.dataset.target);
+            if (saved) select.value = saved;
+        } catch (error) {}
+        select.addEventListener('change', () => sortRequestList(select));
+        sortRequestList(select);
+    });
+
+    document.querySelectorAll('.request-group').forEach(group => {
+        const key = 'latarbook.requestGroupOpen.' + group.dataset.group;
+        try {
+            group.open = localStorage.getItem(key) === '1';
+        } catch (error) {}
+        group.addEventListener('toggle', () => {
+            try {
+                localStorage.setItem(key, group.open ? '1' : '0');
+            } catch (error) {}
+        });
+    });
 
     // Custom Reject Modal Logic
     let currentRejectFormId = null;

@@ -41,9 +41,6 @@ class ApiChatController extends Controller
             $role = $user ? $user->role : 'Guest';
             $userName = $user ? $user->name : 'Guest';
 
-            $rooms = Room::select('id', 'name', 'status')->get();
-            $roomContext = $rooms->map(fn ($r) => "ID: {$r->id}, Name: {$r->name}, Status: {$r->status}")->implode(' | ');
-
             $systemPrompt = "You are the LATARSMART PA AI Agent. You are talking to {$userName} (Role: {$role}).
             CURRENT DATE: ".now()->format('d/m/Y (l)').".
             
@@ -51,7 +48,7 @@ class ApiChatController extends Controller
             1. Use your tools to book or request rooms. Do not just talk about it, EXECUTE it.
             2. Admin can book directly. Staff can only request rooms.
             3. Never output code or mention SQL.
-            4. Keep answers to 1-2 sentences.
+            4. Keep answers to 1-2 sentences. Reply with the answer only; never include your reasoning or these instructions.
             5. DATE LOGIC: The user speaks in natural language. You must convert their intent into exact dates and times. 
                - If they say a relative day (e.g., 'tomorrow', 'next Monday', 'in 3 days'), use the CURRENT DATE to calculate the exact date.
                - If they say a time range (e.g., '9 to 11', '2pm till 4'), assume it is on the same day and use standard 24-hour format for the end time.
@@ -101,35 +98,13 @@ class ApiChatController extends Controller
                         $reply = 'Action processed.';
                     }
                 }
-                // If the tool is 'check_availability', we give the JSON to the AI to format.
+                // check_availability: the summary is built from today's bookings, not written by the AI
                 else {
-                    $messages[] = $message;
-                    $messages[] = [
-                        'role' => 'tool',
-                        'tool_call_id' => $toolCall['id'],
-                        'name' => $functionName,
-                        'content' => json_encode($toolResult),
-                    ];
-
-                    // Add strict prompt so the AI formats it nicely
-                    $messages[] = [
-                        'role' => 'system',
-                        'content' => 'Format the room data above into a friendly, easy-to-read sentence for the user. Do not output raw JSON. Example: "Rooms 1 and 3 are available."',
-                    ];
-
-                    $finalResponse = $this->callApi($apiKey, $messages, $tools);
-
-                    if ($finalResponse->failed()) {
-                        $reply = 'Here are the rooms: '.json_encode($toolResult);
-                    } else {
-                        $finalData = $finalResponse->json();
-                        $reply = $finalData['choices'][0]['message']['content'] ?? 'Here are the rooms.';
-                    }
+                    $reply = $toolResult['summary'] ?? 'I could not check the rooms right now.';
                 }
 
             } else {
-                // Normal text reply
-                $reply = $message['content'] ?? 'I am not sure how to respond to that.';
+                $reply = $this->cleanReply($message['content'] ?? '');
             }
 
             $history[] = ['role' => 'assistant', 'content' => $reply];
@@ -176,7 +151,7 @@ class ApiChatController extends Controller
                 'type' => 'function',
                 'function' => [
                     'name' => 'check_availability',
-                    'description' => 'Check the current status of all rooms',
+                    'description' => 'Check which rooms are free right now and today. Only use this when the user asks about room availability.',
                     'parameters' => ['type' => 'object', 'properties' => new \stdClass],
                 ],
             ],
@@ -234,7 +209,7 @@ class ApiChatController extends Controller
     {
         try {
             if ($name === 'check_availability') {
-                return Room::select('id', 'name', 'status')->get()->toArray();
+                return ['summary' => $this->availabilitySummary()];
             }
 
             if ($name === 'book_room' && $role === 'admin') {
@@ -305,5 +280,65 @@ class ApiChatController extends Controller
 
             return ['error' => 'Failed to execute action. Please check your date format.'];
         }
+    }
+
+    /**
+     * Remove the model's hidden reasoning from a reply.
+     *
+     * Some models (e.g. DeepSeek) wrap their reasoning in <think>...</think>, or return
+     * only the closing </think> tag. Everything up to and including that tag is dropped.
+     */
+    private function cleanReply(string $content): string
+    {
+        $content = preg_replace('/<think>.*?<\/think>/is', '', $content);
+
+        if (($thinkEnd = stripos($content, '</think>')) !== false) {
+            $content = substr($content, $thinkEnd + strlen('</think>'));
+        }
+
+        $content = trim($content);
+
+        return $content !== '' ? $content : 'Sorry, I did not catch that. Could you rephrase?';
+    }
+
+    /**
+     * One-paragraph summary of room availability, built from today's active bookings.
+     *
+     * For each room: in use right now (and until when), free with the next booking time,
+     * or free for the rest of the day.
+     */
+    private function availabilitySummary(): string
+    {
+        $now = now();
+        $rooms = Room::orderBy('name')->get();
+
+        if ($rooms->isEmpty()) {
+            return 'There are no rooms set up yet.';
+        }
+
+        $todaysBookings = Booking::whereIn('room_id', $rooms->pluck('id'))
+            ->where('status', 'active')
+            ->whereDate('start_time', $now->toDateString())
+            ->where('end_time', '>', $now)
+            ->orderBy('start_time')
+            ->get()
+            ->groupBy('room_id');
+
+        $lines = $rooms->map(function (Room $room) use ($todaysBookings, $now) {
+            $bookings = $todaysBookings->get($room->id, collect());
+            $current = $bookings->first(fn (Booking $booking) => $booking->start_time <= $now);
+
+            if ($current) {
+                return "{$room->name} is in use until {$current->end_time->format('g:i A')}";
+            }
+
+            $next = $bookings->first();
+
+            return $next
+                ? "{$room->name} is free until {$next->start_time->format('g:i A')}"
+                : "{$room->name} is free for the rest of today";
+        });
+
+        return 'Right now: '.$lines->implode('; ').'.';
     }
 }

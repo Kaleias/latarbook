@@ -78,8 +78,8 @@ class AuthController extends Controller
      * Send a 6-digit password reset code.
      *
      * The code is stored hashed in password_reset_tokens (replacing any earlier code for that email)
-     * and is valid for RESET_CODE_MINUTES. It is emailed to the user, or, in demo mode
-     * (DEMO_PASSWORD_RESET=true), shown on the reset page instead.
+     * and is valid for RESET_CODE_MINUTES. Depending on PASSWORD_RESET_SHOW_CODE it is shown
+     * on the reset page or sent to the user's email address.
      */
     public function forgot(Request $request)
     {
@@ -98,8 +98,8 @@ class AuthController extends Controller
         );
         RateLimiter::clear($this->resetAttemptsKey($user->email));
 
-        if (config('app.demo_password_reset')) {
-            return redirect()->route('showReset_pass', ['email' => $user->email])->with('demo_code', $code);
+        if (config('app.password_reset_show_code')) {
+            return redirect()->route('showReset_pass', ['email' => $user->email])->with('reset_code', $code);
         }
 
         try {

@@ -9,7 +9,7 @@ Copy the code below and save it as `README.md` in the root of your project folde
 ```markdown
 # LATARSMART PA - Meeting Room Booking System
 
-🔗 **Live Demo:** [https://latarbook.laravel.cloud](https://latarbook.laravel.cloud)
+🔗 **Live Site:** [https://latarbook.laravel.cloud](https://latarbook.laravel.cloud)
 
 ![Laravel](https://img.shields.io/badge/Laravel-11.x-FF2D20?style=for-the-badge&logo=laravel)
 ![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)

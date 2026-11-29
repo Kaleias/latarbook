@@ -112,6 +112,12 @@
                 <input type="tel" id="edit_user_phone" name="phone_number" placeholder="e.g. 0123456789">
             </div>
 
+            <div class="form-group">
+                <label>New Password <span style="font-weight: normal; text-transform: none; color: var(--muted-color);">(optional)</span></label>
+                <input type="password" id="edit_user_new_password" name="new_password" minlength="8" autocomplete="new-password" placeholder="Leave blank to keep the current password">
+                @error('new_password') <span style="color: var(--error-color); font-size: 0.8rem;">{{ $message }}</span> @enderror
+            </div>
+
             <div class="booking-actions" style="margin-top: 24px;">
                 <button type="button" class="btn btn-cancel" onclick="closeEditUserModal()">CANCEL</button>
                 <button type="submit" class="btn btn-confirm">SAVE CHANGES</button>
@@ -144,6 +150,7 @@
         document.getElementById('edit_user_role').value = el.dataset.role;
         document.getElementById('edit_user_department').value = el.dataset.department || '';
         document.getElementById('edit_user_phone').value = el.dataset.phone || '';
+        document.getElementById('edit_user_new_password').value = '';
 
         let actionUrl = "{{ route('account.update', '__ID__') }}";
         document.getElementById('edit-user-form').action = actionUrl.replace('__ID__', el.dataset.id);

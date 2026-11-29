@@ -1,8 +1,9 @@
 <?php
 
+use App\Models\Booking;
 use App\Models\Room;
-use App\Models\User;
 // use App\Models\Booking;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 
@@ -66,4 +67,49 @@ test('the ai can successfully book a room via tool calling', function () {
         'title' => 'AI Generated Meeting',
         'user_id' => $admin->id,
     ]);
+});
+
+test('the model reasoning is removed from chat replies', function () {
+    config(['services.featherless.key' => 'test-key']);
+    $staff = User::factory()->staff()->create();
+
+    Http::fake([
+        'api.featherless.ai/*' => Http::response([
+            'choices' => [[
+                'message' => ['content' => 'Use natural language. Keep it to 1-2 sentences.</think>Hello! How can I help you book a room today?'],
+            ]],
+        ], 200),
+    ]);
+
+    $this->actingAs($staff)->postJson(route('chat'), ['message' => 'testing'])
+        ->assertOk()
+        ->assertExactJson(['reply' => 'Hello! How can I help you book a room today?']);
+});
+
+test('room availability is answered from real bookings without a second AI call', function () {
+    config(['services.featherless.key' => 'test-key']);
+    $staff = User::factory()->staff()->create();
+    $busyRoom = Room::create(['name' => 'Busy Room', 'floor' => 1, 'capacity' => 10, 'image' => 'room1.jpeg', 'status' => 'available', 'amenities' => [], 'bookings_today' => 0]);
+    Room::create(['name' => 'Quiet Room', 'floor' => 1, 'capacity' => 10, 'image' => 'room1.jpeg', 'status' => 'available', 'amenities' => [], 'bookings_today' => 0]);
+
+    $this->travelTo(now()->setTime(10, 0));
+    Booking::create([
+        'room_id' => $busyRoom->id, 'user_id' => $staff->id, 'title' => 'Sync',
+        'start_time' => now()->setTime(9, 30), 'end_time' => now()->setTime(11, 0),
+        'attendees' => 3, 'chairperson' => 'A', 'booked_by' => 'A', 'department' => 'hr', 'status' => 'active',
+    ]);
+
+    Http::fake([
+        'api.featherless.ai/*' => Http::response([
+            'choices' => [[
+                'message' => ['tool_calls' => [['id' => 'call_1', 'function' => ['name' => 'check_availability', 'arguments' => '{}']]]],
+            ]],
+        ], 200),
+    ]);
+
+    $this->actingAs($staff)->postJson(route('chat'), ['message' => 'Which rooms are free?'])
+        ->assertOk()
+        ->assertExactJson(['reply' => 'Right now: Busy Room is in use until 11:00 AM; Quiet Room is free for the rest of today.']);
+
+    Http::assertSentCount(1);
 });

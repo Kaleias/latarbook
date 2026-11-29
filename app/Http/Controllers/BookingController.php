@@ -144,15 +144,19 @@ class BookingController extends Controller
         return redirect()->back()->with('success', 'Booking updated successfully.');
     }
 
+    /**
+     * Booking requests page: pending requests first (soonest meeting first),
+     * then approved and rejected requests in their own collapsible sections (most recently processed first).
+     */
     public function requestsIndex()
     {
-        // 1. Sort Pending to the top, then by newest date
-        $requests = BookingRequest::with(['user', 'room'])
-            ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
-            ->orderBy('created_at', 'desc')
-            ->get();
+        $requests = BookingRequest::with(['user', 'room'])->get();
 
-        return view('admin.requests', compact('requests'));
+        $pending = $requests->where('status', 'pending')->sortBy('start_time')->values();
+        $approved = $requests->where('status', 'approved')->sortByDesc('updated_at')->values();
+        $rejected = $requests->where('status', 'rejected')->sortByDesc('updated_at')->values();
+
+        return view('admin.requests', compact('pending', 'approved', 'rejected'));
     }
 
     /**

@@ -201,6 +201,10 @@ class ProfileController extends Controller
         return redirect()->route('account.index', ['tab' => 'list'])->with('success', 'Account created successfully.');
     }
 
+    /**
+     * Admin edits a user's details. A new password can also be set here
+     * (for example when a user can't receive the reset email); leaving it blank keeps the current one.
+     */
     public function updateUser(Request $request, $id)
     {
         $user = User::findOrFail($id);
@@ -212,6 +216,7 @@ class ProfileController extends Controller
             'role' => 'required|in:admin,staff',
             'department' => ['nullable', Rule::exists('departments', 'code')],
             'phone_number' => 'nullable|string|min:10|max:20',
+            'new_password' => 'nullable|string|min:8',
         ]);
 
         // Keep digits only
@@ -220,12 +225,19 @@ class ProfileController extends Controller
             $phone = preg_replace('/[^0-9]/', '', $validated['phone_number']);
         }
 
-        $user->update([
+        $accountChanges = [
             'name' => $validated['name'],
             'email' => $validated['email'],
             'role' => $validated['role'],
             'department' => $validated['department'],
-        ]);
+        ];
+
+        // Optional: the admin sets a new password for the user (left blank = unchanged)
+        if (! empty($validated['new_password'])) {
+            $accountChanges['password'] = Hash::make($validated['new_password']);
+        }
+
+        $user->update($accountChanges);
 
         $profile->update([
             'department' => $validated['department'],

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Mail;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
-    config(['app.demo_password_reset' => false]);
+    config(['app.password_reset_show_code' => false]);
     Mail::fake();
 });
 
@@ -114,11 +114,47 @@ test('a mail failure shows a friendly error instead of crashing', function () {
         ->assertSessionHasErrors('email');
 });
 
-test('demo mode shows the code instead of emailing it', function () {
-    config(['app.demo_password_reset' => true]);
+test('in email mode the code is not shown on the website', function () {
+    User::factory()->staff()->create(['email' => 'ali@latar.com']);
+    $code = requestResetCode('ali@latar.com');
+
+    $this->get(route('showReset_pass', ['email' => 'ali@latar.com']))
+        ->assertOk()
+        ->assertDontSee($code);
+});
+
+test('with show-code on, the code is shown on the reset page instead of emailed', function () {
+    config(['app.password_reset_show_code' => true]);
     User::factory()->staff()->create(['email' => 'ali@latar.com']);
 
-    $this->post(route('forgot_pass'), ['email' => 'ali@latar.com'])->assertSessionHas('demo_code');
+    $this->post(route('forgot_pass'), ['email' => 'ali@latar.com'])->assertSessionHas('reset_code');
 
     Mail::assertNothingSent();
+});
+
+test('admin can set a new password for a user', function () {
+    $admin = User::factory()->admin()->create();
+    $staff = User::factory()->staff()->create(['email' => 'ali@latar.com', 'department' => 'hr']);
+
+    $this->actingAs($admin)->put(route('account.update', $staff->id), [
+        'name' => $staff->name,
+        'email' => 'ali@latar.com',
+        'role' => 'staff',
+        'department' => 'hr',
+        'new_password' => 'set-by-admin-1',
+    ])->assertSessionHasNoErrors();
+
+    expect(Hash::check('set-by-admin-1', $staff->fresh()->password))->toBeTrue();
+});
+
+test('leaving the new password blank keeps the old one', function () {
+    $admin = User::factory()->admin()->create();
+    $staff = User::factory()->staff()->create(['email' => 'ali@latar.com', 'department' => 'hr']);
+    $oldHash = $staff->password;
+
+    $this->actingAs($admin)->put(route('account.update', $staff->id), [
+        'name' => 'Ali', 'email' => 'ali@latar.com', 'role' => 'staff', 'department' => 'hr', 'new_password' => '',
+    ])->assertSessionHasNoErrors();
+
+    expect($staff->fresh()->password)->toBe($oldHash);
 });

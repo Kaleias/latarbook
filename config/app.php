@@ -69,17 +69,16 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Demo Password Reset
+    | Password Reset Code Delivery
     |--------------------------------------------------------------------------
     |
-    | When true, the forgot-password page shows the reset code on screen
-    | instead of emailing it. Turn this off (DEMO_PASSWORD_RESET=false)
-    | once a mail service is configured, because anyone who knows an
-    | email address can reset that account while it is on.
+    | true: the 6-digit reset code is shown on the reset page.
+    | false: the code is sent to the user's email address (requires a
+    | working mailer, see the MAIL_* settings).
     |
     */
 
-    'demo_password_reset' => (bool) env('DEMO_PASSWORD_RESET', true),
+    'password_reset_show_code' => (bool) env('PASSWORD_RESET_SHOW_CODE', true),
 
     /*
     |--------------------------------------------------------------------------

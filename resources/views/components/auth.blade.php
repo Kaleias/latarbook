@@ -44,6 +44,7 @@
             background: var(--bg-color);
             color: var(--text-color);
             min-height: 100vh;
+            display: flow-root; /* keeps the logo and card margins inside the page, so it doesn't scroll by a few pixels */
         }
 
         .logo {
@@ -214,6 +215,37 @@
             font-size: 3rem;
         }
     
+        /* --- Compact card (pages with many fields, e.g. reset password) --- */
+        .background:has(.login--compact) .logo {
+            margin-top: 1rem;
+            font-size: 2.5rem;
+        }
+
+        .login.login--compact {
+            margin: 1rem auto;
+            padding: 1.5rem 2rem;
+            gap: 0.5rem;
+        }
+
+        .login--compact .creds {
+            gap: 0.3rem;
+        }
+
+        .login--compact .creds h2 {
+            margin: 0.3rem 0 0.1rem 0;
+        }
+
+        .login--compact .creds input[type="email"],
+        .login--compact .creds input[type="password"],
+        .login--compact .creds input[type="text"] {
+            padding: 0.55rem 0.9rem;
+        }
+
+        .login--compact button {
+            margin-top: 0.6rem;
+            padding: 0.65rem;
+        }
+
         /* --- Phones: let the card and inputs shrink to the screen width --- */
         @media (max-width: 480px) {
             .creds input[type="email"],

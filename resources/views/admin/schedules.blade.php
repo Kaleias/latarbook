@@ -62,59 +62,17 @@
             </div>
         </div>
 
-        <div class="schedule-layout" style="display: flex; align-items: flex-start; flex-shrink: 0; width: 100%;">
-
-            <div class="schedule-main" style="flex-shrink: 0; overflow-x: auto; width: 100%;">
-                <h2 class="schedule-heading">My Schedule</h2>
-                <p class="schedule-subheading">Weekly Schedule - 8AM - 12AM</p>
-                <x-week-schedule :weekStart="$weekStart" :grid="$grid" />
+        <section class="agenda-card">
+            <div class="agenda-card-header">
+                <div>
+                    <h2 class="schedule-heading">My Schedule</h2>
+                    <p class="schedule-subheading">Meetings this week. Click one for details.</p>
+                </div>
+                <x-schedule-legend />
             </div>
 
-                <aside class="schedule-legend" style="flex-shrink: 0;">
-                <h3>Schedule Color</h3>
-                <ul>
-                    @php
-                        // Same color logic as the week grid, so the legend colors match
-                        $baseColors = [
-                            '#38bdf8', '#f472b6', '#a78bfa', '#fb923c', 
-                            '#22C55E', '#EAB308', '#ef4444', '#14b8a6'
-                        ];
-                        
-                        $roomColorMap = [];
-                        $usedColors = [];
-                        $allRooms = \App\Models\Room::all();
-
-                        foreach ($allRooms as $room) {
-                            $baseColor = $baseColors[$room->id % count($baseColors)];
-                            $color = $baseColor;
-                            $attempt = 0;
-                            while (in_array($color, $usedColors)) {
-                                $attempt++;
-                                $hex = str_replace('#', '', $baseColor);
-                                $r = hexdec(substr($hex, 0, 2));
-                                $g = hexdec(substr($hex, 2, 2));
-                                $b = hexdec(substr($hex, 4, 2));
-                                $shift = $attempt * 15; 
-                                $r = ($r + $shift) % 255;
-                                $g = ($g + $shift) % 255;
-                                $b = ($b + $shift) % 255;
-                                $color = sprintf("#%02x%02x%02x", $r, $g, $b);
-                            }
-                            $roomColorMap[$room->id] = $color;
-                            $usedColors[] = $color;
-                        }
-                    @endphp
-                    
-                    @foreach($allRooms as $room)
-                        <li>
-                            <span class="legend-dot" style="background: {{ $roomColorMap[$room->id] }};"></span> 
-                            {{ $room->name }}
-                        </li>
-                    @endforeach
-                </ul>
-            </aside>
-
-        </div>
+            <x-week-schedule :weekStart="$weekStart" :grid="$grid" />
+        </section>
 
     </main>
 
