@@ -171,13 +171,13 @@ class ProfileController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'role' => $validated['role'],
-            'department' => $validated['department'],
+            'department' => $validated['department'] ?? null,
             'password' => Hash::make($validated['password']),
             'avatar' => $avatarPath,
         ];
 
         $profileDetails = [
-            'department' => $validated['department'],
+            'department' => $validated['department'] ?? null,
             'phone_number' => $phone,
             'email_notification' => true,
             'meeting_alert' => true,
@@ -229,7 +229,7 @@ class ProfileController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'role' => $validated['role'],
-            'department' => $validated['department'],
+            'department' => $validated['department'] ?? null,
         ];
 
         // Optional: the admin sets a new password for the user (left blank = unchanged)
@@ -240,7 +240,7 @@ class ProfileController extends Controller
         $user->update($accountChanges);
 
         $profile->update([
-            'department' => $validated['department'],
+            'department' => $validated['department'] ?? null,
             'phone_number' => $phone,
         ]);
 

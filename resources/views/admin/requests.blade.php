@@ -33,68 +33,12 @@
         @endforelse
     </div>
 
-    {{-- Approved requests: collapsible, with their own sort --}}
-    <details class="request-group request-group--approved" data-group="approved">
-        <summary>
-            <span class="request-group-title">Approved <span class="request-group-count">{{ $approved->count() }}</span></span>
-            <svg class="request-group-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </summary>
+    <x-request-group key="approved" title="Approved" :requests="$approved" />
 
-        <div class="request-group-body">
-            <div class="request-group-toolbar">
-                <label>
-                    Sort by
-                    <select class="request-sort" data-target="approved-list">
-                        <option value="processed-desc">Recently approved</option>
-                        <option value="processed-asc">Oldest approved first</option>
-                        <option value="meeting-asc">Meeting date (soonest)</option>
-                        <option value="meeting-desc">Meeting date (latest)</option>
-                        <option value="requested-desc">Request date (newest)</option>
-                    </select>
-                </label>
-            </div>
-
-            <div class="reports-list" id="approved-list">
-                @forelse ($approved as $req)
-                    <x-request-card :req="$req" />
-                @empty
-                    <p class="no-reports">No approved requests.</p>
-                @endforelse
-            </div>
-        </div>
-    </details>
-
-    {{-- Rejected requests: collapsible, with their own sort --}}
-    <details class="request-group request-group--rejected" data-group="rejected">
-        <summary>
-            <span class="request-group-title">Rejected <span class="request-group-count">{{ $rejected->count() }}</span></span>
-            <svg class="request-group-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </summary>
-
-        <div class="request-group-body">
-            <div class="request-group-toolbar">
-                <label>
-                    Sort by
-                    <select class="request-sort" data-target="rejected-list">
-                        <option value="processed-desc">Recently rejected</option>
-                        <option value="processed-asc">Oldest rejected first</option>
-                        <option value="meeting-asc">Meeting date (soonest)</option>
-                        <option value="meeting-desc">Meeting date (latest)</option>
-                        <option value="requested-desc">Request date (newest)</option>
-                    </select>
-                </label>
-            </div>
-
-            <div class="reports-list" id="rejected-list">
-                @forelse ($rejected as $req)
-                    <x-request-card :req="$req" />
-                @empty
-                    <p class="no-reports">No rejected requests.</p>
-                @endforelse
-            </div>
-        </div>
-    </details>
+    <x-request-group key="rejected" title="Rejected" :requests="$rejected" />
 </main>
+
+<x-request-group-scripts />
 
 <!-- Reject Modal -->
 <div id="reject-modal" class="modal-overlay" style="display:none; z-index: 2000;">
@@ -133,52 +77,6 @@
             }
         });
     }
-
-    /**
-     * Per-section sort for Approved and Rejected. Options are "<field>-<asc|desc>", where field is
-     * processed (approved/rejected date), meeting (meeting start) or requested (request date),
-     * matching the data-* timestamps on each card.
-     */
-    function sortRequestList(select) {
-        const list = document.getElementById(select.dataset.target);
-        const [field, direction] = select.value.split('-');
-        const cards = [...list.querySelectorAll('.request-card')];
-
-        cards.sort((a, b) => {
-            const difference = Number(a.dataset[field]) - Number(b.dataset[field]);
-            return direction === 'asc' ? difference : -difference;
-        });
-
-        cards.forEach(card => list.appendChild(card));
-
-        try {
-            localStorage.setItem('latarbook.requestSort.' + select.dataset.target, select.value);
-        } catch (error) {
-            // Storage unavailable: sorting still works on this page.
-        }
-    }
-
-    // Remember each section's sort and open/closed state in this browser
-    document.querySelectorAll('.request-sort').forEach(select => {
-        try {
-            const saved = localStorage.getItem('latarbook.requestSort.' + select.dataset.target);
-            if (saved) select.value = saved;
-        } catch (error) {}
-        select.addEventListener('change', () => sortRequestList(select));
-        sortRequestList(select);
-    });
-
-    document.querySelectorAll('.request-group').forEach(group => {
-        const key = 'latarbook.requestGroupOpen.' + group.dataset.group;
-        try {
-            group.open = localStorage.getItem(key) === '1';
-        } catch (error) {}
-        group.addEventListener('toggle', () => {
-            try {
-                localStorage.setItem(key, group.open ? '1' : '0');
-            } catch (error) {}
-        });
-    });
 
     // Custom Reject Modal Logic
     let currentRejectFormId = null;

@@ -1,6 +1,6 @@
-@props(['req'])
+@props(['req', 'forStaff' => false])
 
-{{-- One booking request. Pending requests get Approve / Reject buttons; processed ones show when they were handled. --}}
+{{-- One booking request. Admins get Approve / Reject buttons on pending requests; staff (forStaff) see their own requests read-only. --}}
 <div class="report-row request-card"
     data-searchable="{{ strtolower($req->title.' '.($req->user->name ?? '').' '.($req->room->name ?? '').' '.$req->reason.' '.$req->admin_note) }}"
     data-meeting="{{ $req->start_time?->timestamp }}"
@@ -15,20 +15,25 @@
                 </span>
             </h3>
             <span class="report-date">
-                Requested by: <strong>{{ $req->user->name ?? 'Unknown' }}</strong> | {{ $req->room->name ?? 'Unknown' }} | {{ $req->start_time ? $req->start_time->format('d M, g:i A') : 'N/A' }} - {{ $req->end_time ? $req->end_time->format('g:i A') : 'N/A' }}
+                @unless ($forStaff)
+                    Requested by: <strong>{{ $req->user->name ?? 'Unknown' }}</strong> |
+                @endunless
+                {{ $req->room->name ?? 'Unknown' }} | {{ $req->start_time ? $req->start_time->format('d M, g:i A') : 'N/A' }} - {{ $req->end_time ? $req->end_time->format('g:i A') : 'N/A' }}
             </span>
-            <p style="margin-top: 10px; font-size: 0.9rem; color: var(--text-color);"><strong>Reason:</strong> {{ $req->reason }}</p>
+            <p style="margin-top: 10px; font-size: 0.9rem; color: var(--text-color);"><strong>{{ $forStaff ? 'Your Reason' : 'Reason' }}:</strong> {{ $req->reason }}</p>
 
             @if ($req->status === 'rejected' && $req->admin_note)
                 <p class="request-note"><strong>Rejection reason:</strong> {{ $req->admin_note }}</p>
             @endif
 
-            @if ($req->status !== 'pending')
+            @if ($req->status === 'pending' && $forStaff)
+                <p class="request-processed">Waiting for admin approval &middot; requested {{ $req->created_at->diffForHumans() }}</p>
+            @elseif ($req->status !== 'pending')
                 <p class="request-processed">{{ ucfirst($req->status) }} {{ $req->updated_at->diffForHumans() }} &middot; {{ $req->updated_at->format('d M Y, g:i A') }}</p>
             @endif
         </div>
 
-        @if ($req->status === 'pending')
+        @if ($req->status === 'pending' && ! $forStaff)
             <div style="display: grid; grid-template-columns: 100px 100px; gap: 10px; flex-shrink: 0;">
                 <form method="POST" action="{{ route('admin.requests.action', $req->id) }}" style="width: 100%; margin: 0;">
                     @csrf

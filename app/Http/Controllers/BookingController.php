@@ -253,13 +253,18 @@ class BookingController extends Controller
         ]);
     }
 
+    /**
+     * Staff "My Requests" page: the user's own requests split into pending (soonest meeting first),
+     * approved and rejected (most recently processed first).
+     */
     public function myRequests()
     {
-        $requests = BookingRequest::where('user_id', auth()->id())
-            ->with('room')
-            ->orderBy('created_at', 'desc')
-            ->get();
+        $requests = BookingRequest::where('user_id', auth()->id())->with('room')->get();
 
-        return view('staff.my-requests', compact('requests'));
+        $pending = $requests->where('status', 'pending')->sortBy('start_time')->values();
+        $approved = $requests->where('status', 'approved')->sortByDesc('updated_at')->values();
+        $rejected = $requests->where('status', 'rejected')->sortByDesc('updated_at')->values();
+
+        return view('staff.my-requests', compact('pending', 'approved', 'rejected'));
     }
 }
