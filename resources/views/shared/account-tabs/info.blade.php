@@ -15,7 +15,7 @@
     </div>
     <div class="info-row">
         <span class="info-label">Department</span>
-        <span class="info-value">{{ auth()->user()->profile?->department ?? 'N/A' }}</span>
+        <span class="info-value">{{ \App\Models\Department::nameFor(auth()->user()->profile?->department ?? auth()->user()->department) }}</span>
     </div>
     <div class="info-row">
         <span class="info-label">Role</span>

@@ -34,12 +34,12 @@
             <div class="form-row">
                 <div class="form-group">
                     <label>Start Time</label>
-                    <!-- UPDATED TO MATCH LAYOUT CLASS -->
+                    <!-- Flatpickr date-time picker -->
                     <input type="text" name="start_time" class="my-custom-date" value="{{ old('start_time') }}" required>
                 </div>
                 <div class="form-group">
                     <label>End Time</label>
-                    <!-- UPDATED TO MATCH LAYOUT CLASS -->
+                    <!-- Flatpickr date-time picker -->
                     <input type="text" name="end_time" class="my-custom-date" value="{{ old('end_time') }}" required>
                 </div>
             </div>
@@ -52,10 +52,9 @@
             <div class="form-group">
                 <label>Department</label>
                 <select name="department" required>
-                    <option value="hr" {{ old('department') == 'hr' ? 'selected' : '' }}>HR</option>
-                    <option value="finance" {{ old('department') == 'finance' ? 'selected' : '' }}>Finance</option>
-                    <option value="it" {{ old('department') == 'it' ? 'selected' : '' }}>IT</option>
-                    <option value="marketing" {{ old('department') == 'marketing' ? 'selected' : '' }}>Marketing</option>
+                    @foreach ($departmentOptions as $deptCode => $deptName)
+                        <option value="{{ $deptCode }}" {{ old('department', auth()->user()->department) === $deptCode ? 'selected' : '' }}>{{ $deptName }}</option>
+                    @endforeach
                 </select>
             </div>
 
@@ -88,7 +87,7 @@
         document.getElementById('request-modal').style.display = 'none';
     }
 
-    // AUTO-OPEN MODAL IF THERE ARE ERRORS
+    // Re-open the modal when the form came back with validation errors
     @if ($errors->any())
         document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('request-modal').style.display = 'flex';

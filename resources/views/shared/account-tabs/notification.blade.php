@@ -22,8 +22,7 @@
 
         <button type="submit" class="btn btn-confirm" style="padding: 10px 24px; margin-top: 20px;">CONFIRM</button>
     </form>
-    {{-- testing --}}
-    {{-- <div class="account-card" style="margin-top: 20px;">
+        {{-- <div class="account-card" style="margin-top: 20px;">
         <h2 class="account-card-title">RECENT ALERTS</h2>
         
         @forelse(auth()->user()->notifications as $notification)

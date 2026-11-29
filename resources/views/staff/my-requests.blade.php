@@ -24,7 +24,7 @@
                         </span>
                         <p style="margin-top: 10px; font-size: 0.9rem; color: var(--text-color);"><strong>Your Reason:</strong> {{ $req->reason }}</p>
 
-                        <!-- SHOW ADMIN NOTE IF REJECTED -->
+                        <!-- Admin note for rejected requests -->
                         @if($req->status === 'rejected' && $req->admin_note)
                             <div style="margin-top: 12px; padding: 12px; background: rgba(248, 81, 73, 0.1); border-left: 4px solid var(--error-color); border-radius: 4px;">
                                 <strong style="color: var(--error-color); font-size: 0.85rem; display: block; margin-bottom: 4px;">Rejection Reason:</strong>

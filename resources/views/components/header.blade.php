@@ -140,7 +140,7 @@
                 altFormat: "d/m/Y H:i",
             });
 
-            // Existing Notification Logic
+            // Notification dropdown
             const bell = document.getElementById('notification-bell');
             const dropdown = document.getElementById('notification-dropdown');
 
@@ -149,6 +149,12 @@
                     e.stopPropagation(); 
                     if (dropdown.style.display === 'none') {
                         dropdown.style.display = 'block';
+
+                        // Mark all notifications as read when the dropdown opens
+                        fetch('{{ route('notifications.read') }}', {
+                            method: 'POST',
+                            headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
+                        }).catch(() => {});
                     } else {
                         dropdown.style.display = 'none';
                     }

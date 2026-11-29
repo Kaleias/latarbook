@@ -1863,3 +1863,129 @@ input:-webkit-autofill:active{
     -webkit-box-shadow: 0 0 0 30px var(--bg-color) inset !important;
     -webkit-text-fill-color: var(--text-color) !important;
 }
+/* ==========================================================================
+   Phone & small tablet layout (screens 900px wide or narrower)
+   ========================================================================== */
+.mobile-filter-toggle { display: none; }
+
+@media (max-width: 900px) {
+    /* Let long pages scroll naturally instead of locking to the screen */
+    body { height: auto; min-height: 100dvh; overflow: auto; }
+    .layout { flex-direction: column; overflow: visible; }
+    .cards-grid-content,
+    .schedule-page,
+    .reports-page,
+    .bookings-page { height: auto; overflow: visible; padding: 16px; }
+
+    /* Header: logo + icons on top, nav links as a swipeable row underneath */
+    .header-navbar { flex-wrap: wrap; padding: 0.6rem 1rem; row-gap: 0.4rem; position: sticky; top: 0; z-index: 50; }
+    .header-navbar h1 { font-size: 1.15rem; }
+    .header-nav-actions { gap: 12px; }
+    .header-status-badge { padding: 4px 8px; font-size: 0.7rem; }
+    .header-nav-links {
+        order: 3;
+        width: 100%;
+        flex-grow: 0;
+        justify-content: flex-start;
+        gap: 1.25rem;
+        overflow-x: auto;
+        white-space: nowrap;
+        padding: 4px 0 2px;
+        scrollbar-width: none;
+    }
+    .header-nav-links::-webkit-scrollbar { display: none; }
+    .header-nav-links a { font-size: 0.85rem; flex-shrink: 0; }
+    #notification-dropdown { position: fixed !important; top: 96px !important; left: 12px !important; right: 12px !important; width: auto !important; }
+
+    /* Sidebars: full width above the content */
+    .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--lined-color); }
+
+    /* Account page: tabs become a swipeable row */
+    .account-nav { flex-direction: row; overflow-x: auto; gap: 4px; padding: 8px; scrollbar-width: none; }
+    .account-nav-link { white-space: nowrap; flex-shrink: 0; }
+    .sidebar:has(.account-nav) > div:last-child { padding: 0 8px 12px !important; }
+    .sidebar:has(.account-nav) { padding-top: 0 !important; }
+    main.content { padding: 16px !important; overflow: visible !important; }
+    .profile-banner { flex-direction: column; text-align: center; padding: 20px 16px; }
+    .profile-banner-info h1 { flex-wrap: wrap; justify-content: center; }
+    .info-label { width: 120px; flex-shrink: 0; }
+    .account-card { padding: 16px; }
+    .account-card-header,
+    .account-card > div:first-child { flex-wrap: wrap; gap: 12px; }
+    #account-search,
+    .account-card input.filter-search { width: 100% !important; }
+
+    /* Room dashboard: filters hidden behind a "Filters" button */
+    .mobile-filter-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        background: var(--sec-bg-color);
+        border: 1px solid var(--lined-color);
+        border-radius: 6px;
+        color: var(--text-color);
+        font-family: inherit;
+        cursor: pointer;
+    }
+    .sidebar:has(.filter-form) { display: none; }
+    .sidebar:has(.filter-form).is-open { display: flex; }
+    .sidebar .filter-form > div:first-child { overflow: visible !important; }
+
+    /* Room cards: one per row, full width */
+    .view-panel-grid { grid-template-columns: 1fr; }
+    .card { max-width: none; }
+
+    /* Stats: two per row */
+    .bookings-stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat-card { padding: 12px; }
+
+    /* Bookings list */
+    .bookings-header { flex-wrap: wrap; gap: 12px; }
+    .bookings-filters { flex-wrap: wrap; }
+    .filter-search { width: 100%; }
+    .booking-item { flex-direction: column; }
+    .booking-image { width: 100%; height: 140px; }
+    .booking-meta { flex-wrap: wrap; gap: 8px; }
+    .booking-actions-col { flex-direction: row; flex-wrap: wrap; }
+
+    /* Schedules: greeting stacks, week grid scrolls sideways, legend drops below */
+    .greeting-banner { flex-direction: column; text-align: center; padding: 16px; gap: 12px; }
+    .schedule-layout { flex-direction: column !important; gap: 16px; }
+    .schedule-main { width: 100%; overflow-x: auto; padding: 12px; box-sizing: border-box; }
+    .week-schedule { min-width: 640px; }
+    .schedule-legend { width: 100%; box-sizing: border-box; }
+
+    /* Reports & requests */
+    .reports-search { flex-wrap: wrap; }
+    .report-row-header { flex-wrap: wrap; gap: 12px; }
+    .report-file { flex-wrap: wrap; gap: 8px; }
+
+    /* Modals: fit the screen and scroll if tall */
+    .modal-overlay { padding: 12px; align-items: flex-start; overflow-y: auto; }
+    .modal-card { max-height: none; padding: 20px 16px; margin: auto 0; }
+    .form-row { flex-direction: column; grid-template-columns: 1fr; }
+    .booking-actions { flex-wrap: wrap; }
+    .modal-grid { grid-template-columns: 1fr; }
+
+    /* Chatbot: fit narrow screens, smaller floating button, space at the bottom of pages */
+    #chat-widget { max-width: calc(100vw - 24px); right: 12px !important; bottom: 12px !important; }
+    button[aria-label="Open AI assistant"] { width: 48px !important; height: 48px !important; right: 14px !important; bottom: 14px !important; font-size: 20px !important; }
+    .cards-grid-content, .schedule-page, .reports-page, .bookings-page, main.content { padding-bottom: 80px !important; }
+
+    /* Week navigation: date on its own line, buttons underneath */
+    .schedule-nav-header { flex-wrap: wrap; gap: 8px; padding: 10px 12px !important; }
+    .schedule-nav-header h2 { order: -1; width: 100%; text-align: center; font-size: 0.95rem !important; }
+
+    /* Account list header: search and "New Account" wrap onto their own row */
+    .account-card > div:first-child > div:last-child { flex-wrap: wrap; width: 100%; }
+}
+
+@media (max-width: 480px) {
+    .header-status-badge { display: none; }
+    .bookings-stats { grid-template-columns: 1fr 1fr; }
+    .stat-value { font-size: 1.5rem; }
+    .page-title-block h1,
+    .bookings-header h1,
+    .reports-header h1 { font-size: 1.3rem; }
+}

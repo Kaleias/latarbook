@@ -12,7 +12,6 @@
             </div>
         </div>
 
-        <!-- ADDED enctype="multipart/form-data" -->
         <form method="POST" action="{{ route('account.store') }}" enctype="multipart/form-data">
             @csrf
 
@@ -44,10 +43,9 @@
                 <label>Department</label>
                 <select name="department">
                     <option value="">-- None --</option>
-                    <option value="hr" {{ old('department') === 'hr' ? 'selected' : '' }}>HR</option>
-                    <option value="finance" {{ old('department') === 'finance' ? 'selected' : '' }}>Finance</option>
-                    <option value="it" {{ old('department') === 'it' ? 'selected' : '' }}>IT</option>
-                    <option value="marketing" {{ old('department') === 'marketing' ? 'selected' : '' }}>Marketing</option>
+                    @foreach ($departmentOptions as $deptCode => $deptName)
+                        <option value="{{ $deptCode }}" {{ old('department') === $deptCode ? 'selected' : '' }}>{{ $deptName }}</option>
+                    @endforeach
                 </select>
             </div>
 

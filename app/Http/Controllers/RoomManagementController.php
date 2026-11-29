@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Booking;
+use App\Models\BookingRequest;
 use App\Models\Room;
+use App\Notifications\RequestProcessed;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -11,6 +14,7 @@ class RoomManagementController extends Controller
     public function index()
     {
         $rooms = Room::all();
+
         return view('admin.rooms.index', compact('rooms'));
     }
 
@@ -18,8 +22,8 @@ class RoomManagementController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'floor' => 'required|integer|min:0',       // <--- FIXED
-            'capacity' => 'required|integer|min:1',    // <--- FIXED
+            'floor' => 'required|integer|min:0',
+            'capacity' => 'required|integer|min:1',
             'amenities' => 'nullable|array',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
@@ -34,7 +38,7 @@ class RoomManagementController extends Controller
             'name' => $validated['name'],
             'floor' => $validated['floor'],
             'capacity' => $validated['capacity'],
-            'image' => $imagePath, 
+            'image' => $imagePath,
             'status' => 'available',
             'amenities' => $validated['amenities'] ?? [],
             'bookings_today' => 0,
@@ -49,8 +53,8 @@ class RoomManagementController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'floor' => 'required|integer|min:0',       // <--- FIXED
-            'capacity' => 'required|integer|min:1',    // <--- FIXED
+            'floor' => 'required|integer|min:0',
+            'capacity' => 'required|integer|min:1',
             'amenities' => 'nullable|array',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
@@ -75,12 +79,34 @@ class RoomManagementController extends Controller
         return back()->with('success', 'Room updated successfully!');
     }
 
+    /**
+     * Delete a room (soft delete).
+     *
+     * Upcoming active bookings in the room are cancelled, pending requests are rejected (staff are notified),
+     * and the room is hidden from the app. Past bookings and reports keep showing it, including its image.
+     */
     public function destroy($id)
     {
         $room = Room::findOrFail($id);
-        // Optionally delete the image file from storage here if it's not the default
+
+        $cancelledCount = Booking::where('room_id', $room->id)
+            ->where('status', 'active')
+            ->where('start_time', '>', now())
+            ->update(['status' => 'cancelled']);
+
+        $pendingRequests = BookingRequest::where('room_id', $room->id)->where('status', 'pending')->with('user')->get();
+        foreach ($pendingRequests as $pendingRequest) {
+            $pendingRequest->update(['status' => 'rejected', 'admin_note' => 'The room was removed.']);
+            $pendingRequest->user?->notify(new RequestProcessed($pendingRequest, 'reject'));
+        }
+
         $room->delete();
 
-        return back()->with('success', 'Room deleted successfully!');
+        $message = 'Room deleted. Past bookings stay in history.';
+        if ($cancelledCount > 0 || $pendingRequests->isNotEmpty()) {
+            $message .= " {$cancelledCount} upcoming booking(s) cancelled and {$pendingRequests->count()} pending request(s) rejected.";
+        }
+
+        return back()->with('success', $message);
     }
 }

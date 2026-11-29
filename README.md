@@ -112,7 +112,7 @@ npm install
    ```
 
 ### Step 5: Migrate & Seed
-This command will create all the tables and populate the database with 22 users, 4 rooms, and 50 dummy bookings.
+This command will create all the tables and add the 4 rooms, the 4 default departments, and two starter accounts (admin and staff). No sample bookings are created, so the schedule starts empty.
 ```bash
 php artisan migrate:fresh --seed
 ```
@@ -145,10 +145,10 @@ The database seeder generates two primary accounts for testing:
 
 | Role | Email | Password |
 | :--- | :--- | :--- |
-| **Admin** | `admin@test.com` | `password` |
-| **Staff** | `staff@test.com` | `password` |
+| **Admin** | `admin@latar.com` | `password` |
+| **Staff** | `staff@latar.com` | `password` |
 
-*(Note: There are also 20 randomly generated staff users in the database for testing the "List Account" table).*
+*(Change these passwords after the first login on a live site.)*
 
 ---
 

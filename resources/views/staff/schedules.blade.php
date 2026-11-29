@@ -56,7 +56,7 @@
                 <h3>Schedule Color</h3>
                 <ul>
                     @php
-                        // Re-run the exact same unique color logic for the legend
+                        // Same color logic as the week grid, so the legend colors match
                         $baseColors = [
                             '#38bdf8', '#f472b6', '#a78bfa', '#fb923c', 
                             '#22C55E', '#EAB308', '#ef4444', '#14b8a6'

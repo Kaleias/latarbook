@@ -61,6 +61,15 @@
         </div>
     </div>
 
+    @if (session('success'))
+        <div class="form-success" style="margin-bottom: 20px;">{{ session('success') }}</div>
+    @endif
+    @if ($errors->any())
+        <div class="form-errors" style="margin-bottom: 20px;">
+            <ul>@foreach ($errors->all() as $e) <li>{{ $e }}</li> @endforeach</ul>
+        </div>
+    @endif
+
     <!-- Filter Tabs -->
     <div class="bookings-filters" style="justify-content: center; margin-bottom: 20px;">
         
@@ -190,7 +199,20 @@
         if (hasPassword) {
             openCustomPasswordModal(function(pass) {
                 if (actionType === 'download') {
-                    window.location.href = element.href.split('?')[0] + "?pass=" + encodeURIComponent(pass);
+                    // Password-protected download: submit the password in a hidden POST form
+                    let downloadForm = document.createElement('form');
+                    downloadForm.method = 'POST';
+                    downloadForm.action = element.href.split('?')[0];
+                    downloadForm.style.display = 'none';
+                    [['_token', '{{ csrf_token() }}'], ['pass', pass]].forEach(function (field) {
+                        let input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = field[0];
+                        input.value = field[1];
+                        downloadForm.appendChild(input);
+                    });
+                    document.body.appendChild(downloadForm);
+                    downloadForm.submit();
                 } else if (actionType === 'delete') {
                     let form = element.closest('form');
                     form.querySelector('.hidden-pass').value = pass;

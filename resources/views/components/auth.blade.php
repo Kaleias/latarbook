@@ -99,7 +99,8 @@
 
         /* --- Inputs --- */
         .creds input[type="email"],
-        .creds input[type="password"] {
+        .creds input[type="password"],
+        .creds input[type="text"] {
             width: 100%;
             min-width: 360px;
             padding: 0.75rem 1rem;
@@ -116,21 +117,24 @@
 
         /* Override browser autofill styles */
         .creds input[type="email"]:-webkit-autofill,
-        .creds input[type="password"]:-webkit-autofill {
+        .creds input[type="password"]:-webkit-autofill,
+        .creds input[type="text"]:-webkit-autofill {
             -webkit-box-shadow: 0 0 0 1000px var(--bg-color) inset !important;
             -webkit-text-fill-color: var(--text-color) !important;
             border: 1px solid white !important;
         }
 
         .creds input[type="email"]:focus,
-        .creds input[type="password"]:focus {
+        .creds input[type="password"]:focus,
+        .creds input[type="text"]:focus {
             outline: none;
             border-color: var(--accent-color);
             box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.3);
         }
 
         .creds input[type="email"]::placeholder,
-        .creds input[type="password"]::placeholder {
+        .creds input[type="password"]::placeholder,
+        .creds input[type="text"]::placeholder {
             color: var(--muted-color);
         }
 
@@ -208,6 +212,22 @@
             margin-top: 2rem;
             text-align: center;
             font-size: 3rem;
+        }
+    
+        /* --- Phones: let the card and inputs shrink to the screen width --- */
+        @media (max-width: 480px) {
+            .creds input[type="email"],
+            .creds input[type="password"],
+            .creds input[type="text"] {
+                min-width: 0;
+            }
+
+            .login {
+                width: calc(100vw - 32px);
+                min-width: 0;
+                padding: 2rem 1.25rem;
+                box-sizing: border-box;
+            }
         }
     </style>
 </head>

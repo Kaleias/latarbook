@@ -69,6 +69,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Demo Password Reset
+    |--------------------------------------------------------------------------
+    |
+    | When true, the forgot-password page shows the reset code on screen
+    | instead of emailing it. Turn this off (DEMO_PASSWORD_RESET=false)
+    | once a mail service is configured, because anyone who knows an
+    | email address can reset that account while it is on.
+    |
+    */
+
+    'demo_password_reset' => (bool) env('DEMO_PASSWORD_RESET', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |

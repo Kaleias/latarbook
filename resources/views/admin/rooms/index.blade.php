@@ -32,7 +32,7 @@
                                 data-amenities="{{ implode(',', $room->amenities ?? []) }}">
                             Edit
                         </button>
-                        <form method="POST" action="{{ route('admin.rooms.destroy', $room->id) }}" onsubmit="return confirm('Delete this room?');">
+                        <form method="POST" action="{{ route('admin.rooms.destroy', $room->id) }}" onsubmit="return confirm('Delete this room? Its upcoming bookings will be cancelled. Past bookings stay in history.');">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-cancel-booking" style="padding: 6px 12px; font-size: 0.7rem;">Delete</button>

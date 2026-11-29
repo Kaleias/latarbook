@@ -32,6 +32,15 @@
         passwordActionCallback = null;
     }
 
+    document.getElementById('custom-password-input').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            submitCustomPassword();
+        } else if (e.key === 'Escape') {
+            closeCustomPasswordModal();
+        }
+    });
+
     function submitCustomPassword() {
         let pass = document.getElementById('custom-password-input').value;
         if (pass && passwordActionCallback) {

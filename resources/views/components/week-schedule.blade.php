@@ -13,8 +13,8 @@
         '#14b8a6', // Teal
     ];
     
-    // We need to pre-calculate the colors for all rooms so the Legend matches perfectly.
-    // We'll generate a unique color per room ID and store it.
+    // Give every room its own color: start from the palette (by room ID) and, if that color is
+    // already taken, shift its RGB values until it is unique. Deleted rooms fall back to grey.
     $roomColorMap = [];
     $usedColors = [];
     $allRooms = \App\Models\Room::all();
@@ -27,8 +27,6 @@
         $attempt = 0;
         while (in_array($color, $usedColors)) {
             $attempt++;
-            // Slightly shift the color by mixing it with a small amount of white/black
-            // This is a simple hex shift. It guarantees a new color.
             $hex = str_replace('#', '', $baseColor);
             $r = hexdec(substr($hex, 0, 2));
             $g = hexdec(substr($hex, 2, 2));
@@ -50,7 +48,7 @@
 
 <div class="week-schedule">
     <div class="week-header-row">
-        <div class="week-time-col">GMT +00</div>
+        <div class="week-time-col">GMT {{ now()->format('P') }}</div>
         @for ($i = 0; $i < 7; $i++)
             @php $d = $weekStart->copy()->addDays($i); @endphp
             <div class="week-day-header">
@@ -89,7 +87,7 @@
                                 data-start="{{ $b->start_time->format('g:i A') }}"
                                 data-end="{{ $b->end_time->format('g:i A') }}"
                                 data-date="{{ $b->start_time->format('D, d M Y') }}"
-                                data-department="{{ ucfirst($b->department) }}"
+                                data-department="{{ \App\Models\Department::nameFor($b->department) }}"
                                 data-chairperson="{{ $b->chairperson }}"
                                 data-attendees="{{ $b->attendees }}"
                                 data-booked-by="{{ $b->booked_by }}"

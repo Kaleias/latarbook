@@ -92,6 +92,10 @@
         @endif
 
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 16px; flex-wrap: wrap;">
+            <button type="button" class="mobile-filter-toggle" onclick="const f = document.querySelector('.layout > .sidebar'); f.classList.toggle('is-open'); if (f.classList.contains('is-open')) f.scrollIntoView({ behavior: 'smooth' });">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M7 12h10M10 18h4"/></svg>
+                Filters
+            </button>
             <div class="view-toggle" style="margin-bottom: 0;">
                 <button data-view-toggle="view-grid" class="active">Grid</button>
                 <button data-view-toggle="view-timeline">Timeline</button>

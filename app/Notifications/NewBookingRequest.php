@@ -2,13 +2,12 @@
 
 namespace App\Notifications;
 
-
 use Illuminate\Notifications\Notification;
 
 class NewBookingRequest extends Notification
 {
-
     public $bookingRequest;
+
     public $staffName;
 
     public function __construct($bookingRequest, $staffName)
@@ -24,12 +23,11 @@ class NewBookingRequest extends Notification
 
     public function toArray($notifiable)
     {
-        // Notice the ?-> before name. This stops the crash if the room is missing.
         $roomName = $this->bookingRequest->room?->name ?? 'Unknown Room';
 
         return [
             'title' => 'New Booking Request',
-            'message' => $this->staffName . ' requested ' . $roomName,
+            'message' => $this->staffName.' requested '.$roomName,
             'link' => route('admin.requests.index'),
         ];
     }

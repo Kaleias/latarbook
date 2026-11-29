@@ -59,7 +59,6 @@
             </div>
 
             @foreach ($dayBookings as $booking)
-                <!-- FIXED: Added the data-searchable attribute here -->
                 <div class="booking-item" data-searchable="{{ \Carbon\Carbon::parse($date)->format('D, d F Y') }} {{ $booking->title }} {{ $booking->room->name }} {{ $booking->department }}">
                     <div class="booking-image">
                         <img src="{{ str_contains($booking->room->image, 'rooms/') ? Storage::url($booking->room->image) : asset('images/' . $booking->room->image) }}" alt="">
@@ -206,10 +205,9 @@
                 <div class="form-group">
                     <label for="edit_department">Department</label>
                     <select id="edit_department" name="department" required>
-                        <option value="hr">HR</option>
-                        <option value="finance">Finance</option>
-                        <option value="it">IT</option>
-                        <option value="marketing">Marketing</option>
+                        @foreach ($departmentOptions as $deptCode => $deptName)
+                            <option value="{{ $deptCode }}">{{ $deptName }}</option>
+                        @endforeach
                     </select>
                 </div>
 

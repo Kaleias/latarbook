@@ -35,13 +35,13 @@
             <div class="form-row">
                 <div class="form-group">
                     <label for="start_time">Start Time</label>
-                    <!-- CHANGED: Type text, custom class, no ID -->
+                    <!-- Flatpickr date-time picker -->
                     <input type="text" name="start_time" class="my-custom-date" value="{{ old('start_time') }}">
                     @error('start_time') <span style="color: var(--error-color); font-size: 0.8rem;">{{ $message }}</span> @enderror
                 </div>
                 <div class="form-group">
                     <label for="end_time">End Time</label>
-                    <!-- CHANGED: Type text, custom class, no ID -->
+                    <!-- Flatpickr date-time picker -->
                     <input type="text" name="end_time" class="my-custom-date" value="{{ old('end_time') }}">
                     @error('end_time') <span style="color: var(--error-color); font-size: 0.8rem;">{{ $message }}</span> @enderror
                 </div>
@@ -74,10 +74,9 @@
                 <label for="department">Department</label>
                 <select id="department" name="department">
                     <option value="">-- Select --</option>
-                    <option value="hr" {{ old('department') === 'hr' ? 'selected' : '' }}>HR</option>
-                    <option value="finance" {{ old('department') === 'finance' ? 'selected' : '' }}>Finance</option>
-                    <option value="it" {{ old('department') === 'it' ? 'selected' : '' }}>IT</option>
-                    <option value="marketing" {{ old('department') === 'marketing' ? 'selected' : '' }}>Marketing</option>
+                    @foreach ($departmentOptions as $deptCode => $deptName)
+                        <option value="{{ $deptCode }}" {{ old('department') === $deptCode ? 'selected' : '' }}>{{ $deptName }}</option>
+                    @endforeach
                 </select>
                 @error('department') <span style="color: var(--error-color); font-size: 0.8rem;">{{ $message }}</span> @enderror
             </div>

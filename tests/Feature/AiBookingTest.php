@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\User;
 use App\Models\Room;
+use App\Models\User;
 // use App\Models\Booking;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Http;
 uses(RefreshDatabase::class);
 
 test('the ai can successfully book a room via tool calling', function () {
+    // Fake API key; the HTTP call itself is faked below
+    config(['services.featherless.key' => 'test-key']);
+
     // 1. Setup
     $admin = User::factory()->create(['role' => 'admin']);
     $room = Room::create([
@@ -38,24 +41,24 @@ test('the ai can successfully book a room via tool calling', function () {
                                         'title' => 'AI Generated Meeting',
                                         'start_time' => '2026-11-20 09:00:00',
                                         'end_time' => '2026-11-20 11:00:00',
-                                    ])
-                                ]
-                            ]
-                        ]
-                    ]
-                ]
-            ]
-        ], 200)
+                                    ]),
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ], 200),
     ]);
 
     // 3. Act: Send a message to the chat endpoint
     $response = $this->actingAs($admin)->postJson(route('chat'), [
-        'message' => 'Book Room 1 for me on Nov 20th from 9 to 11 AM.'
+        'message' => 'Book Room 1 for me on Nov 20th from 9 to 11 AM.',
     ]);
 
     // 4. Assert: Check if the AI replied successfully
     $response->assertStatus(200);
-    $response->assertJsonFragment(['reply' => '✅ Booking confirmed! ID: 1']);
+    $response->assertJsonFragment(['reply' => 'Booking confirmed! ID: 1']);
 
     // 5. Assert: Check if the booking was ACTUALLY created in the database
     $this->assertDatabaseHas('bookings', [

@@ -14,6 +14,12 @@ use Illuminate\Validation\ValidationException;
 
 class RoomController extends Controller
 {
+    /**
+     * Admin books a room directly.
+     *
+     * Rules: attendees within room capacity, starts at 8 AM or later, same day, not in the past,
+     * at least 15 minutes long, and no overlap with an active or completed booking.
+     */
     public function book(Request $request, $id)
     {
         $room = Room::findOrFail($id);
@@ -31,19 +37,19 @@ class RoomController extends Controller
             'title' => 'required|string|max:255',
             'start_time' => 'required|date',
             'end_time' => 'required|date|after:start_time',
-            'attendees' => 'required|integer|min:1|max:' . $room->capacity,
+            'attendees' => 'required|integer|min:1|max:'.$room->capacity,
             'chairperson' => 'required|string|max:255',
             'booked_by' => 'required|string|max:255',
-            'department' => ['required', Rule::in(['hr', 'finance', 'it', 'marketing'])],
+            'department' => ['required', Rule::exists('departments', 'code')],
         ]);
 
         $start = Carbon::parse($validated['start_time']);
         $end = Carbon::parse($validated['end_time']);
 
-        // Ensure booking is within working hours (8 AM to 12 AM)
+        // Ensure booking is within working hours (8 AM to midnight)
         if ($start->format('H:i') < '08:00' || $end->format('H:i') > '23:59') {
             throw ValidationException::withMessages([
-                'start_time' => ['Bookings must be between 8 AM and 12 AM.'],
+                'start_time' => ['Bookings must be between 8:00 AM and midnight.'],
             ]);
         }
 
@@ -70,9 +76,9 @@ class RoomController extends Controller
         // 2. Check overlap (ignoring cancelled bookings)
         $conflict = Booking::where('room_id', $room->id)
             ->whereIn('status', ['active', 'completed'])
-            ->where(function($query) use ($validated) {
+            ->where(function ($query) use ($validated) {
                 $query->where('start_time', '<', $validated['end_time'])
-                      ->where('end_time', '>', $validated['start_time']);
+                    ->where('end_time', '>', $validated['start_time']);
             })
             ->exists();
 
@@ -81,8 +87,6 @@ class RoomController extends Controller
                 'start_time' => ['This room is already booked during that time.'],
             ]);
         }
-
-        
 
         // 3. Save
         Booking::create([
@@ -95,12 +99,17 @@ class RoomController extends Controller
             'chairperson' => $validated['chairperson'],
             'booked_by' => $validated['booked_by'],
             'department' => $validated['department'],
-            'status' => 'active', // Explicitly set
+            'status' => 'active',
         ]);
 
         return redirect()->back()->with('success', 'Booking confirmed!');
     }
-        public function requestBooking(Request $request)
+
+    /**
+     * Staff send a booking request for admin approval (same time rules as a direct booking).
+     * All admins are notified.
+     */
+    public function requestBooking(Request $request)
     {
         $request->merge([
             'room_id' => $request->input('room_id'),
@@ -108,13 +117,18 @@ class RoomController extends Controller
             'room_floor' => $request->input('room_floor'),
         ]);
 
+        $request->validate([
+            'room_id' => ['required', Rule::exists('rooms', 'id')->whereNull('deleted_at')],
+        ]);
+        $room = Room::findOrFail($request->input('room_id'));
+
         $validated = $request->validate([
-            'room_id' => 'required|exists:rooms,id',
+            'room_id' => ['required', Rule::exists('rooms', 'id')->whereNull('deleted_at')],
             'title' => 'required|string|max:255',
             'start_time' => 'required|date',
             'end_time' => 'required|date|after:start_time',
-            'attendees' => 'required|integer|min:1|max:' . Room::find($request->input('room_id'))->capacity,
-            'department' => 'required|string',
+            'attendees' => 'required|integer|min:1|max:'.$room->capacity,
+            'department' => ['required', Rule::exists('departments', 'code')],
             'reason' => 'required|string|max:500',
         ]);
 
@@ -129,6 +143,16 @@ class RoomController extends Controller
             return redirect()->route('staff.rooms')->withErrors(['start_time' => 'You cannot request a room in the past.'])->withInput();
         }
 
+        // Ensure booking is within working hours (8 AM to midnight)
+        if ($start->format('H:i') < '08:00') {
+            return redirect()->route('staff.rooms')->withErrors(['start_time' => 'Bookings must be between 8:00 AM and midnight.'])->withInput();
+        }
+
+        // Ensure booking does not span multiple days
+        if (! $start->isSameDay($end)) {
+            return redirect()->route('staff.rooms')->withErrors(['end_time' => 'Meetings must start and end on the same day.'])->withInput();
+        }
+
         $bookingRequest = BookingRequest::create([
             'user_id' => auth()->id(),
             'room_id' => $validated['room_id'],
@@ -140,10 +164,6 @@ class RoomController extends Controller
             'reason' => $validated['reason'],
             'status' => 'pending',
         ]);
-
-        if (! $start->isSameDay($end)) {
-            return redirect()->route('staff.rooms')->withErrors(['end_time' => 'Meetings must start and end on the same day.'])->withInput();
-        }
 
         $admins = User::where('role', 'admin')->get();
         foreach ($admins as $admin) {

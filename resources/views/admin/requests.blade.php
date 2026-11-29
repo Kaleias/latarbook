@@ -14,14 +14,13 @@
         </div>
     @endif
 
-    <!-- ADDED: Search Bar -->
+    <!-- Search Bar -->
     <div class="reports-search" style="display: flex; justify-content: center; margin-bottom: 20px;">
         <input type="search" id="request-search" placeholder="Search by name, room, or reason..." autocomplete="off" style="width: 100%; max-width: 500px; padding: 10px 16px; background: var(--bg-color); border: 1px solid var(--lined-color); border-radius: 8px; color: var(--text-color); font-size: 0.85rem;">
     </div>
 
     <div class="reports-list" id="requests-list">
         @forelse($requests as $req)
-            <!-- ADDED: data-searchable attribute for JS filtering -->
             <div class="report-row" data-searchable="{{ strtolower($req->title . ' ' . ($req->user->name ?? '') . ' ' . ($req->room->name ?? '') . ' ' . $req->reason) }}">
                 <div class="report-row-header">
                     <div>

@@ -22,8 +22,11 @@ class Report extends Model
         return $this->belongsTo(Booking::class);
     }
 
+    /**
+     * The user who uploaded the file, including deleted accounts.
+     */
     public function uploader()
     {
-        return $this->belongsTo(User::class, 'uploaded_by');
+        return $this->belongsTo(User::class, 'uploaded_by')->withTrashed();
     }
 }

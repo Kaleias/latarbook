@@ -15,6 +15,11 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 List Account
             </a>
+
+            <a href="{{ route('account.index', ['tab' => 'departments']) }}" class="account-nav-link {{ request('tab') === 'departments' ? 'active' : '' }}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Departments
+            </a>
             @endif
 
             <a href="{{ route('account.index', ['tab' => 'password']) }}" class="account-nav-link {{ request('tab') === 'password' ? 'active' : '' }}">
@@ -55,7 +60,7 @@
 
         <!-- Banner -->
         <div class="profile-banner">
-            <!-- UPDATED: Show Avatar Image -->
+            <!-- Avatar -->
             @if(auth()->user()->avatar)
                 <img src="{{ Storage::url(auth()->user()->avatar) }}" alt="Profile" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255,255,255,0.2);">
             @else
@@ -89,6 +94,8 @@
             @include('shared.account-tabs.info')
         @elseif($tab === 'list')
             @include('shared.account-tabs.list')
+        @elseif($tab === 'departments')
+            @include('shared.account-tabs.departments')
         @elseif($tab === 'password')
             @include('shared.account-tabs.password')
         @elseif($tab === 'notification')
@@ -108,7 +115,7 @@
         <h2 style="text-align: center; margin-bottom: 20px;">EDIT PROFILE</h2>
         
         <div style="text-align: center; margin-bottom: 20px;">
-            <!-- UPDATED: Show Avatar Image in Modal -->
+            <!-- Avatar -->
             @if(auth()->user()->avatar)
                 <img src="{{ Storage::url(auth()->user()->avatar) }}" alt="Profile" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; margin: 0 auto;">
             @else
@@ -118,7 +125,6 @@
             @endif
         </div>
 
-        <!-- ADDED enctype="multipart/form-data" -->
         <form method="POST" action="{{ route('account.profile') }}" enctype="multipart/form-data">
             @csrf
             
@@ -147,17 +153,16 @@
                 <label>Department</label>
                 <select name="department">
                     <option value="">-- Select --</option>
-                    <option value="hr" {{ auth()->user()->profile?->department === 'hr' ? 'selected' : '' }}>HR</option>
-                    <option value="finance" {{ auth()->user()->profile?->department === 'finance' ? 'selected' : '' }}>Finance</option>
-                    <option value="it" {{ auth()->user()->profile?->department === 'it' ? 'selected' : '' }}>IT</option>
-                    <option value="marketing" {{ auth()->user()->profile?->department === 'marketing' ? 'selected' : '' }}>Marketing</option>
+                    @foreach ($departmentOptions as $deptCode => $deptName)
+                        <option value="{{ $deptCode }}" {{ auth()->user()->profile?->department === $deptCode ? 'selected' : '' }}>{{ $deptName }}</option>
+                    @endforeach
                 </select>
             </div>
             @endif
 
             <div class="form-group">
                 <label>Phone Number</label>
-                <input type="tel" id="edit_user_phone" name="phone_number">
+                <input type="tel" id="profile_phone" name="phone_number" value="{{ old('phone_number', auth()->user()->profile?->phone_number) }}" placeholder="e.g. 0123456789">
                 @error('phone_number') <span style="color: var(--error-color); font-size: 0.8rem;">{{ $message }}</span> @enderror
             </div>
 

@@ -1,6 +1,6 @@
 <x-header />
 
-<!-- THE SLAPSTICK WRAPPER: Forces a block context inside the flex layout -->
+<!-- Page wrapper: block layout so the schedule page scrolls inside the flex layout -->
 <div style="display: block; width: 100%; height: 100%; overflow-y: auto; position: relative;">
     <main class="schedule-page" style="margin: 0; max-width: 100%; height: auto;">
 
@@ -10,7 +10,11 @@
                 {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
             </div>
             <div>
-                <h2>GOOD MORNING, {{ strtoupper(auth()->user()->name) }}!</h2>
+                @php
+                    $hour = now()->hour;
+                    $greeting = $hour < 12 ? 'GOOD MORNING' : ($hour < 18 ? 'GOOD AFTERNOON' : 'GOOD EVENING');
+                @endphp
+                <h2>{{ $greeting }}, {{ strtoupper(auth()->user()->name) }}!</h2>
                 <p>Here's your schedule and meeting updates for today.</p>
                 <p class="greeting-date">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -31,12 +35,12 @@
             <div class="stat-card">
                 <span class="stat-label">Completed</span>
                 <span class="stat-value">{{ $completed }}</span>
-                <span class="stat-sub">All Time</span>
+                <span class="stat-sub">This Week</span>
             </div>
             <div class="stat-card">
                 <span class="stat-label">Cancelled</span>
                 <span class="stat-value">{{ $cancelled }}</span>
-                <span class="stat-sub">All Time</span>
+                <span class="stat-sub">This Week</span>
             </div>
             <div class="stat-card">
                 <span class="stat-label">Hours Booked</span>
@@ -70,7 +74,7 @@
                 <h3>Schedule Color</h3>
                 <ul>
                     @php
-                        // Re-run the exact same unique color logic for the legend
+                        // Same color logic as the week grid, so the legend colors match
                         $baseColors = [
                             '#38bdf8', '#f472b6', '#a78bfa', '#fb923c', 
                             '#22C55E', '#EAB308', '#ef4444', '#14b8a6'
@@ -114,7 +118,7 @@
 
     </main>
 
-    {{-- Click-to-detail modal (Renamed ID to prevent collision) --}}
+    {{-- Click-to-detail modal --}}
     <div id="schedule-details-modal" class="modal-overlay" style="display:none;">
         <div class="modal-card">
             <span class="modal-close" onclick="closeScheduleDetails()">&times;</span>
@@ -132,7 +136,7 @@
             </div>
         </div>
     </div>
-</div> <!-- CLOSE THE SLAPSTICK WRAPPER -->
+</div> <!-- End page wrapper -->
 
 <script>
     function showScheduleDetails(el) {

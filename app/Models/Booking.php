@@ -20,14 +20,20 @@ class Booking extends Model
         'end_time' => 'datetime',
     ];
 
+    /**
+     * The room, including deleted rooms (so history still shows the room name).
+     */
     public function room()
     {
-        return $this->belongsTo(Room::class);
+        return $this->belongsTo(Room::class)->withTrashed();
     }
 
+    /**
+     * The user, including deleted accounts (so history still shows who booked).
+     */
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     public function reports()

@@ -13,7 +13,7 @@
                     <p class="invalid">{{ $message }}</p>
                 @enderror
 
-                <button type="submit">Send Email</button>
+                <button type="submit">Send Code</button>
             </div>
         </form>
 

@@ -5,11 +5,21 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Models\BookingRequest;
 use App\Notifications\RequestProcessed;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class BookingController extends Controller
 {
+    /**
+     * Bookings page (admin sees all departments, staff only their own).
+     *
+     * Stats are all-time: upcoming = active and not started, completed = ended and not cancelled,
+     * total hours = active + completed. The list is filtered by tab:
+     * upcoming (still running or in the future), past (ended), or cancelled. Results are grouped by day.
+     */
     public function index()
     {
         $now = now();
@@ -23,15 +33,15 @@ class BookingController extends Controller
 
         // Stats (ALL TIME)
         $statsBookings = (clone $baseQuery)->get();
-        
+
         // Upcoming = Has not started yet (Strictly future)
         $upcoming = $statsBookings->where('status', 'active')
             ->filter(fn ($b) => $b->start_time > $now)->count();
-            
+
         $completed = $statsBookings->filter(fn ($b) => $b->end_time < $now && $b->status !== 'cancelled')->count();
-            
+
         $cancelled = $statsBookings->where('status', 'cancelled')->count();
-        
+
         $totalHours = $statsBookings->whereIn('status', ['active', 'completed'])
             ->sum(fn ($b) => $b->start_time->diffInMinutes($b->end_time) / 60);
 
@@ -40,11 +50,9 @@ class BookingController extends Controller
 
         if ($filter === 'past') {
             $listQuery->whereIn('status', ['active', 'completed'])->where('end_time', '<', $now);
-        } 
-        elseif ($filter === 'cancelled') {
+        } elseif ($filter === 'cancelled') {
             $listQuery->where('status', 'cancelled');
-        } 
-        else {
+        } else {
             // Upcoming tab shows both Ongoing and Upcoming meetings
             $listQuery->where('status', 'active')->where('end_time', '>=', $now);
         }
@@ -73,32 +81,36 @@ class BookingController extends Controller
         return redirect()->route($route)->with('success', 'Booking cancelled.');
     }
 
+    /**
+     * Edit a booking. Uses the same rules as a new booking (working hours, same day, no overlap),
+     * ignoring the booking being edited when checking for overlaps.
+     */
     public function update(Request $request, $id)
     {
         $booking = Booking::findOrFail($id);
 
         // 1. Validate input
         $validated = $request->validate([
-            'title'       => 'required|string|max:255',
-            'start_time'  => 'required|date',
-            'end_time'    => 'required|date|after:start_time',
-            'attendees'   => 'required|integer|min:1',
+            'title' => 'required|string|max:255',
+            'start_time' => 'required|date',
+            'end_time' => 'required|date|after:start_time',
+            'attendees' => 'required|integer|min:1',
             'chairperson' => 'required|string|max:255',
-            'booked_by'   => 'required|string|max:255',
-            'department'  => 'required|string',
+            'booked_by' => 'required|string|max:255',
+            'department' => ['required', Rule::exists('departments', 'code')],
         ]);
 
         // 2. Check working hours and days
-        $start = \Carbon\Carbon::parse($validated['start_time']);
-        $end   = \Carbon\Carbon::parse($validated['end_time']);
+        $start = Carbon::parse($validated['start_time']);
+        $end = Carbon::parse($validated['end_time']);
 
         if ($start->format('H:i') < '08:00' || $end->format('H:i') > '23:59') {
             throw ValidationException::withMessages([
-                'start_time' => ['Bookings must be between 8 AM and 12 AM.'],
+                'start_time' => ['Bookings must be between 8:00 AM and midnight.'],
             ]);
         }
 
-        if (!$start->isSameDay($end)) {
+        if (! $start->isSameDay($end)) {
             throw ValidationException::withMessages([
                 'end_time' => ['Bookings must start and end on the same day.'],
             ]);
@@ -120,13 +132,13 @@ class BookingController extends Controller
 
         // 4. Update the booking
         $booking->update([
-            'title'       => $validated['title'],
-            'start_time'  => $validated['start_time'],
-            'end_time'    => $validated['end_time'],
-            'attendees'   => $validated['attendees'],
+            'title' => $validated['title'],
+            'start_time' => $validated['start_time'],
+            'end_time' => $validated['end_time'],
+            'attendees' => $validated['attendees'],
             'chairperson' => $validated['chairperson'],
-            'booked_by'   => $validated['booked_by'],
-            'department'  => $validated['department'],
+            'booked_by' => $validated['booked_by'],
+            'department' => $validated['department'],
         ]);
 
         return redirect()->back()->with('success', 'Booking updated successfully.');
@@ -136,20 +148,44 @@ class BookingController extends Controller
     {
         // 1. Sort Pending to the top, then by newest date
         $requests = BookingRequest::with(['user', 'room'])
-            ->orderByRaw("FIELD(status, 'pending') DESC")
+            ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
             ->orderBy('created_at', 'desc')
             ->get();
 
         return view('admin.requests', compact('requests'));
     }
 
+    /**
+     * Approve or reject a staff booking request.
+     *
+     * Only pending requests can be processed. Approving checks the room still exists, the start time
+     * hasn't passed and the slot is free, then creates the booking. Rejecting stores the admin's note.
+     * The staff member is notified either way.
+     */
     public function processRequest(Request $request, $id)
     {
+        $request->validate([
+            'action' => 'required|in:approve,reject',
+            'admin_note' => 'nullable|string|max:500',
+        ]);
+
         $req = BookingRequest::findOrFail($id);
         $action = $request->input('action'); // 'approve' or 'reject'
 
+        if ($req->status !== 'pending') {
+            return back()->withErrors(['error' => 'This request has already been '.$req->status.'.']);
+        }
+
         if ($action === 'approve') {
-            // Check for overlap before approving!
+            if (! $req->room || $req->room->trashed()) {
+                return back()->withErrors(['error' => 'Cannot approve. This room has been deleted.']);
+            }
+
+            if ($req->start_time->isPast()) {
+                return back()->withErrors(['error' => 'Cannot approve. This request\'s start time has already passed.']);
+            }
+
+            // Make sure the room is still free
             $conflict = Booking::where('room_id', $req->room_id)
                 ->where('status', '!=', 'cancelled')
                 ->where('start_time', '<', $req->end_time)
@@ -160,25 +196,27 @@ class BookingController extends Controller
                 return back()->withErrors(['error' => 'Cannot approve. Room is already booked during this time.']);
             }
 
-            // Create the Booking
-            Booking::create([
-                'room_id' => $req->room_id, 
-                'user_id' => $req->user_id,
-                'title' => $req->title, 
-                'start_time' => $req->start_time, 
-                'end_time' => $req->end_time,
-                'attendees' => $req->attendees, 
-                'chairperson' => $req->user->name,
-                'booked_by' => $req->user->name, 
-                'department' => $req->department, 
-                'status' => 'active'
-            ]);
-            
-            $req->update(['status' => 'approved']);
+            // Create the booking and mark the request approved in one transaction
+            DB::transaction(function () use ($req) {
+                Booking::create([
+                    'room_id' => $req->room_id,
+                    'user_id' => $req->user_id,
+                    'title' => $req->title,
+                    'start_time' => $req->start_time,
+                    'end_time' => $req->end_time,
+                    'attendees' => $req->attendees,
+                    'chairperson' => $req->user->name,
+                    'booked_by' => $req->user->name,
+                    'department' => $req->department,
+                    'status' => 'active',
+                ]);
+
+                $req->update(['status' => 'approved']);
+            });
             $msg = 'Request Approved and Booking Created!';
         } else {
             // Reject
-            $req->update(['status' => 'rejected', 'admin_note' => $request->input('admin_note', 'No reason provided')]);
+            $req->update(['status' => 'rejected', 'admin_note' => $request->input('admin_note') ?: 'No reason provided']);
             $msg = 'Request Rejected.';
         }
 
@@ -188,10 +226,13 @@ class BookingController extends Controller
         return back()->with('success', $msg);
     }
 
+    /**
+     * JSON endpoint: does the given time slot overlap an existing (non-cancelled) booking in this room?
+     */
     public function checkBookingConflict(Request $request)
     {
         $validated = $request->validate([
-            'room_id' => 'required|exists:rooms,id',
+            'room_id' => ['required', Rule::exists('rooms', 'id')->whereNull('deleted_at')],
             'start_time' => 'required|date',
             'end_time' => 'required|date|after:start_time',
         ]);
@@ -207,6 +248,7 @@ class BookingController extends Controller
             'message' => $conflict ? 'Room is already booked during that time.' : 'No conflict detected.',
         ]);
     }
+
     public function myRequests()
     {
         $requests = BookingRequest::where('user_id', auth()->id())

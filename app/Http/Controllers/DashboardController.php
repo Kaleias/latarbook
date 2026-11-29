@@ -9,6 +9,12 @@ use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
+    /**
+     * Admin room dashboard.
+     *
+     * Applies the sidebar filters (floor, minimum capacity, amenities, booked today or not) and sorting,
+     * then builds today's timeline (hours offset from 8 AM) and each room's status for the status counts.
+     */
     public function adminHome()
     {
         $query = Room::query();
@@ -30,16 +36,16 @@ class DashboardController extends Controller
 
         if ($status = request('booking_status')) {
             if ($status === 'booked') {
-                $query->whereHas('bookings', function($q) {
+                $query->whereHas('bookings', function ($q) {
                     $q->whereDate('start_time', today())
-                      ->where('status', 'active')
-                      ->where('end_time', '>=', now());
+                        ->where('status', 'active')
+                        ->where('end_time', '>=', now());
                 });
             } elseif ($status === 'available') {
-                $query->whereDoesntHave('bookings', function($q) {
+                $query->whereDoesntHave('bookings', function ($q) {
                     $q->whereDate('start_time', today())
-                      ->where('status', 'active')
-                      ->where('end_time', '>=', now());
+                        ->where('status', 'active')
+                        ->where('end_time', '>=', now());
                 });
             }
         }
@@ -109,7 +115,7 @@ class DashboardController extends Controller
     public function staffRooms()
     {
         $rooms = Room::all();
-        
+
         $bookings = Booking::whereIn('room_id', $rooms->pluck('id'))
             ->whereDate('start_time', today())
             ->whereIn('status', ['active', 'completed'])
@@ -133,6 +139,12 @@ class DashboardController extends Controller
         return $this->renderSchedules('staff.schedules', true);
     }
 
+    /**
+     * Build the weekly schedule page shared by admin and staff.
+     *
+     * The week shown comes from ?week= (defaults to this week). Stats cover that week only.
+     * $grid[day][hour] holds each booking with its minute offset and duration so the view can position it.
+     */
     private function renderSchedules($view, $scopeToDepartment)
     {
         $weekStart = request('week') ? Carbon::parse(request('week'))->startOfWeek() : now()->startOfWeek();
@@ -151,13 +163,13 @@ class DashboardController extends Controller
 
         $upcoming = 0;
         $completed = 0;
-        
+
         foreach ($bookings as $b) {
             if ($b->end_time < $now) {
                 $completed++;
             } elseif ($b->start_time > $now) {
                 $upcoming++;
-            } 
+            }
         }
 
         $cancelledQuery = Booking::where('status', 'cancelled')
@@ -169,12 +181,12 @@ class DashboardController extends Controller
 
         $totalHours = $bookings->sum(fn ($b) => $b->start_time->diffInMinutes($b->end_time) / 60);
 
-        // THE CRITICAL FIX: Wrap the booking in the array format
+        // Group bookings by day (0 = Monday) and start hour for the week grid
         $grid = [];
         foreach ($bookings as $booking) {
-            $dayIndex = $booking->start_time->dayOfWeekIso - 1; 
+            $dayIndex = $booking->start_time->dayOfWeekIso - 1;
             $hour = (int) $booking->start_time->format('H');
-            
+
             $offsetMinutes = (int) $booking->start_time->format('i');
             $durationMinutes = $booking->start_time->diffInMinutes($booking->end_time);
 
@@ -195,10 +207,16 @@ class DashboardController extends Controller
         ]);
     }
 
+    /**
+     * Today's status per room from the hours already booked:
+     * 7+ hours = fully-booked, 4-7 hours = partial, under 4 hours = available.
+     *
+     * @return array<int, string>
+     */
     private function calculateStatuses($rooms, $bookings)
     {
         $statuses = [];
-        
+
         foreach ($rooms as $room) {
             $bookedHours = 0;
 

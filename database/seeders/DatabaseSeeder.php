@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
     {
         // 1. Seed Rooms (We need these for the app to work)
         $this->call(RoomSeeder::class);
+        $this->call(DepartmentSeeder::class);
 
         // 2. Create Admin
         $admin = User::create([

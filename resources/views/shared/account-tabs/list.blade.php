@@ -10,7 +10,6 @@
         </div>
     </div>
 
-    <!-- CHANGED: flex: 1 and min-height: 0 to fill remaining space dynamically -->
     <div style="overflow-x: auto; overflow-y: auto; flex: 1; min-height: 0;">
         <table class="account-table">
             <thead>
@@ -37,7 +36,7 @@
                     <td>{{ $u->name }}</td>
                     <td>{{ Str::slug($u->name) }}</td>
                     <td>{{ $u->email }}</td>
-                    <td>{{ $u->profile?->department ?? 'N/A' }}</td>
+                    <td>{{ \App\Models\Department::nameFor($u->profile?->department) }}</td>
                     <td>{{ $u->profile?->phone_number ?? 'N/A' }}</td>
                     <td>
                         <div style="display: flex; gap: 8px;">
@@ -53,7 +52,7 @@
                             </button>
 
                             @if(auth()->id() !== $u->id)
-                            <form method="POST" action="{{ route('account.destroy', $u->id) }}" onsubmit="return confirm('Are you sure you want to delete this account?');">
+                            <form method="POST" action="{{ route('account.destroy', $u->id) }}" onsubmit="return confirm('Delete this account? They will no longer be able to log in. Their past bookings stay in history.');">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-cancel-booking" style="padding: 6px 12px; font-size: 0.7rem;">
@@ -102,10 +101,9 @@
                 <label>Department</label>
                 <select id="edit_user_department" name="department">
                     <option value="">-- None --</option>
-                    <option value="hr">HR</option>
-                    <option value="finance">Finance</option>
-                    <option value="it">IT</option>
-                    <option value="marketing">Marketing</option>
+                    @foreach ($departmentOptions as $deptCode => $deptName)
+                        <option value="{{ $deptCode }}">{{ $deptName }}</option>
+                    @endforeach
                 </select>
             </div>
 
