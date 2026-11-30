@@ -145,6 +145,10 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     color: var(--text-color); 
 }
 
+/* Menu icons and the menu button are only used in the phone layout */
+.header-nav-links a svg { display: none; }
+.header-menu-toggle { display: none; }
+
 .header-nav-actions {
     display: flex;
     align-items: center;
@@ -2115,10 +2119,9 @@ input:-webkit-autofill:active{
 
 .request-section-header h2 {
     margin: 0;
-    font-size: 0.95rem;
-    letter-spacing: 0.5px;
-    color: #fff;
-    text-transform: uppercase;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-color);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -2128,7 +2131,7 @@ input:-webkit-autofill:active{
 
 .request-group-count {
     font-size: 0.7rem;
-    font-weight: 700;
+    font-weight: 500;
     padding: 2px 9px;
     border-radius: 10px;
     background: var(--bg-color);
@@ -2162,15 +2165,21 @@ input:-webkit-autofill:active{
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.9rem;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-color);
 }
 
-.request-group--approved .request-group-title { color: #4ade80; }
-.request-group--rejected .request-group-title { color: #f87171; }
+.request-group-title::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted-color);
+}
+
+.request-group--approved .request-group-title::before { background: #4ade80; }
+.request-group--rejected .request-group-title::before { background: #f87171; }
 
 .request-group-chevron { color: var(--muted-color); transition: transform 0.2s ease; }
 .request-group[open] .request-group-chevron { transform: rotate(180deg); }
@@ -2232,25 +2241,56 @@ input:-webkit-autofill:active{
     .reports-page,
     .bookings-page { height: auto; overflow: visible; padding: 16px; }
 
-    /* Header: logo + icons on top, nav links as a swipeable row underneath */
-    .header-navbar { flex-wrap: wrap; padding: 0.6rem 1rem; row-gap: 0.4rem; position: sticky; top: 0; z-index: 50; }
-    .header-navbar h1 { font-size: 1.15rem; }
-    .header-nav-actions { gap: 12px; }
-    .header-status-badge { padding: 4px 8px; font-size: 0.7rem; }
-    .header-nav-links {
-        order: 3;
-        width: 100%;
-        flex-grow: 0;
-        justify-content: flex-start;
-        gap: 1.25rem;
-        overflow-x: auto;
-        white-space: nowrap;
-        padding: 4px 0 2px;
-        scrollbar-width: none;
+    /* Header: one slim row (logo, availability, bell, profile, menu button); the pages open in a dropdown list */
+    .header-navbar { flex-wrap: nowrap; padding: 8px 14px; gap: 10px; min-height: 52px; box-sizing: border-box; position: sticky; top: 0; z-index: 50; }
+    .header-navbar h1 { font-size: 1.05rem; white-space: nowrap; }
+    .header-nav-actions { gap: 10px; margin-left: auto; }
+    .header-status-badge { padding: 3px 8px; font-size: 0.68rem; white-space: nowrap; }
+    .header-profile-avatar { width: 32px; height: 32px; }
+    .header-menu-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 34px;
+        flex-shrink: 0;
+        background: none;
+        border: 1px solid var(--lined-color);
+        border-radius: 8px;
+        color: var(--text-color);
+        cursor: pointer;
     }
-    .header-nav-links::-webkit-scrollbar { display: none; }
-    .header-nav-links a { font-size: 0.85rem; flex-shrink: 0; }
-    #notification-dropdown { position: fixed !important; top: 96px !important; left: 12px !important; right: 12px !important; width: auto !important; }
+    .header-menu-toggle .menu-icon-close,
+    .header-menu-toggle.is-open .menu-icon-open { display: none; }
+    .header-menu-toggle.is-open .menu-icon-close { display: block; }
+    .header-nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 6px 0;
+        background: var(--sec-bg-color);
+        border-bottom: 1px solid var(--lined-color);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
+        z-index: 60;
+    }
+    .header-nav-links.is-open { display: flex; }
+    .header-nav-links a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 20px;
+        font-size: 0.95rem;
+        color: var(--text-color);
+        background: transparent;
+    }
+    .header-nav-links a svg { display: block; width: 20px; height: 20px; flex-shrink: 0; }
+    .header-nav-links a.is-active { color: var(--main-color); background: rgba(59, 130, 246, 0.12); box-shadow: inset 3px 0 0 var(--main-color); }
+    #notification-dropdown { position: fixed !important; top: 60px !important; left: 12px !important; right: 12px !important; width: auto !important; }
 
     /* Sidebars: full width above the content */
     .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--lined-color); }
@@ -2345,8 +2385,11 @@ input:-webkit-autofill:active{
     .account-card > div:first-child > div:last-child { flex-wrap: wrap; width: 100%; }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 360px) {
     .header-status-badge { display: none; }
+}
+
+@media (max-width: 480px) {
     .bookings-stats { grid-template-columns: 1fr 1fr; }
     .stat-value { font-size: 1.5rem; }
     .page-title-block h1,

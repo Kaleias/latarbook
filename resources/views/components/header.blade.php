@@ -29,21 +29,41 @@
         <div class="header-navbar">
             <h1>LATARSMART<span>PA</span></h1>
 
-            <nav class="header-nav-links">
-                @if (auth()->user()->role === 'admin')
-                    <a href="{{ route('adminHome') }}">Rooms</a>
-                    <a href="{{ route('admin.bookings.index') }}">Bookings</a>
-                    <a href="{{ route('admin.requests.index') }}">Requests</a>
-                    <a href="{{ route('admin.schedules') }}">My Schedule</a>
-                    <a href="{{ route('reports.index') }}">Report</a>
-                @endif
-
-                @if (auth()->user()->role === 'staff')
-                <a href="{{ route('staff.schedules') }}">My Schedule</a>
-                <a href="{{ route('staff.reports.index') }}">Report</a>
-                <a href="{{ route('staff.rooms') }}">Rooms</a>
-                <a href="{{ route('staff.requests.index') }}">My Requests</a> 
-                @endif
+            {{--
+                Menu links. On phones they collapse into the dropdown opened by the menu button;
+                the icons and the highlighted current page only show there.
+            --}}
+            @php
+                $menuIcons = [
+                    'rooms' => '<path d="M3 21V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v16"/><path d="M3 21h18"/><path d="M9 21v-6h6v6"/>',
+                    'bookings' => '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+                    'requests' => '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+                    'schedule' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+                    'report' => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+                ];
+                $menuLinks = auth()->user()->role === 'admin'
+                    ? [
+                        ['label' => 'Rooms', 'route' => 'adminHome', 'active' => ['adminHome', 'admin.rooms.*'], 'icon' => 'rooms'],
+                        ['label' => 'Bookings', 'route' => 'admin.bookings.index', 'active' => ['admin.bookings.*'], 'icon' => 'bookings'],
+                        ['label' => 'Requests', 'route' => 'admin.requests.index', 'active' => ['admin.requests.*'], 'icon' => 'requests'],
+                        ['label' => 'My Schedule', 'route' => 'admin.schedules', 'active' => ['admin.schedules'], 'icon' => 'schedule'],
+                        ['label' => 'Report', 'route' => 'reports.index', 'active' => ['reports.*'], 'icon' => 'report'],
+                    ]
+                    : [
+                        ['label' => 'My Schedule', 'route' => 'staff.schedules', 'active' => ['staff.schedules'], 'icon' => 'schedule'],
+                        ['label' => 'Report', 'route' => 'staff.reports.index', 'active' => ['staff.reports.*'], 'icon' => 'report'],
+                        ['label' => 'Rooms', 'route' => 'staff.rooms', 'active' => ['staff.rooms'], 'icon' => 'rooms'],
+                        ['label' => 'My Requests', 'route' => 'staff.requests.index', 'active' => ['staff.requests.*'], 'icon' => 'requests'],
+                    ];
+            @endphp
+            <nav class="header-nav-links" id="header-nav-links" aria-label="Main menu">
+                @foreach ($menuLinks as $link)
+                    @php $isCurrentPage = request()->routeIs(...$link['active']); @endphp
+                    <a href="{{ route($link['route']) }}" @class(['is-active' => $isCurrentPage]) @if ($isCurrentPage) aria-current="page" @endif>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $menuIcons[$link['icon']] !!}</svg>
+                        <span>{{ $link['label'] }}</span>
+                    </a>
+                @endforeach
             </nav>
 
             <div class="header-nav-actions">
@@ -92,16 +112,20 @@
                                 Notifications
                             </div>
                             
-                            <div style="max-height: 300px; overflow-y: auto;">
-                                @forelse(auth()->user()->notifications as $notification)
-                                    <a href="{{ $notification->data['link'] ?? '#' }}" style="text-decoration: none; display: block; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.05);">
-                                        <span style="font-size: 0.85rem; color: var(--text-color); font-weight: bold;">{{ $notification->data['title'] }}</span><br>
-                                        <span style="font-size: 0.8rem; color: var(--muted-color);">{{ $notification->data['message'] }}</span><br>
-                                        <span style="font-size: 0.7rem; color: var(--main-color);">{{ $notification->created_at->diffForHumans() }}</span>
-                                    </a>
-                                @empty
-                                    <div style="padding: 20px; text-align: center; color: var(--muted-color); font-size: 0.85rem;">No new notifications</div>
-                                @endforelse
+                            <div id="notification-list" style="max-height: 300px; overflow-y: auto;">
+                                @foreach(auth()->user()->menuNotifications as $notification)
+                                    <div class="notification-item" data-id="{{ $notification->id }}" style="display: flex; align-items: flex-start; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                        <a href="{{ $notification->data['link'] ?? '#' }}" style="flex: 1; min-width: 0; text-decoration: none; display: block; padding: 12px 0 12px 16px;">
+                                            <span style="font-size: 0.85rem; color: var(--text-color); font-weight: bold;">{{ $notification->data['title'] }}</span><br>
+                                            <span style="font-size: 0.8rem; color: var(--muted-color);">{{ $notification->data['message'] }}</span><br>
+                                            <span style="font-size: 0.7rem; color: var(--main-color);">{{ $notification->created_at->diffForHumans() }}</span>
+                                        </a>
+                                        <button type="button" class="notification-dismiss" aria-label="Remove notification" title="Remove" style="background: none; border: none; color: var(--muted-color); cursor: pointer; padding: 10px 12px; line-height: 0;">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                        </button>
+                                    </div>
+                                @endforeach
+                                <div id="notification-empty" style="padding: 20px; text-align: center; color: var(--muted-color); font-size: 0.85rem; {{ auth()->user()->menuNotifications->isEmpty() ? '' : 'display: none;' }}">No new notifications</div>
                             </div>
                         </div>
                     </div>
@@ -118,6 +142,11 @@
                     @endif
                 </a>
 
+                <!-- Menu button (phones only) -->
+                <button type="button" class="header-menu-toggle" id="header-menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="header-nav-links">
+                    <svg class="menu-icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    <svg class="menu-icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
             </div>
         </div>
     </header>
@@ -142,6 +171,51 @@
                 altFormat: "d/m/Y H:i",
             });
 
+            // Phone menu: the menu button opens and closes the list of pages
+            const menuToggle = document.getElementById('header-menu-toggle');
+            const menuLinks = document.getElementById('header-nav-links');
+
+            function setMobileMenuOpen(isOpen) {
+                if (!menuToggle || !menuLinks) {
+                    return;
+                }
+                menuLinks.classList.toggle('is-open', isOpen);
+                menuToggle.classList.toggle('is-open', isOpen);
+                menuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                menuToggle.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+            }
+
+            if (menuToggle && menuLinks) {
+                menuToggle.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    const willOpen = !menuLinks.classList.contains('is-open');
+                    setMobileMenuOpen(willOpen);
+                    const notificationMenu = document.getElementById('notification-dropdown');
+                    if (willOpen && notificationMenu) {
+                        notificationMenu.style.display = 'none';
+                    }
+                });
+
+                /*
+                 * While the menu is open, a tap on the page below only closes the menu, so it doesn't also
+                 * press whatever was underneath (a room card, a button). Taps inside the header still work.
+                 */
+                document.addEventListener('click', function (e) {
+                    if (!menuLinks.classList.contains('is-open') || e.target.closest('.header-navbar')) {
+                        return;
+                    }
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setMobileMenuOpen(false);
+                }, true);
+
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') {
+                        setMobileMenuOpen(false);
+                    }
+                });
+            }
+
             // Notification dropdown
             const bell = document.getElementById('notification-bell');
             const dropdown = document.getElementById('notification-dropdown');
@@ -151,6 +225,7 @@
                     e.stopPropagation(); 
                     if (dropdown.style.display === 'none') {
                         dropdown.style.display = 'block';
+                        setMobileMenuOpen(false);
 
                         // Mark all notifications as read when the dropdown opens
                         fetch('{{ route('notifications.read') }}', {
@@ -166,6 +241,22 @@
                     if (!dropdown.contains(e.target) && e.target !== bell) {
                         dropdown.style.display = 'none';
                     }
+                });
+
+                // The X on a notification removes it from the menu straight away, then deletes it on the server
+                dropdown.querySelectorAll('.notification-dismiss').forEach(function (button) {
+                    button.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        const item = button.closest('.notification-item');
+                        fetch('{{ url('/notifications') }}/' + encodeURIComponent(item.dataset.id), {
+                            method: 'DELETE',
+                            headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
+                        }).catch(() => {});
+                        item.remove();
+                        if (!dropdown.querySelector('.notification-item')) {
+                            document.getElementById('notification-empty').style.display = '';
+                        }
+                    });
                 });
             }
         });

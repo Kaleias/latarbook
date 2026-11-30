@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RoomController;
@@ -64,11 +65,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/chat', [ApiChatController::class, 'chat'])->middleware('throttle:10,1')->name('chat');
     Route::post('/chat/clear', [ApiChatController::class, 'clear'])->name('chat.clear');
 
-    Route::post('/notifications/read', function () {
-        auth()->user()->unreadNotifications->markAsRead();
-
-        return response()->noContent();
-    })->name('notifications.read');
+    Route::post('/notifications/read', [NotificationController::class, 'read'])->name('notifications.read');
+    Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
 });
 
 // Admin-only Account & Department Management
