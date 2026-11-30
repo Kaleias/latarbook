@@ -82,9 +82,9 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
 // Auth Routes
 Route::get('/', [AuthController::class, 'showLogin'])->name('showlogin');
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::get('/reset', [AuthController::class, 'showReset'])->name('showReset_pass');
-Route::post('/reset', [AuthController::class, 'reset'])->middleware('throttle:10,1')->name('reset_pass');
+Route::post('/reset', [AuthController::class, 'reset'])->middleware('throttle:password-reset')->name('reset_pass');
 Route::get('/forgot', [AuthController::class, 'showForgot'])->name('showForgot_pass');
-Route::post('/forgot', [AuthController::class, 'forgot'])->middleware('throttle:5,1')->name('forgot_pass');
+Route::post('/forgot', [AuthController::class, 'forgot'])->middleware('throttle:password-forgot')->name('forgot_pass');

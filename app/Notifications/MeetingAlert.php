@@ -14,9 +14,15 @@ class MeetingAlert extends Notification
         $this->booking = $booking;
     }
 
-    public function via($notifiable)
+    /**
+     * Sent to the bell menu, unless the user switched "Meeting alert" off in Notification Settings.
+     * Users without saved settings get alerts (the setting defaults to on).
+     *
+     * @return array<int, string>
+     */
+    public function via($notifiable): array
     {
-        return ['database'];
+        return $notifiable->profile?->meeting_alert === false ? [] : ['database'];
     }
 
     public function toArray($notifiable)
@@ -27,7 +33,7 @@ class MeetingAlert extends Notification
         return [
             'booking_id' => $this->booking->id,
             'title' => 'Meeting Starting Soon',
-            'message' => 'Your meeting "' . $this->booking->title . '" starts in 15 minutes!',
+            'message' => 'Your meeting "'.$this->booking->title.'" starts in 15 minutes!',
             'link' => route($route),
         ];
     }

@@ -302,7 +302,20 @@ describe('rate limiting', function () {
             $this->post(route('login'), ['email' => 'x@latar.com', 'password' => 'wrong']);
         }
 
-        $this->post(route('login'), ['email' => 'x@latar.com', 'password' => 'wrong'])->assertStatus(429);
+        $this->post(route('login'), ['email' => 'x@latar.com', 'password' => 'wrong'])
+            ->assertSessionHasErrors(['email' => 'Too many attempts. Please wait a minute and try again.']);
+    });
+
+    test('one person hitting the login limit does not lock out others on the same network', function () {
+        User::factory()->create(['email' => 'other@latar.com', 'password' => 'password', 'role' => 'staff']);
+
+        foreach (range(1, 11) as $attempt) {
+            $this->post(route('login'), ['email' => 'x@latar.com', 'password' => 'wrong']);
+        }
+
+        $this->post(route('login'), ['email' => 'other@latar.com', 'password' => 'password'])
+            ->assertSessionHasNoErrors();
+        $this->assertAuthenticated();
     });
 
     test('forgot password is limited to 5 requests per minute', function () {
@@ -312,7 +325,8 @@ describe('rate limiting', function () {
             $this->post(route('forgot_pass'), ['email' => 'ali@latar.com']);
         }
 
-        $this->post(route('forgot_pass'), ['email' => 'ali@latar.com'])->assertStatus(429);
+        $this->post(route('forgot_pass'), ['email' => 'ali@latar.com'])
+            ->assertSessionHasErrors(['email' => 'Too many attempts. Please wait a minute and try again.']);
     });
 
     test('the AI chat is limited to 10 messages per minute', function () {

@@ -100,7 +100,7 @@
                             
                             @php $unreadCount = auth()->user()->unreadNotifications->count(); @endphp
                             @if($unreadCount > 0)
-                                <span style="position: absolute; top: -4px; right: -4px; background: var(--error-color); color: white; font-size: 0.6rem; font-weight: bold; width: 14px; height: 14px; display: flex; align-items: center; justify-content: center; border-radius: 50%;">
+                                <span id="notification-badge" style="position: absolute; top: -4px; right: -4px; background: var(--error-color); color: white; font-size: 0.6rem; font-weight: bold; width: 14px; height: 14px; display: flex; align-items: center; justify-content: center; border-radius: 50%;">
                                     {{ $unreadCount }}
                                 </span>
                             @endif
@@ -226,6 +226,12 @@
                     if (dropdown.style.display === 'none') {
                         dropdown.style.display = 'block';
                         setMobileMenuOpen(false);
+
+                        // Opening the bell marks everything as read, so the red count goes away now
+                        const unreadBadge = document.getElementById('notification-badge');
+                        if (unreadBadge) {
+                            unreadBadge.remove();
+                        }
 
                         // Mark all notifications as read when the dropdown opens
                         fetch('{{ route('notifications.read') }}', {

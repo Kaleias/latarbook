@@ -64,9 +64,7 @@ class ProfileController extends Controller
 
         if ($request->has('settings_type') && $request->settings_type === 'notifications') {
             $profile->update([
-                'email_notification' => $request->boolean('email_notification'),
                 'meeting_alert' => $request->boolean('meeting_alert'),
-                'report_alert' => $request->boolean('report_alert'),
             ]);
 
             return back()->with('success', 'Notification settings saved.');

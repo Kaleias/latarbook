@@ -2,6 +2,7 @@
 
 use App\Models\Booking;
 use App\Models\BookingRequest;
+use App\Models\Profile;
 use App\Models\User;
 use App\Notifications\MeetingAlert;
 use App\Notifications\NewBookingRequest;
@@ -50,4 +51,12 @@ test('notifications are stored in the database channel only', function () {
     expect((new RequestProcessed(new BookingRequest, 'approve'))->via($user))->toBe(['database'])
         ->and((new NewBookingRequest(new BookingRequest, 'x'))->via($user))->toBe(['database'])
         ->and((new MeetingAlert(new Booking))->via($user))->toBe(['database']);
+});
+
+test('meeting alerts respect the Meeting alert setting', function () {
+    $alertsOff = (new User)->setRelation('profile', new Profile(['meeting_alert' => false]));
+    $alertsOn = (new User)->setRelation('profile', new Profile(['meeting_alert' => true]));
+
+    expect((new MeetingAlert(new Booking))->via($alertsOff))->toBe([])
+        ->and((new MeetingAlert(new Booking))->via($alertsOn))->toBe(['database']);
 });
