@@ -20,6 +20,7 @@ return [
 
     'featherless' => [
         'key' => env('FEATHERLESS_API_KEY'),
+        'url' => env('FEATHERLESS_API_URL', 'https://api.featherless.ai/v1/chat/completions'),
     ],
 
     'resend' => [

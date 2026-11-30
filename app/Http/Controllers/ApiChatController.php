@@ -29,18 +29,32 @@ class ApiChatController extends Controller
     public const MESSAGE_MAX_LENGTH = 500;
 
     /**
+     * Seconds the whole AI step may take. Laravel Cloud ends web requests after about 20 seconds,
+     * so the app answers before that with a friendly message instead of a "Connection lost" error.
+     */
+    private const AI_TIME_BUDGET_SECONDS = 17;
+
+    /**
+     * Session key for a booking or request that is waiting for the user's "yes".
+     */
+    private const PENDING_ACTION_KEY = 'chat_pending_action';
+
+    /**
      * Handle one chatbot message.
      *
      * Flow:
-     * 1. Build a system prompt with who the user is, the current date/time, the rooms and the booking rules.
-     * 2. Send it with the remembered chat history and the tools this user's role may use.
-     * 3. If the AI asks to run a tool, run it in PHP (with the same rules as the website forms)
-     *    and reply with the result written by PHP, so facts and confirmations are never made up.
-     * 4. Otherwise return the AI's own reply, with any hidden reasoning removed.
+     * 1. If a booking or request is waiting for confirmation, a "yes" carries it out and a "no" cancels it,
+     *    straight away in PHP without asking the AI again.
+     * 2. Otherwise build a system prompt (who the user is, the date and time, the rooms, the rules) and send it
+     *    with the remembered chat history and the read-only tools (availability, schedule).
+     * 3. A tool call is run in PHP and the reply is written by PHP, so facts are never made up.
+     * 4. When the AI has every detail for a booking or request it writes one ACTION line. PHP checks the rules,
+     *    then asks the user to confirm in its own words (step 1 handles the answer).
+     * 5. Otherwise the AI's own reply is returned, with any hidden reasoning removed.
      */
     public function chat(Request $request): JsonResponse
     {
-        set_time_limit(120);
+        set_time_limit(60);
 
         $validated = $request->validate([
             'message' => ['required', 'string', 'max:'.self::MESSAGE_MAX_LENGTH],
@@ -54,38 +68,38 @@ class ApiChatController extends Controller
         }
 
         $user = $request->user();
+        $text = trim($validated['message']);
         $history = $this->history();
-        $history[] = ['role' => 'user', 'content' => trim($validated['message'])];
+
+        $pending = $request->session()->pull(self::PENDING_ACTION_KEY);
+        if (is_array($pending)) {
+            if ($this->isConfirmation($text)) {
+                return $this->respond($history, $text, $this->runAction($pending, $user));
+            }
+
+            if ($this->isRefusal($text)) {
+                return $this->respond($history, $text, 'Okay, I have not sent anything. Is there anything else I can help with?');
+            }
+        }
+
+        $history[] = ['role' => 'user', 'content' => $text];
+        $messages = array_merge([['role' => 'system', 'content' => $this->systemPrompt($user)]], $history);
+        $startedAt = microtime(true);
 
         try {
-            $messages = array_merge(
-                [['role' => 'system', 'content' => $this->systemPrompt($user)]],
-                $history
-            );
+            $message = $this->askModel($apiKey, $messages, self::AI_TIME_BUDGET_SECONDS, true);
 
-            $response = $this->callApi($apiKey, $messages, $this->getToolsForRole($user->role));
-
-            if ($response->failed()) {
-                Log::error('AI chat API error: '.$response->status());
-
+            if ($message === null) {
                 return response()->json(['reply' => 'I am having trouble connecting right now. Please try again in a moment.']);
             }
 
-            $message = $response->json('choices.0.message');
+            $reply = $this->replyFor($message, $user);
 
-            if (! is_array($message)) {
-                Log::error('AI chat returned an unexpected response.');
-
-                return response()->json(['reply' => 'Sorry, something went wrong on my side. Please try again.']);
-            }
-
-            $toolCall = $message['tool_calls'][0] ?? null;
-
-            if ($toolCall) {
-                $arguments = json_decode($toolCall['function']['arguments'] ?? '{}', true);
-                $reply = $this->executeTool($toolCall['function']['name'] ?? '', is_array($arguments) ? $arguments : [], $user);
-            } else {
-                $reply = $this->cleanReply($message['content'] ?? '');
+            // A blank answer is usually a one-off from the AI service: ask once more if there is time left
+            if ($reply === null) {
+                $timeLeft = self::AI_TIME_BUDGET_SECONDS - (microtime(true) - $startedAt);
+                $retry = $timeLeft >= 5 ? $this->askModel($apiKey, $messages, (int) floor($timeLeft), false) : null;
+                $reply = $retry ? $this->replyFor($retry, $user) : null;
             }
         } catch (Throwable $exception) {
             Log::error('AI chat exception: '.$exception->getMessage());
@@ -93,6 +107,17 @@ class ApiChatController extends Controller
             return response()->json(['reply' => 'The assistant took too long to answer. Please try again.']);
         }
 
+        return $this->respond(array_slice($history, 0, -1), $text, $reply ?? 'Sorry, I did not catch that. Could you rephrase?');
+    }
+
+    /**
+     * Save the user's message and the reply to the chat history and send the reply.
+     *
+     * @param  array<int, array{role: string, content: string}>  $history
+     */
+    private function respond(array $history, string $userText, string $reply): JsonResponse
+    {
+        $history[] = ['role' => 'user', 'content' => $userText];
         $history[] = ['role' => 'assistant', 'content' => $reply];
         $this->rememberHistory($history);
 
@@ -100,11 +125,75 @@ class ApiChatController extends Controller
     }
 
     /**
+     * Call the AI once and return its message, or null when the service answered with an error.
+     *
+     * @param  array<int, array<string, mixed>>  $messages
+     * @return array<string, mixed>|null
+     */
+    private function askModel(string $apiKey, array $messages, int $timeoutSeconds, bool $withTools): ?array
+    {
+        $response = $this->callApi($apiKey, $messages, $withTools ? $this->getTools() : [], $timeoutSeconds);
+
+        if ($response->failed()) {
+            Log::error('AI chat API error: '.$response->status());
+
+            return null;
+        }
+
+        $message = $response->json('choices.0.message');
+
+        if (! is_array($message)) {
+            Log::error('AI chat returned an unexpected response.');
+
+            return null;
+        }
+
+        return $message + ['finish_reason' => $response->json('choices.0.finish_reason')];
+    }
+
+    /**
+     * Turn one AI message into the text shown to the user, or null when the AI sent nothing usable.
+     *
+     * @param  array<string, mixed>  $message
+     */
+    private function replyFor(array $message, User $user): ?string
+    {
+        $toolCall = $message['tool_calls'][0] ?? null;
+
+        if ($toolCall) {
+            $name = $toolCall['function']['name'] ?? '';
+            $arguments = json_decode($toolCall['function']['arguments'] ?? '{}', true);
+            $arguments = is_array($arguments) ? $arguments : [];
+
+            return in_array($name, ['book_room', 'request_room'], true)
+                ? $this->prepareAction($arguments, $user)
+                : $this->executeTool($name, $arguments, $user);
+        }
+
+        $content = $this->stripReasoning((string) ($message['content'] ?? ''));
+
+        if ($action = $this->extractAction($content)) {
+            return $this->prepareAction($action, $user);
+        }
+
+        if ($content === '') {
+            Log::warning('AI chat: empty reply', [
+                'finish_reason' => $message['finish_reason'] ?? null,
+                'keys' => array_keys($message),
+            ]);
+
+            return null;
+        }
+
+        return $content;
+    }
+
+    /**
      * Forget this user's chat history.
      */
     public function clear(Request $request): JsonResponse
     {
-        $request->session()->forget('chat_history');
+        $request->session()->forget(['chat_history', self::PENDING_ACTION_KEY]);
 
         return response()->json(['cleared' => true]);
     }
@@ -157,8 +246,9 @@ class ApiChatController extends Controller
         })->implode("\n") ?: '- No rooms have been set up yet.';
 
         $actions = $user->role === 'admin'
-            ? 'book rooms directly (book_room)'
-            : 'send booking requests to the admins (request_room); a request needs a short reason';
+            ? 'book rooms directly'
+            : 'send booking requests to the admins; a request needs a short reason';
+        $reasonField = $user->role === 'admin' ? '' : ',"reason":"short reason"';
 
         return <<<PROMPT
         You are the LATARSMART PA assistant, a friendly helper inside a meeting room booking app.
@@ -182,9 +272,14 @@ class ApiChatController extends Controller
         HOW TO TALK
         - Be warm and natural, like a helpful colleague. Keep replies short (1-3 sentences) unless the user asks for more.
         - Small talk is fine; gently steer back to rooms and meetings.
-        - If details are missing for a booking or request (room, date, start and end time, title, and a reason for requests), ask for them, one or two at a time. If the user only gives a group size, suggest a room that fits.
-        - Before calling book_room or request_room, repeat the details back and ask "Shall I go ahead?". Only call the tool after the user clearly says yes.
         - For availability questions always use check_availability; never guess.
+        - Only ever write your own replies. Never write the user's side of the conversation.
+
+        BOOKING
+        - You need: room, date, start time, end time and a title{$this->reasonHint($user)}. Attendees are optional. Ask for what is missing, one or two things at a time. If the user only gives a group size, suggest a room that fits.
+        - When you have every detail, reply with ONLY this one line and nothing else (no check_availability first; the app checks clashes):
+          ACTION {"room":"Meeting Room 2","title":"Team briefing","date":"YYYY-MM-DD","start":"HH:MM","end":"HH:MM","attendees":6{$reasonField}}
+        - The app then shows the details to the user and asks them to confirm. Do not ask "Shall I go ahead?" yourself.
         - Turn words like "tomorrow", "next Monday" or "3pm" into exact values using the current date. Tool dates use YYYY-MM-DD and times use 24-hour HH:MM.
         - Reply in plain text: no markdown tables, headings or code.
 
@@ -202,39 +297,36 @@ class ApiChatController extends Controller
      * @param  array<int, array<string, mixed>>  $messages
      * @param  array<int, array<string, mixed>>  $tools
      */
-    private function callApi(string $apiKey, array $messages, array $tools)
+    private function callApi(string $apiKey, array $messages, array $tools, int $timeoutSeconds)
     {
+        $payload = [
+            'model' => 'deepseek-ai/DeepSeek-V3.2',
+            'messages' => $messages,
+            'max_tokens' => 1000,
+            'temperature' => 0.3,
+        ];
+
+        if ($tools !== []) {
+            $payload['tools'] = $tools;
+            $payload['tool_choice'] = 'auto';
+        }
+
         return Http::withToken($apiKey)
             ->when(app()->isLocal(), fn ($http) => $http->withoutVerifying())
-            ->timeout(60)
-            ->post('https://api.featherless.ai/v1/chat/completions', [
-                'model' => 'deepseek-ai/DeepSeek-V3.2',
-                'messages' => $messages,
-                'tools' => $tools,
-                'tool_choice' => 'auto',
-                'max_tokens' => 600,
-                'temperature' => 0.4,
-            ]);
+            ->connectTimeout(5)
+            ->timeout(max(3, $timeoutSeconds))
+            ->post(config('services.featherless.url'), $payload);
     }
 
     /**
-     * Tools the AI may call. Everyone can check availability and their schedule;
-     * admins can book directly; staff can only send requests.
+     * Tools the AI may call: read-only lookups. Bookings and requests are not tools; the AI writes an
+     * ACTION line instead and the app confirms with the user before anything is saved.
      *
      * @return array<int, array<string, mixed>>
      */
-    private function getToolsForRole(string $role): array
+    private function getTools(): array
     {
-        $slot = [
-            'room_id' => ['type' => 'integer', 'description' => 'Room ID from the room list.'],
-            'title' => ['type' => 'string', 'description' => 'Meeting title.'],
-            'date' => ['type' => 'string', 'description' => 'Meeting date, YYYY-MM-DD.'],
-            'start_time' => ['type' => 'string', 'description' => 'Start time, 24-hour HH:MM.'],
-            'end_time' => ['type' => 'string', 'description' => 'End time, 24-hour HH:MM.'],
-            'attendees' => ['type' => 'integer', 'description' => 'Number of people (optional).'],
-        ];
-
-        $tools = [
+        return [
             $this->tool('check_availability', 'Check which rooms are free. With no arguments: right now. With a date: that day. With a date and times: that time slot.', [
                 'date' => ['type' => 'string', 'description' => 'Date to check, YYYY-MM-DD (optional).'],
                 'start_time' => ['type' => 'string', 'description' => 'Slot start, 24-hour HH:MM (optional).'],
@@ -244,18 +336,14 @@ class ApiChatController extends Controller
                 'date' => ['type' => 'string', 'description' => 'Date, YYYY-MM-DD. Defaults to today.'],
             ]),
         ];
+    }
 
-        if ($role === 'admin') {
-            $tools[] = $this->tool('book_room', 'Book a room directly. Only call after the user has confirmed the details.', $slot, ['room_id', 'title', 'date', 'start_time', 'end_time']);
-        }
-
-        if ($role === 'staff') {
-            $tools[] = $this->tool('request_room', 'Send a booking request for admin approval. Only call after the user has confirmed the details.', $slot + [
-                'reason' => ['type' => 'string', 'description' => 'Short reason for the request.'],
-            ], ['room_id', 'title', 'date', 'start_time', 'end_time', 'reason']);
-        }
-
-        return $tools;
+    /**
+     * Extra words for the prompt's list of booking details: staff requests also need a reason.
+     */
+    private function reasonHint(User $user): string
+    {
+        return $user->role === 'admin' ? '' : ', plus a short reason (admins need it to approve)';
     }
 
     /**
@@ -291,9 +379,6 @@ class ApiChatController extends Controller
             return match (true) {
                 $name === 'check_availability' => $this->checkAvailability($args),
                 $name === 'my_schedule' => $this->mySchedule($args, $user),
-                $name === 'book_room' && $user->role === 'admin' => $this->bookRoom($args, $user),
-                $name === 'request_room' && $user->role === 'staff' => $this->requestRoom($args, $user),
-                $name === 'book_room' => 'Only admins can book rooms directly. I can send a booking request to the admins for you instead.',
                 default => 'Sorry, I can\'t do that here.',
             };
         } catch (Throwable $exception) {
@@ -301,6 +386,123 @@ class ApiChatController extends Controller
 
             return 'Sorry, I couldn\'t complete that. Please check the date and time and try again.';
         }
+    }
+
+    /**
+     * Find a booking or request the AI wrote as an ACTION line, e.g.
+     * ACTION {"room":"Meeting Room 2","title":"Sync","date":"2026-12-02","start":"15:00","end":"16:00"}.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function extractAction(string $content): ?array
+    {
+        $content = preg_replace('/```[a-z]*|```/i', '', $content);
+
+        if (! preg_match('/\bACTION\b[^{]*(\{.*\})/is', $content, $match)) {
+            return null;
+        }
+
+        $action = json_decode($match[1], true);
+
+        return is_array($action) ? $action : null;
+    }
+
+    /**
+     * Check a booking or request the AI prepared and, when it follows the rules, ask the user to confirm.
+     * Whether it becomes a booking (admins) or a request (staff) depends only on the user's role.
+     *
+     * @param  array<string, mixed>  $details
+     */
+    private function prepareAction(array $details, User $user): string
+    {
+        $args = $this->normalisedAction($details);
+        $isRequest = $user->role !== 'admin';
+
+        if ($isRequest && $args['reason'] === '') {
+            return 'What is the reason for this booking? Admins need a short reason to approve it.';
+        }
+
+        $slot = $this->validatedSlot($args);
+        if (is_string($slot)) {
+            return $slot;
+        }
+
+        [$room, $start, $end, $attendees, $title] = $slot;
+        session()->put(self::PENDING_ACTION_KEY, $args);
+
+        $people = $attendees === 1 ? '1 person' : "{$attendees} people";
+
+        return $isRequest
+            ? "Here is your request: {$room->name}, \"{$title}\", {$this->describeSlot($start, $end)}, {$people}. Reason: {$args['reason']}. Shall I send it to the admins? (yes / no)"
+            : "Here is the booking: {$room->name}, \"{$title}\", {$this->describeSlot($start, $end)}, {$people}. Shall I go ahead? (yes / no)";
+    }
+
+    /**
+     * Carry out a confirmed booking or request. The checks run again, since time has passed.
+     *
+     * @param  array<string, mixed>  $args
+     */
+    private function runAction(array $args, User $user): string
+    {
+        try {
+            return $user->role === 'admin' ? $this->bookRoom($args, $user) : $this->requestRoom($args, $user);
+        } catch (Throwable $exception) {
+            Log::error('AI chat action error: '.$exception->getMessage());
+
+            return 'Sorry, I couldn\'t complete that. Please try again or use the booking form.';
+        }
+    }
+
+    /**
+     * Accept the field names the AI may use and find the room by ID or by name.
+     *
+     * @param  array<string, mixed>  $details
+     * @return array{room_id: int|null, title: string, date: mixed, start_time: mixed, end_time: mixed, attendees: mixed, reason: string}
+     */
+    private function normalisedAction(array $details): array
+    {
+        $roomId = $details['room_id'] ?? null;
+        $roomName = trim((string) ($details['room'] ?? ''));
+
+        if (! $roomId && $roomName !== '') {
+            $roomId = is_numeric($roomName)
+                ? (int) $roomName
+                : Room::whereRaw('LOWER(name) = ?', [mb_strtolower($roomName)])->value('id');
+        }
+
+        return [
+            'room_id' => $roomId ? (int) $roomId : null,
+            'title' => (string) ($details['title'] ?? ''),
+            'date' => $details['date'] ?? null,
+            'start_time' => $details['start_time'] ?? $details['start'] ?? null,
+            'end_time' => $details['end_time'] ?? $details['end'] ?? null,
+            'attendees' => $details['attendees'] ?? null,
+            'reason' => trim(strip_tags((string) ($details['reason'] ?? ''))),
+        ];
+    }
+
+    /**
+     * Whether a message answers "yes" to a waiting booking or request (English or Malay).
+     * Only short answers count, so a message that changes the details goes back to the AI instead.
+     */
+    private function isConfirmation(string $text): bool
+    {
+        $text = mb_strtolower(trim($text));
+
+        // A short, plain answer only: "yes but make it 4pm" or "please book room 3" is a new instruction
+        if ($this->isRefusal($text) || str_word_count($text) > 5 || preg_match('/\d|\bbut\b|\bchange\b|\binstead\b/u', $text)) {
+            return false;
+        }
+
+        return (bool) preg_match('/^(yes|yeah|yep|yup|ya|ye|y|sure|ok|okay|confirm(ed)?|correct|go ahead|proceed|do it|book it|send it|please( do| book| send)?|alright|boleh|betul|setuju|teruskan)\b/u', $text);
+    }
+
+    /**
+     * Whether a message answers "no" to a waiting booking or request (English or Malay).
+     */
+    private function isRefusal(string $text): bool
+    {
+        return (bool) preg_match('/^(no|nope|nah|n|cancel|stop|don\'?t|never ?mind|tak|tidak|jangan|batal)\b/u', mb_strtolower(trim($text)));
     }
 
     /**
@@ -554,15 +756,23 @@ class ApiChatController extends Controller
      */
     private function cleanReply(string $content): string
     {
+        $content = $this->stripReasoning($content);
+
+        return $content !== '' ? $content : 'Sorry, I did not catch that. Could you rephrase?';
+    }
+
+    /**
+     * The reply without any hidden reasoning; empty when nothing else is left.
+     */
+    private function stripReasoning(string $content): string
+    {
         $content = preg_replace('/<think>.*?<\/think>/is', '', $content);
 
         if (($thinkEnd = stripos($content, '</think>')) !== false) {
             $content = substr($content, $thinkEnd + strlen('</think>'));
         }
 
-        $content = trim($content);
-
-        return $content !== '' ? $content : 'Sorry, I did not catch that. Could you rephrase?';
+        return trim($content);
     }
 
     /**
