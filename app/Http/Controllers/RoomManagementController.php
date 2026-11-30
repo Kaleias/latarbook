@@ -59,6 +59,18 @@ class RoomManagementController extends Controller
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
+        // Capacity can't drop below the attendees of an upcoming booking in this room
+        $largestUpcoming = Booking::where('room_id', $room->id)
+            ->where('status', 'active')
+            ->where('end_time', '>', now())
+            ->max('attendees');
+
+        if ($largestUpcoming && $validated['capacity'] < $largestUpcoming) {
+            return back()->withErrors([
+                'capacity' => "Capacity can't be lower than {$largestUpcoming}: an upcoming booking in {$room->name} has {$largestUpcoming} attendees. Edit that booking first.",
+            ])->withInput();
+        }
+
         $imagePath = $room->image; // Keep existing by default
         if ($request->hasFile('image')) {
             // Delete old image if it's not the default

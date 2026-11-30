@@ -98,3 +98,20 @@ test('the departments tab lists departments for admins', function () {
         ->assertSee('DEPARTMENTS')
         ->assertSee('Marketing');
 });
+
+test('a department name with an apostrophe keeps its delete confirmation intact', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    Department::create(['code' => 'womens_affairs', 'name' => "Women's Affairs"]);
+
+    $this->actingAs($admin)->get(route('account.index', ['tab' => 'departments']))
+        ->assertOk()
+        ->assertSee('data-confirm="Delete the Women&#039;s Affairs department?"', false);
+});
+
+test('adding a duplicate department explains the problem', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    Department::create(['code' => 'sales', 'name' => 'Sales']);
+
+    $this->actingAs($admin)->post(route('departments.store'), ['name' => 'Sales'])
+        ->assertSessionHasErrors(['name' => 'A department with this name already exists.']);
+});

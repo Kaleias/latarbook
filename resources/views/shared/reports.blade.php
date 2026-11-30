@@ -4,11 +4,12 @@
 
     @php
         $reportRoute = auth()->user()->role === 'admin' ? 'reports.index' : 'staff.reports.index';
+        $uploadedFiles = $bookings->sum(fn ($booking) => $booking->reports->count());
     @endphp
 
     <div class="reports-header">
         <h1>REPORTS</h1>
-        <p>{{ $bookings->count() }} Report{{ $bookings->count() === 1 ? '' : 's' }}</p>
+        <p>{{ $bookings->count() }} {{ Str::plural('meeting', $bookings->count()) }} · {{ $uploadedFiles }} {{ Str::plural('file', $uploadedFiles) }} uploaded</p>
     </div>
     
     <!-- Search & Sort Area -->
@@ -223,7 +224,11 @@
         }
         
         if (actionType === 'delete') {
-            return confirm("Are you sure you want to delete this file?");
+            let form = element.closest('form');
+            showConfirm('Delete this file? This cannot be undone.', function () {
+                form.submit();
+            }, { title: 'Delete file', button: 'Delete' });
+            return false;
         }
 
         return true;

@@ -40,7 +40,7 @@
                             </button>
 
                             @if (array_sum($department->usage) === 0)
-                                <form method="POST" action="{{ route('departments.destroy', $department) }}" onsubmit="return confirm('Delete the {{ $department->name }} department?');">
+                                <form method="POST" action="{{ route('departments.destroy', $department) }}" data-confirm="Delete the {{ $department->name }} department?" data-confirm-title="Delete department" data-confirm-button="Delete">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-cancel-booking" style="padding: 6px 12px; font-size: 0.7rem;">Del</button>

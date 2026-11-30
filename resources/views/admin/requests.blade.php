@@ -49,6 +49,7 @@
         <div class="form-group">
             <label>Reason for Rejection</label>
             <textarea id="reject-reason-input" rows="4" style="width: 100%; background: var(--bg-color); border: 1px solid var(--lined-color); border-radius: 8px; padding: 12px; color: var(--text-color);" placeholder="Please explain why this request is being rejected..."></textarea>
+            <p id="reject-reason-error" role="alert" style="display: none; color: var(--error-color); font-size: 0.8rem; margin-top: 6px;">Please give a reason for the rejection.</p>
         </div>
 
         <div class="booking-actions" style="margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
@@ -85,6 +86,7 @@
         event.preventDefault();
         currentRejectFormId = reqId;
         document.getElementById('reject-reason-input').value = '';
+        document.getElementById('reject-reason-error').style.display = 'none';
         document.getElementById('reject-modal').style.display = 'flex';
         return false;
     }
@@ -98,7 +100,8 @@
         const reason = document.getElementById('reject-reason-input').value.trim();
         
         if (reason === "") {
-            alert("Please provide a reason for the rejection.");
+            document.getElementById('reject-reason-error').style.display = 'block';
+            document.getElementById('reject-reason-input').focus();
             return;
         }
 

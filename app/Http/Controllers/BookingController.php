@@ -87,14 +87,15 @@ class BookingController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $booking = Booking::findOrFail($id);
+        $booking = Booking::with('room')->findOrFail($id);
+        $capacity = $booking->room?->capacity ?? 1;
 
-        // 1. Validate input
+        // 1. Validate input (attendees can't exceed the room's capacity)
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'start_time' => 'required|date',
             'end_time' => 'required|date|after:start_time',
-            'attendees' => 'required|integer|min:1',
+            'attendees' => 'required|integer|min:1|max:'.$capacity,
             'chairperson' => 'required|string|max:255',
             'booked_by' => 'required|string|max:255',
             'department' => ['required', Rule::exists('departments', 'code')],
@@ -113,6 +114,19 @@ class BookingController extends Controller
         if (! $start->isSameDay($end)) {
             throw ValidationException::withMessages([
                 'end_time' => ['Bookings must start and end on the same day.'],
+            ]);
+        }
+
+        // A meeting can't be moved to a start time that has already passed (an ongoing meeting keeps its start)
+        if (! $start->equalTo($booking->start_time) && $start->isPast()) {
+            throw ValidationException::withMessages([
+                'start_time' => ['You cannot move a booking into the past.'],
+            ]);
+        }
+
+        if ($start->diffInMinutes($end) < 15) {
+            throw ValidationException::withMessages([
+                'end_time' => ['Meetings must be at least 15 minutes long.'],
             ]);
         }
 

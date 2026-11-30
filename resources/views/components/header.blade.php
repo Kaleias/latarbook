@@ -32,7 +32,7 @@
             <nav class="header-nav-links">
                 @if (auth()->user()->role === 'admin')
                     <a href="{{ route('adminHome') }}">Rooms</a>
-                    <a href="{{ route('admin.bookings.index') }}">My Bookings</a>
+                    <a href="{{ route('admin.bookings.index') }}">Bookings</a>
                     <a href="{{ route('admin.requests.index') }}">Requests</a>
                     <a href="{{ route('admin.schedules') }}">My Schedule</a>
                     <a href="{{ route('reports.index') }}">Report</a>
@@ -124,6 +124,8 @@
 
     {{ $slot }}
     <x-chatbot />
+    <x-confirm-modal />
+    <x-form-validation />
 
     <!-- Flatpickr JS -->
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>

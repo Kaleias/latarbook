@@ -9,6 +9,12 @@
     @if (session('success'))
         <div class="form-success" style="margin-bottom: 20px;">{{ session('success') }}</div>
     @endif
+    @if ($errors->any())
+        <div class="form-errors" style="margin-bottom: 20px;">
+            <strong>The room was not saved:</strong>
+            <ul>@foreach ($errors->all() as $error) <li>{{ $error }}</li> @endforeach</ul>
+        </div>
+    @endif
 
     <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
         <button class="btn btn-confirm" onclick="openRoomModal()">+ NEW ROOM</button>
@@ -32,7 +38,7 @@
                                 data-amenities="{{ implode(',', $room->amenities ?? []) }}">
                             Edit
                         </button>
-                        <form method="POST" action="{{ route('admin.rooms.destroy', $room->id) }}" onsubmit="return confirm('Delete this room? Its upcoming bookings will be cancelled. Past bookings stay in history.');">
+                        <form method="POST" action="{{ route('admin.rooms.destroy', $room->id) }}" data-confirm="Delete {{ $room->name }}? Its upcoming bookings will be cancelled. Past bookings stay in history." data-confirm-title="Delete room" data-confirm-button="Delete">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-cancel-booking" style="padding: 6px 12px; font-size: 0.7rem;">Delete</button>

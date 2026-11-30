@@ -268,6 +268,7 @@
     
     <p class="logo">LATARSMART<span>PA</span></p>
     {{ $slot }}
+    <x-form-validation />
 
 </body>
 </html>

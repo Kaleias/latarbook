@@ -52,7 +52,7 @@
                             </button>
 
                             @if(auth()->id() !== $u->id)
-                            <form method="POST" action="{{ route('account.destroy', $u->id) }}" onsubmit="return confirm('Delete this account? They will no longer be able to log in. Their past bookings stay in history.');">
+                            <form method="POST" action="{{ route('account.destroy', $u->id) }}" data-confirm="Delete {{ $u->name }}'s account? They will no longer be able to log in. Their past bookings stay in history." data-confirm-title="Delete account" data-confirm-button="Delete">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-cancel-booking" style="padding: 6px 12px; font-size: 0.7rem;">

@@ -6,8 +6,8 @@
 
     <div class="bookings-header">
         <div>
-            <h1>MY BOOKINGS</h1>
-            <p>Manage reserved meeting rooms</p>
+            <h1>BOOKINGS</h1>
+            <p>All meeting room bookings across every department</p>
         </div>
         <a href="{{ route('adminHome') }}" class="btn-new-booking">+ New Booking</a>
     </div>
@@ -15,12 +15,18 @@
     @if (session('success'))
         <div class="form-success">{{ session('success') }}</div>
     @endif
+    @if ($errors->any())
+        <div class="form-errors" style="margin-bottom: 16px;">
+            <strong>The booking was not saved:</strong>
+            <ul>@foreach ($errors->all() as $error) <li>{{ $error }}</li> @endforeach</ul>
+        </div>
+    @endif
 
     <div class="bookings-stats">
         <div class="stat-card">
             <span class="stat-label">Upcoming</span>
             <span class="stat-value">{{ $upcoming }}</span>
-            <span class="stat-sub">All Time</span>
+            <span class="stat-sub">Scheduled ahead</span>
         </div>
         <div class="stat-card">
             <span class="stat-label">Completed</span>
@@ -124,6 +130,7 @@
                                     data-start="{{ $booking->start_time->format('Y-m-d\TH:i') }}"
                                     data-end="{{ $booking->end_time->format('Y-m-d\TH:i') }}"
                                     data-attendees="{{ $booking->attendees }}"
+                                    data-capacity="{{ $booking->room->capacity }}"
                                     data-chairperson="{{ $booking->chairperson }}"
                                     data-booked_by="{{ $booking->booked_by }}"
                                     data-department="{{ $booking->department }}">
@@ -132,7 +139,7 @@
                                 </svg>
                                 Edit
                             </button>
-                            <form method="POST" action="{{ route('admin.bookings.destroy', $booking->id) }}">
+                            <form method="POST" action="{{ route('admin.bookings.destroy', $booking->id) }}" data-confirm="Cancel “{{ $booking->title }}”? It will move to the Cancelled tab." data-confirm-title="Cancel booking" data-confirm-button="Cancel booking">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn-cancel-booking">
@@ -160,6 +167,7 @@
                 <h1 id="edit-modal-room-name">Meeting Room</h1>
                 <div class="booking-meta">
                     <span id="edit-modal-room-floor">Floor --</span>
+                    <span id="edit-modal-room-capacity">Up to -- people</span>
                 </div>
             </div>
 
@@ -251,8 +259,14 @@
         document.getElementById('modal-edit-start').value = el.dataset.start;
         document.getElementById('modal-edit-end').value = el.dataset.end;
         
-        document.getElementById('edit_attendees').value = el.dataset.attendees;
-        document.getElementById('edit_attendees-value').textContent = el.dataset.attendees;
+        // The slider can't go above the room's capacity
+        const capacity = Number(el.dataset.capacity) || 1;
+        const attendees = Math.min(Number(el.dataset.attendees) || 1, capacity);
+        const slider = document.getElementById('edit_attendees');
+        slider.max = capacity;
+        slider.value = attendees;
+        document.getElementById('edit_attendees-value').textContent = attendees;
+        document.getElementById('edit-modal-room-capacity').textContent = 'Up to ' + capacity + ' people';
         document.getElementById('edit_chairperson').value = el.dataset.chairperson;
         document.getElementById('edit_booked_by').value = el.dataset.booked_by;
         document.getElementById('edit_department').value = el.dataset.department;

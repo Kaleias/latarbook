@@ -11,14 +11,14 @@
             @csrf
             <div class="creds">
                 <h2>Email</h2>
-                <input name="email" type="email" value="{{ old('email') }}">
+                <input name="email" type="email" value="{{ old('email') }}" required>
                 
                 @error('email')
                     <p class="email">{{ $message }}</p>
                 @enderror
 
                 <h2>Password</h2>
-                <input name="password" type="password">
+                <input name="password" type="password" required>
 
                 <div class="fpass">
                     <a href="{{ route('showForgot_pass') }}" id="sides">Forgot Password?</a>

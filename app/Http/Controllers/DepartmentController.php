@@ -21,7 +21,7 @@ class DepartmentController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100', Rule::unique('departments', 'name')],
-        ]);
+        ], ['name.unique' => 'A department with this name already exists.']);
 
         $code = Str::slug($validated['name'], '_');
 
@@ -41,7 +41,7 @@ class DepartmentController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100', Rule::unique('departments', 'name')->ignore($department->id)],
-        ]);
+        ], ['name.unique' => 'A department with this name already exists.']);
 
         $department->update(['name' => $validated['name']]);
 

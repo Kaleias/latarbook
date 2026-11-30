@@ -62,6 +62,7 @@ Route::middleware(['auth'])->group(function () {
     Route::match(['get', 'post'], '/reports/{id}/download', [ReportController::class, 'download'])->name('reports.download');
 
     Route::post('/chat', [ApiChatController::class, 'chat'])->middleware('throttle:10,1')->name('chat');
+    Route::post('/chat/clear', [ApiChatController::class, 'clear'])->name('chat.clear');
 
     Route::post('/notifications/read', function () {
         auth()->user()->unreadNotifications->markAsRead();

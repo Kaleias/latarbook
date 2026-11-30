@@ -7,7 +7,7 @@
             <h1 id="modal-room-name">Meeting Room</h1>
             <div class="booking-meta">
                 <span id="modal-room-floor">Floor --</span>
-                <span id="modal-room-capacity">Up to -- person</span>
+                <span id="modal-room-capacity">Up to -- people</span>
             </div>
         </div>
 

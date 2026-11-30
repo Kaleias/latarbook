@@ -7,7 +7,7 @@
             @csrf
             <div class="creds">
                 <h2>Email</h2>
-                <input name="email" type="email" value="{{ old('email') }}" placeholder="someone@gmail.com">
+                <input name="email" type="email" value="{{ old('email') }}" placeholder="someone@gmail.com" required>
 
                 @error('email')
                     <p class="invalid">{{ $message }}</p>

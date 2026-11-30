@@ -45,7 +45,7 @@
             <div class="stat-card">
                 <span class="stat-label">Hours Booked</span>
                 <span class="stat-value">{{ $totalHours }}h</span>
-                <span class="stat-sub">Total Reserved</span>
+                <span class="stat-sub">This Week</span>
             </div>
         </div>
 

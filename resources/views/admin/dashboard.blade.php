@@ -157,7 +157,7 @@
     function openBookingModal(el) {
         document.getElementById('modal-room-name').textContent     = el.dataset.name;
         document.getElementById('modal-room-floor').textContent    = 'Floor ' + el.dataset.floor;
-        document.getElementById('modal-room-capacity').textContent = 'Up to ' + el.dataset.capacity + ' person';
+        document.getElementById('modal-room-capacity').textContent = 'Up to ' + el.dataset.capacity + ' people';
 
         document.getElementById('modal-room-id').value = el.dataset.id;
 
@@ -200,7 +200,7 @@
         if (oldName) {
             document.getElementById('modal-room-name').textContent = oldName;
             document.getElementById('modal-room-floor').textContent = 'Floor ' + oldFloor;
-            document.getElementById('modal-room-capacity').textContent = 'Up to ' + oldCapacity + ' person';
+            document.getElementById('modal-room-capacity').textContent = 'Up to ' + oldCapacity + ' people';
             document.getElementById('attendees').max = oldCapacity;
         }
     @endif
